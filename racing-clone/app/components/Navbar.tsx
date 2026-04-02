@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -9,23 +9,21 @@ export default function Navbar() {
   return (
     <header className="bg-base-100">
       <nav className="max-w-6xl flex items-center justify-between px-6 py-4 mx-auto" aria-label="Global">
-        <div className="flex lg:flex-1">
-          <Link href="/" className="flex items-center gap-2 shrink-0" title="post bridge hompage">
+        <div className="flex md:flex-1">
+          <Link href="/" className="flex items-center gap-1 shrink-0" title="sponsorly hompage">
             <Image
-              alt="post bridge logo"
-              fetchPriority="high"
-              width={28}
-              height={28}
-              decoding="async"
-              className="w-7"
-              src="/icon.png"
-              style={{ color: "transparent" }}
+              src="/api/logo"
+              alt="sponsorly logo"
+              width={36}
+              height={36}
+              className="w-9 h-9 object-contain"
+              unoptimized
             />
-            <span className="font-bold text-lg">post bridge</span>
+            <span className="font-semibold text-2xl">sponsorly</span>
           </Link>
         </div>
 
-        <div className="flex lg:hidden">
+        <div className="flex md:hidden">
           <button
             type="button"
             className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5"
@@ -38,15 +36,15 @@ export default function Navbar() {
           </button>
         </div>
 
-        <div className="hidden lg:flex lg:justify-center lg:gap-6 lg:items-center">
-          <Link href="/#pricing" className="text-sm text-base-content/80 hover:text-base-content transition-colors" title="Pricing">Pricing</Link>
-          <Link href="/#testimonials" className="text-sm text-base-content/80 hover:text-base-content transition-colors" title="Reviews">Reviews</Link>
-          <Link href="/#features" className="text-sm text-base-content/80 hover:text-base-content transition-colors" title="Features">Features</Link>
-          <Link href="/#platforms" className="text-sm text-base-content/80 hover:text-base-content transition-colors" title="Platforms">Platforms</Link>
-          <Link href="/#faq" className="text-sm text-base-content/80 hover:text-base-content transition-colors" title="FAQ">FAQ</Link>
-          <Link href="/blog" className="text-sm text-base-content/80 hover:text-base-content transition-colors" title="Blog">Blog</Link>
+        <div className="hidden md:flex md:justify-center md:gap-6 md:items-center">
+          <Link href="/#pricing" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Pricing">Pricing</Link>
+          <Link href="/#testimonials" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Reviews">Reviews</Link>
+          <Link href="/#features" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Features">Features</Link>
+          <Link href="/#platforms" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Platforms">Platforms</Link>
+          <Link href="/#faq" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="FAQ">FAQ</Link>
+          <Link href="/blog" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Blog">Blog</Link>
           <div className="dropdown dropdown-hover">
-            <div tabIndex={0} role="button" className="text-sm text-base-content/80 hover:text-base-content transition-colors cursor-pointer">
+            <div tabIndex={0} role="button" className="text-sm text-base-content/70 hover:text-base-content transition-colors cursor-pointer">
               Tools
               <svg className="w-3 h-3 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m19 9-7 7-7-7" />
@@ -67,40 +65,26 @@ export default function Navbar() {
               </li>
             </ul>
           </div>
-          <Link href="/#api" className="text-sm text-base-content/80 hover:text-base-content transition-colors" title="API">API</Link>
-          <Link href="https://billing.stripe.com/p/login/00g28WfgQ9GnfL2288" className="text-sm text-base-content/80 hover:text-base-content transition-colors" title="Billing">Billing</Link>
+          <Link href="/#api" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="API">API</Link>
+          <Link href="https://billing.stripe.com/p/login/00g28WfgQ9GnfL2288" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Billing">Billing</Link>
         </div>
 
-        <div className="hidden lg:flex lg:justify-end lg:flex-1">
-          <Link href="/dashboard/create" className="btn btn-ghost rounded-full border border-base-300 px-6">
-            <img
-              src="https://lh3.googleusercontent.com/a/ACg8ocI8UMMCStinYkE6J5nx7idAIbQCbxgGgyLFgHrOc0yRAns16g=s96-c"
-              alt="Soup"
-              className="w-6 h-6 rounded-full shrink-0"
-              referrerPolicy="no-referrer"
-              width={24}
-              height={24}
-            />
-            Soup
-          </Link>
-        </div>
+        <div className="hidden md:flex md:flex-1" />
       </nav>
 
       <div className={`relative z-50 ${mobileOpen ? "" : "hidden"}`}>
         <div className="fixed inset-y-0 right-0 z-10 w-full px-6 py-4 overflow-y-auto bg-base-200 sm:max-w-sm sm:ring-1 sm:ring-neutral/10 transform origin-right transition ease-in-out duration-300">
           <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2 shrink-0" title="post bridge hompage">
+            <Link href="/" className="flex items-center gap-1 shrink-0" title="sponsorly hompage">
               <Image
-                alt="post bridge logo"
-                fetchPriority="high"
-                width={28}
-                height={28}
-                decoding="async"
-                className="w-7"
-                src="/icon.png"
-                style={{ color: "transparent" }}
+                src="/api/logo"
+                alt="sponsorly logo"
+                width={36}
+                height={36}
+                className="w-9 h-9 object-contain"
+                unoptimized
               />
-              <span className="font-bold text-lg">post bridge</span>
+              <span className="font-semibold text-2xl">sponsorly</span>
             </Link>
             <button type="button" className="-m-2.5 rounded-md p-2.5" onClick={() => setMobileOpen(false)}>
               <span className="sr-only">Close menu</span>

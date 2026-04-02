@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import Image from "next/image";
 
 const tools = [
   { href: "/tools/instagram-grid-maker", label: "Instagram Grid Maker" },
@@ -31,9 +31,16 @@ export default function Footer() {
         <div className="flex lg:items-start md:flex-row md:flex-nowrap flex-wrap flex-col">
           {/* Brand */}
           <div className="w-64 flex-shrink-0 md:mx-0 mx-auto text-center md:text-left">
-            <Link href="/" aria-current="page" className="flex gap-2 justify-center md:justify-start items-center">
-              <Image src="/icon.svg" alt="post bridge logo" width={24} height={24} className="w-6 h-6" />
-              <strong className="font-extrabold tracking-tight text-base md:text-lg">post bridge</strong>
+            <Link href="/" aria-current="page" className="flex gap-1 justify-center md:justify-start items-center">
+              <Image
+                src="/api/logo"
+                alt="sponsorly logo"
+                width={32}
+                height={32}
+                className="w-8 h-8 object-contain"
+                unoptimized
+              />
+              <strong className="font-extrabold tracking-tight text-lg md:text-xl">sponsorly</strong>
             </Link>
             <p className="mt-3 text-sm text-base-content/80">
               Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.

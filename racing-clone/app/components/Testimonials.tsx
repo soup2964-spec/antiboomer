@@ -38,17 +38,22 @@ interface TestimonialProps {
   link?: string;
   linkType?: "twitter" | "ph";
   image?: string;
+  imageAlt?: string;
 }
 
-function TestimonialCard({ quote, name, handle, avatarBg = "bg-primary/20", link, linkType = "twitter", image }: TestimonialProps) {
+function TestimonialCard({ quote, name, handle, avatarBg = "bg-primary/20", link, linkType = "twitter", image, imageAlt }: TestimonialProps) {
   return (
     <div className="break-inside-avoid">
-      <div id="testimonials" className="bg-base-100 rounded-2xl overflow-hidden shadow-sm border border-base-300 h-fit">
+      <div className="bg-base-100 rounded-2xl overflow-hidden shadow-sm border border-base-300 h-fit">
         {image && (
           <div>
-            <div className="w-full h-48 bg-base-200 flex items-center justify-center">
-              <span className="text-base-content/30 text-sm">{image}</span>
-            </div>
+            <Image
+              src={image}
+              alt={imageAlt ?? `${name} testimonial`}
+              width={800}
+              height={450}
+              className="w-full h-auto object-cover"
+            />
           </div>
         )}
         <div className="p-6">
@@ -78,14 +83,15 @@ function TestimonialCard({ quote, name, handle, avatarBg = "bg-primary/20", link
 
 const testimonials: TestimonialProps[] = [
   {
-    quote: <span>post bridge makes me <span className="bg-warning/20 px-1 rounded-md">100x more productive</span></span>,
+    quote: <span>sponsorly makes me <span className="bg-warning/20 px-1 rounded-md">100x more productive</span></span>,
     name: "Sami Hindi",
     handle: "DevBySami",
     link: "https://x.com/DevBySami/status/1957117836968493521",
     linkType: "twitter",
   },
   {
-    image: "1M view screenshot",
+    image: "/viewsProof.png",
+    imageAlt: "1M views proof",
     quote: <span>My first ever 1M view video. This has been <span className="bg-warning/20 px-1 rounded-md">a monumental boost for [my app]</span> ScoutR.</span>,
     name: "Ollie Warren",
     handle: "ollie_warren99",
@@ -93,8 +99,9 @@ const testimonials: TestimonialProps[] = [
     linkType: "twitter",
   },
   {
-    image: "2.6M views screenshot",
-    quote: <span>I got <span className="bg-warning/20 px-1 rounded-md">2.6 Million views in 6 weeks</span>. I have NEVER GOTTEN 10K VIEWS BEFORE THIS. We used post bridge to manage postings - posted 4 videos on every platform daily and did it EVERYDAY!</span>,
+    image: "/proofOfViews.png",
+    imageAlt: "2.6M views proof",
+    quote: <span>I got <span className="bg-warning/20 px-1 rounded-md">2.6 Million views in 6 weeks</span>. I have NEVER GOTTEN 10K VIEWS BEFORE THIS. We used sponsorly to manage postings - posted 4 videos on every platform daily and did it EVERYDAY!</span>,
     name: "Moudjahid Moussa",
     handle: "moudjaonline",
     link: "https://x.com/moudjaonline/status/1956352080215744733",
@@ -108,7 +115,7 @@ const testimonials: TestimonialProps[] = [
     linkType: "twitter",
   },
   {
-    quote: <span>post bridge is amazing, <span className="bg-warning/20 px-1 rounded-md">makes my life so much easier!</span></span>,
+    quote: <span>sponsorly is amazing, <span className="bg-warning/20 px-1 rounded-md">makes my life so much easier!</span></span>,
     name: "Julian",
     handle: "BuiltByJulian",
   },
@@ -160,14 +167,14 @@ const testimonials: TestimonialProps[] = [
     linkType: "twitter",
   },
   {
-    quote: <span>Time is money, and using post bridge daily has been <span className="bg-warning/20 px-1 rounded-md">saving me both</span> for the last two weeks 👌</span>,
+    quote: <span>Time is money, and using sponsorly daily has been <span className="bg-warning/20 px-1 rounded-md">saving me both</span> for the last two weeks 👌</span>,
     name: "Soto Montero",
     handle: "thesotomontero",
     link: "https://x.com/thesotomontero/status/1856864768188969287",
     linkType: "twitter",
   },
   {
-    quote: <span>I wanted to say thank you for creating post-bridge. Your content studio has <span className="bg-warning/20 px-1 rounded-md">saved me WEEKS of time</span> in literally less than a couple hours. This software is goated brotha.</span>,
+    quote: <span>I wanted to say thank you for creating sponsorly. Your content studio has <span className="bg-warning/20 px-1 rounded-md">saved me WEEKS of time</span> in literally less than a couple hours. This software is goated brotha.</span>,
     name: "Dominick",
     handle: "dominickbdiaz",
   },
@@ -186,14 +193,15 @@ const testimonials: TestimonialProps[] = [
     linkType: "twitter",
   },
   {
-    quote: <span>I hate how every social media has a different scheduling and post management provider, thankfully post bridge solves that and I love the experience so far, <span className="bg-warning/20 px-1 rounded-md">it just works.</span></span>,
+    quote: <span>I hate how every social media has a different scheduling and post management provider, thankfully sponsorly solves that and I love the experience so far, <span className="bg-warning/20 px-1 rounded-md">it just works.</span></span>,
     name: "Ryan Vogel",
     handle: "ryandavogel",
     link: "https://x.com/ryandavogel/status/1856870315793539201?s=46",
     linkType: "twitter",
   },
   {
-    image: "App screenshot",
+    image: "/pb-screenshot-test.png",
+    imageAlt: "sponsorly app screenshot",
     quote: <span>[the content studio] has slowly been bringing in customers tho and I appreciate you so much for that 🙏 + <span className="bg-warning/20 px-1 rounded-md">saves me soooo much time</span> can spend days just building new shit cause all the marketing on autopilot. Love it</span>,
     name: "Patty",
     handle: "pattybuilds",
@@ -201,7 +209,7 @@ const testimonials: TestimonialProps[] = [
     linkType: "twitter",
   },
   {
-    quote: <span>We use post bridge to keep doing our socials. Thank you so much @jackfriks (maker of post bridge) for helping us grow our startup. <span className="bg-warning/20 px-1 rounded-md">We gained more users</span> 🔥</span>,
+    quote: <span>We use sponsorly to keep doing our socials. Thank you so much @jackfriks (maker of sponsorly) for helping us grow our startup. <span className="bg-warning/20 px-1 rounded-md">We gained more users</span> 🔥</span>,
     name: "Santy Gegenschatz",
     handle: "santygegen",
     link: "https://x.com/santygegen/status/1888755154733662410",
@@ -215,7 +223,7 @@ const testimonials: TestimonialProps[] = [
     linkType: "twitter",
   },
   {
-    quote: <span>First posts made on YT and TT with post bridge [to advertise my product]. So happy I finally took the first step to prioritizing marketing daily. Jack built <span className="bg-warning/20 px-1 rounded-md">an amazing app</span> here.</span>,
+    quote: <span>First posts made on YT and TT with sponsorly [to advertise my product]. So happy I finally took the first step to prioritizing marketing daily. Jack built <span className="bg-warning/20 px-1 rounded-md">an amazing app</span> here.</span>,
     name: "Max Blade",
     handle: "_MaxBlade",
     link: "https://x.com/_MaxBlade/status/1870538781046235264",
@@ -229,7 +237,7 @@ export default function Testimonials() {
       <div className="max-w-7xl mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold leading-tight">
-            post bridge is loved by <span className="text-primary">1,661 users</span>.<br />
+            sponsorly is loved by <span className="text-primary">1,661 users</span>.<br />
             Here&apos;s what they are saying.
           </h2>
         </div>

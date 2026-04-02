@@ -13,7 +13,7 @@ export default function API() {
                 </svg>
                 <span className="text-sm font-medium text-primary">Developer API</span>
               </div>
-              <h2 className="font-bold text-2xl lg:text-3xl mb-3">Build with post bridge</h2>
+              <h2 className="font-bold text-2xl lg:text-3xl mb-3">Build with sponsorly</h2>
               <p className="text-base-content/70 mb-4 max-w-xl">
                 Integrate multi-platform posting into your apps and workflows, or{" "}
                 <Link href="/mcp" className="text-primary hover:underline">use MCP</Link>{" "}

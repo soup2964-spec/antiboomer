@@ -1,9 +1,10 @@
 "use client";
 
+import { useAuth } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { PricingCards } from "../components/Pricing";
 
 type Option = { value: string; label: string };
@@ -47,7 +48,7 @@ const STEPS: Step[] = [
   {
     id: "goal",
     kind: "options",
-    question: "What’s your main goal with sponsorly?",
+    question: "What’s your main goal with Sponsorik?",
     options: [
       { value: "sponsors", label: "Land and manage racing sponsors" },
       { value: "racing_teams", label: "Outreach to racing teams" },
@@ -102,18 +103,7 @@ const STEPS: Step[] = [
   {
     id: "pricing_preview",
     kind: "pricing",
-    question: "",
-  },
-  {
-    id: "cadence",
-    kind: "options",
-    question: "How often do you want to post or reach out?",
-    options: [
-      { value: "daily", label: "Daily" },
-      { value: "few", label: "A few times a week" },
-      { value: "weekly", label: "Weekly" },
-      { value: "campaign", label: "Around race weekends only" },
-    ],
+    question: "Choose a plan to get started",
   },
 ];
 
@@ -125,13 +115,94 @@ function isValidUsZip(zip: string): boolean {
   return /^\d{5}(-\d{4})?$/.test(t);
 }
 
+function payloadToAnswers(payload: Record<string, unknown>): Record<string, string> {
+  const next: Record<string, string> = {};
+  for (const [k, v] of Object.entries(payload)) {
+    if (k === "completedAt") continue;
+    if (typeof v === "string") next[k] = v;
+  }
+  return next;
+}
+
+function hasStoredAnswers(payload: Record<string, unknown>): boolean {
+  return Object.keys(payloadToAnswers(payload)).length > 0;
+}
+
 export default function OnboardingQuiz() {
   const router = useRouter();
+  const { userId, isLoaded } = useAuth();
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
 
+  useEffect(() => {
+    if (!isLoaded) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        if (userId) {
+          const r = await fetch("/api/me/onboarding");
+          let serverPayload: Record<string, unknown> | null = null;
+          if (r.ok) {
+            const j = (await r.json()) as { payload?: unknown };
+            if (
+              j.payload !== null &&
+              j.payload !== undefined &&
+              typeof j.payload === "object" &&
+              !Array.isArray(j.payload)
+            ) {
+              serverPayload = j.payload as Record<string, unknown>;
+            }
+          }
+          if (serverPayload && hasStoredAnswers(serverPayload)) {
+            if (!cancelled) {
+              const next = payloadToAnswers(serverPayload);
+              setAnswers((prev) => ({ ...prev, ...next }));
+            }
+            return;
+          }
+
+          const raw = localStorage.getItem("Sponsorik_onboarding_v1");
+          if (raw) {
+            const localPayload = JSON.parse(raw) as Record<string, unknown>;
+            if (hasStoredAnswers(localPayload)) {
+              const put = await fetch("/api/me/onboarding", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ payload: localPayload }),
+              });
+              if (put.ok) {
+                try {
+                  localStorage.removeItem("Sponsorik_onboarding_v1");
+                } catch {
+                  /* ignore */
+                }
+              }
+              if (!cancelled) {
+                const next = payloadToAnswers(localPayload);
+                setAnswers((prev) => ({ ...prev, ...next }));
+              }
+            }
+          }
+          return;
+        }
+
+        const raw = localStorage.getItem("Sponsorik_onboarding_v1");
+        if (!raw) return;
+        const localOnly = JSON.parse(raw) as Record<string, unknown>;
+        if (!cancelled && hasStoredAnswers(localOnly)) {
+          const next = payloadToAnswers(localOnly);
+          setAnswers((prev) => ({ ...prev, ...next }));
+        }
+      } catch {
+        /* ignore */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoaded, userId]);
+
   const step = STEPS[stepIndex];
-  const isLast = stepIndex === STEPS.length - 1;
   const progress = useMemo(() => Math.round(((stepIndex + 1) / STEPS.length) * 100), [stepIndex]);
 
   const currentValue = answers[step.id] ?? "";
@@ -144,26 +215,35 @@ export default function OnboardingQuiz() {
   const canProceed =
     step.kind === "location"
       ? locationComplete
-      : step.kind === "message" || step.kind === "pricing"
+      : step.kind === "message"
         ? true
         : currentValue.trim().length > 0;
 
-  function goNext() {
-    if (!canProceed) return;
-    if (isLast) {
-      try {
-        const payload = {
-          ...answers,
-          [step.id]: currentValue,
-          completedAt: Date.now(),
-        };
-        localStorage.setItem("sponsorly_onboarding_v1", JSON.stringify(payload));
-      } catch {
-        /* ignore */
-      }
-      router.push("/dashboard/create");
+  const persistOnboardingComplete = useCallback(() => {
+    const pricingStep = STEPS[STEPS.length - 1];
+    if (pricingStep.kind !== "pricing") return;
+    const payload = {
+      ...answers,
+      [pricingStep.id]: answers[pricingStep.id] ?? "",
+      completedAt: Date.now(),
+    };
+    if (isLoaded && userId) {
+      void fetch("/api/me/onboarding", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ payload }),
+      });
       return;
     }
+    try {
+      localStorage.setItem("Sponsorik_onboarding_v1", JSON.stringify(payload));
+    } catch {
+      /* ignore */
+    }
+  }, [answers, isLoaded, userId]);
+
+  function goNext() {
+    if (!canProceed) return;
     setStepIndex((i) => i + 1);
   }
 
@@ -179,16 +259,16 @@ export default function OnboardingQuiz() {
     <div className="min-h-screen bg-primary/5 flex flex-col">
       <header className="border-b border-base-300 bg-base-100/80 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-1 shrink-0 min-w-0" title="sponsorly homepage">
+          <Link href="/" className="flex items-center gap-1 shrink-0 min-w-0" title="Sponsorik homepage">
             <Image
               src="/api/logo"
-              alt="sponsorly logo"
+              alt="Sponsorik logo"
               width={36}
               height={36}
               className="w-9 h-9 object-contain"
               unoptimized
             />
-            <span className="font-semibold text-2xl text-base-content">sponsorly</span>
+            <span className="font-semibold text-2xl text-base-content">Sponsorik</span>
           </Link>
           <span className="text-xs text-base-content/60 shrink-0">Onboarding</span>
         </div>
@@ -273,7 +353,7 @@ export default function OnboardingQuiz() {
             </div>
           ) : step.kind === "pricing" ? (
             <section className="bg-base-200/30 overflow-hidden mb-8" aria-label="Pricing">
-              <PricingCards compact />
+              <PricingCards compact onPlanCtaClick={persistOnboardingComplete} />
             </section>
           ) : (
             <div className="space-y-2 mb-8">
@@ -297,17 +377,19 @@ export default function OnboardingQuiz() {
             </div>
           )}
 
-          <div className="flex gap-3">
-            <button type="button" className="btn btn-ghost flex-1" onClick={goBack}>
+          <div className={`flex gap-3 ${step.kind === "pricing" ? "justify-center" : ""}`}>
+            <button
+              type="button"
+              className={`btn btn-ghost ${step.kind === "pricing" ? "max-w-md w-full" : "flex-1"}`}
+              onClick={goBack}
+            >
               {stepIndex === 0 ? "Back to sign up" : "Back"}
             </button>
-            <button type="button" className="btn btn-primary flex-1" onClick={goNext} disabled={!canProceed}>
-              {isLast
-                ? "Finish & continue"
-                : step.kind === "message" || step.kind === "pricing"
-                  ? "Continue"
-                  : "Next"}
-            </button>
+            {step.kind !== "pricing" ? (
+              <button type="button" className="btn btn-primary flex-1" onClick={goNext} disabled={!canProceed}>
+                {step.kind === "message" ? "Continue" : "Next"}
+              </button>
+            ) : null}
           </div>
         </div>
       </main>

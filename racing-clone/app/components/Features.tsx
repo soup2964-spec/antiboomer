@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { FEATURE_DEMO_VIDEO_URL } from "@/app/config/site";
 
 function CrossPostingVisual() {
   return (
@@ -7,7 +8,7 @@ function CrossPostingVisual() {
       <div className="relative rounded-3xl bg-gradient-to-br from-base-200/20 via-base-200/30 to-base-200/40 p-8 max-w-lg w-full border border-base-200/40">
         <Image
           src="/api/find-emails-image"
-          alt="Sponsorly outreach workspace"
+          alt="Sponsorik outreach workspace"
           width={1024}
           height={1024}
           className="w-full h-auto rounded-2xl object-cover"
@@ -81,6 +82,29 @@ function VideoVisual({ src }: { src: string }) {
   );
 }
 
+/** Shown when no hosted demo video URL is configured (avoids third-party assets). */
+function FeatureDemoPlaceholder() {
+  return (
+    <div className="flex-1 w-full flex items-center justify-center">
+      <div className="relative rounded-3xl bg-gradient-to-br from-primary/5 via-base-200/40 to-base-200/60 p-10 max-w-lg w-full border border-base-200/40 min-h-[220px] flex flex-col items-center justify-center text-center">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-14 h-14 text-primary/40 mb-3" aria-hidden>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+        </svg>
+        <p className="text-sm font-medium text-base-content/60">Scheduling &amp; content</p>
+        <p className="text-xs text-base-content/40 mt-1 max-w-[240px]">Add NEXT_PUBLIC_FEATURE_DEMO_VIDEO_URL to show your product demo here.</p>
+      </div>
+    </div>
+  );
+}
+
+function DemoVisual() {
+  return FEATURE_DEMO_VIDEO_URL ? (
+    <VideoVisual src={FEATURE_DEMO_VIDEO_URL} />
+  ) : (
+    <FeatureDemoPlaceholder />
+  );
+}
+
 export default function Features() {
   return (
     <section className="bg-base-100" id="features">
@@ -108,10 +132,10 @@ export default function Features() {
             </svg>
           }
           title={<>Schedule sponsorship proposals <span className="text-primary">effortlessly</span></>}
-          description="Plan your content strategy ahead of time. Schedule posts across all platforms. Customize your posts perfectly per platform. Queue up your posts and let sponsorly handle the rest."
+          description="Plan your content strategy ahead of time. Schedule posts across all platforms. Customize your posts perfectly per platform. Queue up your posts and let Sponsorik handle the rest."
           cta1={{ label: "Start scheduling", href: "/signin" }}
           cta2={{ label: "View demo", href: "#demo" }}
-          visual={<VideoVisual src="https://www.post-bridge.com/schedulePost.webm" />}
+          visual={<DemoVisual />}
         />
 
         <FeatureSection
@@ -125,7 +149,7 @@ export default function Features() {
           description="View all your scheduled and published posts in one place. Track what's been posted, edit upcoming posts, and stay on top of your content strategy."
           cta1={{ label: "Get started", href: "/signin" }}
           cta2={{ label: "See pricing", href: "#pricing" }}
-          visual={<VideoVisual src="https://www.post-bridge.com/schedulePost.webm" />}
+          visual={<DemoVisual />}
         />
 
         <FeatureSection
@@ -140,7 +164,7 @@ export default function Features() {
           description="Proven templates to quickly create videos for your brand. Basic drag-and-drop editor to customize for your needs."
           cta1={{ label: "Try studio", href: "/signin" }}
           cta2={{ label: "View Examples", href: "#" }}
-          visual={<VideoVisual src="https://www.post-bridge.com/schedulePost.webm" />}
+          visual={<DemoVisual />}
         />
       </div>
     </section>

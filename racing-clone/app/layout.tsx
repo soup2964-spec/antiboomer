@@ -1,31 +1,36 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Geist } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
+import { SITE_URL } from "@/app/config/site";
 
 const geist = Geist({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "sponsorly - social media scheduling for everyone",
-  description: "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
-  applicationName: "sponsorly",
-  keywords: ["sponsorly"],
+  title: "Sponsorik - social media scheduling for everyone",
+  description:
+    "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
+  applicationName: "Sponsorik",
+  keywords: ["Sponsorik"],
   openGraph: {
-    title: "sponsorly",
-    description: "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
-    url: "https://www.post-bridge.com",
-    siteName: "sponsorly",
+    title: "Sponsorik",
+    description:
+      "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
+    url: SITE_URL,
+    siteName: "Sponsorik",
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     creator: "@jackfriks",
-    title: "sponsorly",
-    description: "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
+    title: "Sponsorik",
+    description:
+      "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -33,7 +38,9 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="corporate" suppressHydrationWarning>
       <body className={geist.className} suppressHydrationWarning>
-        {children}
+        <ClerkProvider signInUrl="/signin" signUpUrl="/create-account">
+          {children}
+        </ClerkProvider>
       </body>
     </html>
   );

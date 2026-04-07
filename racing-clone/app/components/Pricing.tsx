@@ -1,6 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import {
+  subscriptionPlanLabel,
+  type SubscriptionPlanTier,
+} from "@/app/lib/subscriptionPlan";
 
 function CheckIcon({ compact }: { compact?: boolean }) {
   return (
@@ -21,7 +25,7 @@ function InfoIcon({ tip, compact }: { tip: string; compact?: boolean }) {
 }
 
 /** Shared feature list for Amateur and Pro pricing cards. */
-const planFeatures = [
+const planFeatures: { text: ReactNode; tip?: string }[] = [
   { text: <><span className="font-bold">50 business emails</span></> },
   { text: "Automated email outreach" },
   { text: "Custom location ZIP code and niche search" },
@@ -34,11 +38,111 @@ const planFeatures = [
 export type PricingCardsProps = {
   /** Tighter spacing and type scale for embedded flows (e.g. onboarding). */
   compact?: boolean;
+  /**
+   * Logged-in account: highlight the matching card and adjust CTAs.
+   * Omit on marketing pages (default).
+   */
+  activePlan?: SubscriptionPlanTier;
+  /** Fires when the user clicks a plan checkout / billing CTA (e.g. complete onboarding). */
+  onPlanCtaClick?: () => void;
 };
 
+function PlanCardFooter({
+  tier,
+  activePlan,
+  compact,
+  onCtaClick,
+}: {
+  tier: "amateur" | "pro";
+  activePlan?: SubscriptionPlanTier;
+  compact?: boolean;
+  onCtaClick?: () => void;
+}) {
+  const billingHref = "/dashboard/settings/billing";
+  const btnPrimary = `btn btn-primary btn-block rounded-full group border-none font-medium ${
+    compact ? "btn-sm min-h-9 text-sm" : "text-lg"
+  }`;
+  const btnOutline = `btn btn-outline btn-primary btn-block rounded-full font-medium ${
+    compact ? "btn-sm min-h-9 text-sm" : "text-lg"
+  }`;
+  const footnoteClass = `flex items-center justify-center gap-1.5 text-center text-base-content/80 font-medium relative ${
+    compact ? "text-[11px]" : "text-sm gap-2"
+  }`;
+  const shieldClass = compact ? "w-3.5 h-3.5 text-primary/70 shrink-0" : "w-5 h-5 text-primary/70";
+
+  if (activePlan === undefined) {
+    return (
+      <div className={compact ? "space-y-1.5" : "space-y-2"}>
+        <Link href="/signin" className={btnPrimary} onClick={() => onCtaClick?.()}>
+          <div className="flex items-center justify-center gap-2">Start 7 day free trial →</div>
+        </Link>
+        <p className={footnoteClass}>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={shieldClass}>
+            <path fillRule="evenodd" d="M12.516 2.17a.75.75 0 00-1.032 0 11.209 11.209 0 01-7.877 3.08.75.75 0 00-.722.515A12.74 12.74 0 002.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.75.75 0 00.374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 00-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08zm3.094 8.016a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clipRule="evenodd" />
+          </svg>
+          $0.00 due today, cancel anytime
+        </p>
+      </div>
+    );
+  }
+
+  const isCurrent =
+    (tier === "amateur" && activePlan === "amateur") ||
+    (tier === "pro" && activePlan === "pro");
+
+  if (isCurrent) {
+    return (
+      <div className={compact ? "space-y-1.5" : "space-y-2"}>
+        <button type="button" disabled className={`${btnPrimary} btn-disabled opacity-80 cursor-default`}>
+          Current plan
+        </button>
+        <p className={`${footnoteClass} text-base-content/70`}>
+          Changes and renewal in{" "}
+          <Link href={billingHref} className="link link-primary font-semibold">
+            Billing
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
+  if (activePlan === "free") {
+    return (
+      <div className={compact ? "space-y-1.5" : "space-y-2"}>
+        <Link href={billingHref} className={btnPrimary} onClick={() => onCtaClick?.()}>
+          <div className="flex items-center justify-center gap-2">Subscribe →</div>
+        </Link>
+        <p className={footnoteClass}>
+          <Link href={billingHref} className="link link-primary">
+            Open billing
+          </Link>{" "}
+          to choose {tier === "amateur" ? "Amateur" : "Pro"}.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className={compact ? "space-y-1.5" : "space-y-2"}>
+      <Link href={billingHref} className={btnOutline} onClick={() => onCtaClick?.()}>
+        <div className="flex items-center justify-center gap-2">Change plan in billing</div>
+      </Link>
+      <p className={`${footnoteClass} text-base-content/70`}>
+        Upgrades, downgrades, and invoices in{" "}
+        <Link href={billingHref} className="link link-primary font-semibold">
+          Billing
+        </Link>
+      </p>
+    </div>
+  );
+}
+
 /** Same markup as the landing page pricing block (used by onboarding quiz for parity). */
-export function PricingCards({ compact = false }: PricingCardsProps) {
+export function PricingCards({ compact = false, activePlan, onPlanCtaClick }: PricingCardsProps) {
   const [yearly, setYearly] = useState(false);
+  const accountMode = activePlan !== undefined;
+  const isCurrentAmateur = accountMode && activePlan === "amateur";
+  const isCurrentPro = accountMode && activePlan === "pro";
 
   return (
     <div
@@ -48,6 +152,21 @@ export function PricingCards({ compact = false }: PricingCardsProps) {
           : "py-24 px-8 max-w-7xl mx-auto"
       }
     >
+        {accountMode && (
+          <div
+            role="status"
+            className={`mb-4 rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-left ${
+              compact ? "text-sm" : "text-base"
+            }`}
+          >
+            <p className="font-semibold text-base-content">Your plan</p>
+            <p className="text-base-content/80 mt-0.5">
+              You&apos;re on the <span className="font-semibold text-primary">{subscriptionPlanLabel(activePlan)}</span>{" "}
+              plan{activePlan === "free" ? " — pick a paid tier below when you&apos;re ready." : "."}
+            </p>
+          </div>
+        )}
+
         <div className={`flex flex-col text-center w-full ${compact ? "mb-3" : "mb-6"}`}>
           <p className={`font-medium text-primary ${compact ? "mb-2 text-sm" : "mb-8"}`}>Pricing</p>
           <h2
@@ -96,21 +215,33 @@ export function PricingCards({ compact = false }: PricingCardsProps) {
           {/* Amateur Plan */}
           <div className={`relative w-full ${compact ? "max-w-[19rem] mx-auto md:mx-0" : "max-w-lg"}`}>
             <div
-              className={`relative shadow-md flex flex-col h-full z-10 bg-base-100 rounded-lg border-2 border-primary shadow-xl ${
-                compact ? "gap-3 p-4 lg:gap-4" : "gap-5 lg:gap-8 p-8"
-              }`}
+              className={`relative shadow-md flex flex-col h-full z-10 bg-base-100 rounded-lg border-2 shadow-xl ${
+                isCurrentAmateur
+                  ? "border-success ring-2 ring-success/25"
+                  : "border-primary"
+              } ${compact ? "gap-3 p-4 lg:gap-4" : "gap-5 lg:gap-8 p-8"}`}
             >
               <div className="flex justify-between items-center gap-2">
                 <div>
                   <p className={`font-bold ${compact ? "text-sm lg:text-base" : "text-lg lg:text-xl"}`}>
                     Amateur
-                    <span
-                      className={`ml-1.5 bg-primary text-white font-semibold rounded-xl inline-block ${
-                        compact ? "text-[10px] px-1.5 py-0.5" : "text-xs px-2 py-1"
-                      }`}
-                    >
-                      Most popular
-                    </span>
+                    {isCurrentAmateur ? (
+                      <span
+                        className={`ml-1.5 bg-success text-success-content font-semibold rounded-xl inline-block ${
+                          compact ? "text-[10px] px-1.5 py-0.5" : "text-xs px-2 py-1"
+                        }`}
+                      >
+                        Your plan
+                      </span>
+                    ) : (
+                      <span
+                        className={`ml-1.5 bg-primary text-white font-semibold rounded-xl inline-block ${
+                          compact ? "text-[10px] px-1.5 py-0.5" : "text-xs px-2 py-1"
+                        }`}
+                      >
+                        Most popular
+                      </span>
+                    )}
                   </p>
                   <p className={`text-base-content/80 ${compact ? "mt-1 text-xs" : "mt-2"}`}>Best for growing creators</p>
                 </div>
@@ -138,28 +269,7 @@ export function PricingCards({ compact = false }: PricingCardsProps) {
                   </li>
                 ))}
               </ul>
-              <div className={compact ? "space-y-1.5" : "space-y-2"}>
-                <Link
-                  href="/signin"
-                  className={`btn btn-primary btn-block rounded-full group border-none font-medium ${
-                    compact ? "btn-sm min-h-9 text-sm" : "text-lg"
-                  }`}
-                >
-                  <div className="flex items-center justify-center gap-2">
-                    Start 7 day free trial →
-                  </div>
-                </Link>
-                <p
-                  className={`flex items-center justify-center gap-1.5 text-center text-base-content/80 font-medium relative ${
-                    compact ? "text-[11px]" : "text-sm gap-2"
-                  }`}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={compact ? "w-3.5 h-3.5 text-primary/70 shrink-0" : "w-5 h-5 text-primary/70"}>
-                    <path fillRule="evenodd" d="M12.516 2.17a.75.75 0 00-1.032 0 11.209 11.209 0 01-7.877 3.08.75.75 0 00-.722.515A12.74 12.74 0 002.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.75.75 0 00.374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 00-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08zm3.094 8.016a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clipRule="evenodd" />
-                  </svg>
-                  $0.00 due today, cancel anytime
-                </p>
-              </div>
+              <PlanCardFooter tier="amateur" activePlan={activePlan} compact={compact} onCtaClick={onPlanCtaClick} />
             </div>
           </div>
 
@@ -167,20 +277,34 @@ export function PricingCards({ compact = false }: PricingCardsProps) {
           <div className={`relative w-full ${compact ? "max-w-[19rem] mx-auto md:mx-0" : "max-w-lg"}`}>
             <div
               className={`relative shadow-md flex flex-col h-full z-10 bg-base-100 rounded-lg ${
-                compact ? "gap-3 p-4 lg:gap-4" : "gap-5 lg:gap-8 p-8"
-              }`}
+                accountMode
+                  ? isCurrentPro
+                    ? "border-2 border-success ring-2 ring-success/25 shadow-xl"
+                    : "border border-base-300"
+                  : ""
+              } ${compact ? "gap-3 p-4 lg:gap-4" : "gap-5 lg:gap-8 p-8"}`}
             >
               <div className="flex justify-between items-center gap-2">
                 <div>
                   <p className={`font-bold ${compact ? "text-sm lg:text-base" : "text-lg lg:text-xl"}`}>
                     Pro
-                    <span
-                      className={`ml-1.5 bg-primary text-white font-semibold rounded-xl inline-block ${
-                        compact ? "text-[10px] px-1.5 py-0.5" : "text-xs px-2 py-1"
-                      }`}
-                    >
-                      Best deal
-                    </span>
+                    {isCurrentPro ? (
+                      <span
+                        className={`ml-1.5 bg-success text-success-content font-semibold rounded-xl inline-block ${
+                          compact ? "text-[10px] px-1.5 py-0.5" : "text-xs px-2 py-1"
+                        }`}
+                      >
+                        Your plan
+                      </span>
+                    ) : (
+                      <span
+                        className={`ml-1.5 bg-primary text-white font-semibold rounded-xl inline-block ${
+                          compact ? "text-[10px] px-1.5 py-0.5" : "text-xs px-2 py-1"
+                        }`}
+                      >
+                        Best deal
+                      </span>
+                    )}
                   </p>
                   <p className={`text-base-content/80 ${compact ? "mt-1 text-xs" : "mt-2"}`}>Best for scaling brands</p>
                 </div>
@@ -208,28 +332,7 @@ export function PricingCards({ compact = false }: PricingCardsProps) {
                   </li>
                 ))}
               </ul>
-              <div className={compact ? "space-y-1.5" : "space-y-2"}>
-                <Link
-                  href="/signin"
-                  className={`btn btn-primary btn-block rounded-full group border-none font-medium ${
-                    compact ? "btn-sm min-h-9 text-sm" : "text-lg"
-                  }`}
-                >
-                  <div className="flex items-center justify-center gap-2">
-                    Start 7 day free trial →
-                  </div>
-                </Link>
-                <p
-                  className={`flex items-center justify-center gap-1.5 text-center text-base-content/80 font-medium relative ${
-                    compact ? "text-[11px]" : "text-sm gap-2"
-                  }`}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={compact ? "w-3.5 h-3.5 text-primary/70 shrink-0" : "w-5 h-5 text-primary/70"}>
-                    <path fillRule="evenodd" d="M12.516 2.17a.75.75 0 00-1.032 0 11.209 11.209 0 01-7.877 3.08.75.75 0 00-.722.515A12.74 12.74 0 002.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.75.75 0 00.374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 00-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08zm3.094 8.016a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clipRule="evenodd" />
-                  </svg>
-                  $0.00 due today, cancel anytime
-                </p>
-              </div>
+              <PlanCardFooter tier="pro" activePlan={activePlan} compact={compact} onCtaClick={onPlanCtaClick} />
             </div>
           </div>
         </div>

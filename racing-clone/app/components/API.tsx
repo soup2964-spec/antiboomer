@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { API_DOCS_URL, CONTACT_EMAIL } from "@/app/config/site";
 
 export default function API() {
   return (
@@ -13,7 +14,7 @@ export default function API() {
                 </svg>
                 <span className="text-sm font-medium text-primary">Developer API</span>
               </div>
-              <h2 className="font-bold text-2xl lg:text-3xl mb-3">Build with sponsorly</h2>
+              <h2 className="font-bold text-2xl lg:text-3xl mb-3">Build with Sponsorik</h2>
               <p className="text-base-content/70 mb-4 max-w-xl">
                 Integrate multi-platform posting into your apps and workflows, or{" "}
                 <Link href="/mcp" className="text-primary hover:underline">use MCP</Link>{" "}
@@ -26,9 +27,15 @@ export default function API() {
               </div>
             </div>
             <div className="flex flex-col gap-3 w-full md:w-auto">
-              <Link href="https://api.post-bridge.com/reference" target="_blank" className="btn btn-primary btn-md">
-                View API Docs
-              </Link>
+              {API_DOCS_URL ? (
+                <Link href={API_DOCS_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-md">
+                  View API Docs
+                </Link>
+              ) : (
+                <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Sponsorik — API access")}`} className="btn btn-primary btn-md">
+                  Contact for API access
+                </a>
+              )}
               <Link href="/dashboard/api-keys" className="btn btn-outline btn-md">
                 Get API Keys
               </Link>

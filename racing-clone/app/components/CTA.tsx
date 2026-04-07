@@ -10,7 +10,7 @@ export default function CTA() {
               Ready to get <span className="text-primary">started</span>?
             </h2>
             <p className="text-lg text-base-content/70 mb-8">
-              Join thousands of busy founders who save hours every week with sponsorly. Start your free trial today.
+              Join thousands of busy founders who save hours every week with Sponsorik. Start your free trial today.
             </p>
             <Link href="/dashboard/create" className="btn btn-primary btn-wide rounded-full">
               Try for free

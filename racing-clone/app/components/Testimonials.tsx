@@ -83,7 +83,7 @@ function TestimonialCard({ quote, name, handle, avatarBg = "bg-primary/20", link
 
 const testimonials: TestimonialProps[] = [
   {
-    quote: <span>sponsorly makes me <span className="bg-warning/20 px-1 rounded-md">100x more productive</span></span>,
+    quote: <span>Sponsorik makes me <span className="bg-warning/20 px-1 rounded-md">100x more productive</span></span>,
     name: "Sami Hindi",
     handle: "DevBySami",
     link: "https://x.com/DevBySami/status/1957117836968493521",
@@ -101,7 +101,7 @@ const testimonials: TestimonialProps[] = [
   {
     image: "/proofOfViews.png",
     imageAlt: "2.6M views proof",
-    quote: <span>I got <span className="bg-warning/20 px-1 rounded-md">2.6 Million views in 6 weeks</span>. I have NEVER GOTTEN 10K VIEWS BEFORE THIS. We used sponsorly to manage postings - posted 4 videos on every platform daily and did it EVERYDAY!</span>,
+    quote: <span>I got <span className="bg-warning/20 px-1 rounded-md">2.6 Million views in 6 weeks</span>. I have NEVER GOTTEN 10K VIEWS BEFORE THIS. We used Sponsorik to manage postings - posted 4 videos on every platform daily and did it EVERYDAY!</span>,
     name: "Moudjahid Moussa",
     handle: "moudjaonline",
     link: "https://x.com/moudjaonline/status/1956352080215744733",
@@ -115,7 +115,7 @@ const testimonials: TestimonialProps[] = [
     linkType: "twitter",
   },
   {
-    quote: <span>sponsorly is amazing, <span className="bg-warning/20 px-1 rounded-md">makes my life so much easier!</span></span>,
+    quote: <span>Sponsorik is amazing, <span className="bg-warning/20 px-1 rounded-md">makes my life so much easier!</span></span>,
     name: "Julian",
     handle: "BuiltByJulian",
   },
@@ -123,8 +123,6 @@ const testimonials: TestimonialProps[] = [
     quote: <span>Thank u for making this!!!! All current products with similar pricing are too expensive which priced out small entrepreneurs. Thank u for making <span className="bg-warning/20 px-1 rounded-md">such a great product</span>!</span>,
     name: "Nil Ni",
     handle: "nilni",
-    link: "https://www.producthunt.com/products/post-bridge?comment=4028700#post-bridge",
-    linkType: "ph",
   },
   {
     quote: <span><span className="bg-warning/20 px-1 rounded-md">Amazing tool at an amazing price</span> 🔥🔥</span>,
@@ -135,11 +133,9 @@ const testimonials: TestimonialProps[] = [
     quote: <span>Literally no easier way to interface would multi-account posting. and for 10x cheaper. <span className="bg-warning/20 px-1 rounded-md">every creator should be using this</span></span>,
     name: "Noah Solomon",
     handle: "noah_solomon1",
-    link: "https://www.producthunt.com/products/post-bridge/reviews",
-    linkType: "ph",
   },
   {
-    quote: <span>Honestly postbridge has been such a life hack. <span className="bg-warning/20 px-1 rounded-md">Saves me at least 1h a day</span></span>,
+    quote: <span>Honestly Sponsorik has been such a life hack. <span className="bg-warning/20 px-1 rounded-md">Saves me at least 1h a day</span></span>,
     name: "Fabian",
     handle: "fabianbuilds",
     link: "https://x.com/fabianbuilds/status/1932795886658019572",
@@ -149,8 +145,6 @@ const testimonials: TestimonialProps[] = [
     quote: <span>The UI is <span className="bg-warning/20 px-1 rounded-md">clean and easy to navigate</span>. Easy as adding an event on a calendar.</span>,
     name: "Rahul Kahani",
     handle: "rahulkahani",
-    link: "https://www.producthunt.com/products/post-bridge?comment=4028583#post-bridge",
-    linkType: "ph",
   },
   {
     quote: <span>Post bridge is <span className="bg-warning/20 px-1 rounded-md">the best investment i&apos;ve made in months</span>. It&apos;s simple and works, exactly what i was searching to handle multiple channels.</span>,
@@ -167,14 +161,14 @@ const testimonials: TestimonialProps[] = [
     linkType: "twitter",
   },
   {
-    quote: <span>Time is money, and using sponsorly daily has been <span className="bg-warning/20 px-1 rounded-md">saving me both</span> for the last two weeks 👌</span>,
+    quote: <span>Time is money, and using Sponsorik daily has been <span className="bg-warning/20 px-1 rounded-md">saving me both</span> for the last two weeks 👌</span>,
     name: "Soto Montero",
     handle: "thesotomontero",
     link: "https://x.com/thesotomontero/status/1856864768188969287",
     linkType: "twitter",
   },
   {
-    quote: <span>I wanted to say thank you for creating sponsorly. Your content studio has <span className="bg-warning/20 px-1 rounded-md">saved me WEEKS of time</span> in literally less than a couple hours. This software is goated brotha.</span>,
+    quote: <span>I wanted to say thank you for creating Sponsorik. Your content studio has <span className="bg-warning/20 px-1 rounded-md">saved me WEEKS of time</span> in literally less than a couple hours. This software is goated brotha.</span>,
     name: "Dominick",
     handle: "dominickbdiaz",
   },
@@ -193,7 +187,7 @@ const testimonials: TestimonialProps[] = [
     linkType: "twitter",
   },
   {
-    quote: <span>I hate how every social media has a different scheduling and post management provider, thankfully sponsorly solves that and I love the experience so far, <span className="bg-warning/20 px-1 rounded-md">it just works.</span></span>,
+    quote: <span>I hate how every social media has a different scheduling and post management provider, thankfully Sponsorik solves that and I love the experience so far, <span className="bg-warning/20 px-1 rounded-md">it just works.</span></span>,
     name: "Ryan Vogel",
     handle: "ryandavogel",
     link: "https://x.com/ryandavogel/status/1856870315793539201?s=46",
@@ -201,7 +195,7 @@ const testimonials: TestimonialProps[] = [
   },
   {
     image: "/pb-screenshot-test.png",
-    imageAlt: "sponsorly app screenshot",
+    imageAlt: "Sponsorik app screenshot",
     quote: <span>[the content studio] has slowly been bringing in customers tho and I appreciate you so much for that 🙏 + <span className="bg-warning/20 px-1 rounded-md">saves me soooo much time</span> can spend days just building new shit cause all the marketing on autopilot. Love it</span>,
     name: "Patty",
     handle: "pattybuilds",
@@ -209,7 +203,7 @@ const testimonials: TestimonialProps[] = [
     linkType: "twitter",
   },
   {
-    quote: <span>We use sponsorly to keep doing our socials. Thank you so much @jackfriks (maker of sponsorly) for helping us grow our startup. <span className="bg-warning/20 px-1 rounded-md">We gained more users</span> 🔥</span>,
+    quote: <span>We use Sponsorik to keep doing our socials. Thank you so much @jackfriks (maker of Sponsorik) for helping us grow our startup. <span className="bg-warning/20 px-1 rounded-md">We gained more users</span> 🔥</span>,
     name: "Santy Gegenschatz",
     handle: "santygegen",
     link: "https://x.com/santygegen/status/1888755154733662410",
@@ -223,7 +217,7 @@ const testimonials: TestimonialProps[] = [
     linkType: "twitter",
   },
   {
-    quote: <span>First posts made on YT and TT with sponsorly [to advertise my product]. So happy I finally took the first step to prioritizing marketing daily. Jack built <span className="bg-warning/20 px-1 rounded-md">an amazing app</span> here.</span>,
+    quote: <span>First posts made on YT and TT with Sponsorik [to advertise my product]. So happy I finally took the first step to prioritizing marketing daily. Jack built <span className="bg-warning/20 px-1 rounded-md">an amazing app</span> here.</span>,
     name: "Max Blade",
     handle: "_MaxBlade",
     link: "https://x.com/_MaxBlade/status/1870538781046235264",
@@ -237,7 +231,7 @@ export default function Testimonials() {
       <div className="max-w-7xl mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold leading-tight">
-            sponsorly is loved by <span className="text-primary">1,661 users</span>.<br />
+            Sponsorik is loved by <span className="text-primary">1,661 users</span>.<br />
             Here&apos;s what they are saying.
           </h2>
         </div>

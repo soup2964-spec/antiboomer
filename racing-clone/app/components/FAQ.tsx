@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { CONTACT_EMAIL } from "@/app/config/site";
 
 interface FAQItemProps {
   question: string;
@@ -43,7 +44,7 @@ const faqs: FAQItemProps[] = [
     answer: (
       <div className="space-y-2 leading-relaxed">
         <p><b>Same core features, 1/10th the price, actually simple to use.</b></p>
-        <p>Tools like Buffer and Hootsuite charge $75-$200/month for features most people never use. Sponsorly focuses on what matters: posting to all your platforms quickly and reliably.</p>
+        <p>Tools like Buffer and Hootsuite charge $75-$200/month for features most people never use. Sponsorik focuses on what matters: posting to all your platforms quickly and reliably.</p>
         <p>No bloated dashboards, no enterprise features you don&apos;t need. Just connect your accounts, create your post, and publish everywhere in 30 seconds.</p>
         <p>Plus you get human support from jack (the founder) instead of waiting days for ticket responses.</p>
       </div>
@@ -101,7 +102,7 @@ const faqs: FAQItemProps[] = [
     question: "Will my posts get less reach using this app?",
     answer: (
       <div className="space-y-4 leading-relaxed">
-        <div><b>No, you will have the same reach as if you posted manually</b>. We understand you may be wary that the algorithm favors manual posting, we were too! However, under our own testing we have found no difference in reach between manual posting and posting from sponsorly.</div>
+        <div><b>No, you will have the same reach as if you posted manually</b>. We understand you may be wary that the algorithm favors manual posting, we were too! However, under our own testing we have found no difference in reach between manual posting and posting from Sponsorik.</div>
         <div>Also checkout our blog post <Link href="/blog/social-media-best-practices" className="text-primary hover:underline">here</Link> to make sure you are using a warm account with best practices for getting your content to go viral.</div>
       </div>
     ),
@@ -132,7 +133,11 @@ const faqs: FAQItemProps[] = [
     question: "I have another question",
     answer: (
       <div className="space-y-2 leading-relaxed">
-        Cool, contact us by email: support@post-bridge.com 👋
+        Cool, contact us by email:{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary font-medium">
+          {CONTACT_EMAIL}
+        </a>{" "}
+        👋
       </div>
     ),
   },

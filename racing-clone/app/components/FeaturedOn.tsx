@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PRODUCT_HUNT_URL } from "@/app/config/site";
 
 export default function FeaturedOn() {
   return (
@@ -47,7 +48,7 @@ export default function FeaturedOn() {
               />
             </Link>
             <Link
-              href="https://www.producthunt.com/products/post-bridge"
+              href={PRODUCT_HUNT_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="relative group hover:opacity-100"

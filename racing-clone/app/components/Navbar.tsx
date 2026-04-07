@@ -10,16 +10,16 @@ export default function Navbar() {
     <header className="bg-base-100">
       <nav className="max-w-6xl flex items-center justify-between px-6 py-4 mx-auto" aria-label="Global">
         <div className="flex md:flex-1">
-          <Link href="/" className="flex items-center gap-1 shrink-0" title="sponsorly hompage">
+          <Link href="/" className="flex items-center gap-1 shrink-0" title="Sponsorik hompage">
             <Image
               src="/api/logo"
-              alt="sponsorly logo"
+              alt="Sponsorik logo"
               width={36}
               height={36}
               className="w-9 h-9 object-contain"
               unoptimized
             />
-            <span className="font-semibold text-2xl">sponsorly</span>
+            <span className="font-semibold text-2xl">Sponsorik</span>
           </Link>
         </div>
 
@@ -75,16 +75,16 @@ export default function Navbar() {
       <div className={`relative z-50 ${mobileOpen ? "" : "hidden"}`}>
         <div className="fixed inset-y-0 right-0 z-10 w-full px-6 py-4 overflow-y-auto bg-base-200 sm:max-w-sm sm:ring-1 sm:ring-neutral/10 transform origin-right transition ease-in-out duration-300">
           <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-1 shrink-0" title="sponsorly hompage">
+            <Link href="/" className="flex items-center gap-1 shrink-0" title="Sponsorik hompage">
               <Image
                 src="/api/logo"
-                alt="sponsorly logo"
+                alt="Sponsorik logo"
                 width={36}
                 height={36}
                 className="w-9 h-9 object-contain"
                 unoptimized
               />
-              <span className="font-semibold text-2xl">sponsorly</span>
+              <span className="font-semibold text-2xl">Sponsorik</span>
             </Link>
             <button type="button" className="-m-2.5 rounded-md p-2.5" onClick={() => setMobileOpen(false)}>
               <span className="sr-only">Close menu</span>

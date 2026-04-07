@@ -1,8 +1,8 @@
-type SponsorlyIconProps = {
+type SponsorikIconProps = {
   className?: string;
 };
 
-export default function SponsorlyIcon({ className = "w-7 h-7" }: SponsorlyIconProps) {
+export default function SponsorikIcon({ className = "w-7 h-7" }: SponsorikIconProps) {
   return (
     <svg
       viewBox="0 0 64 64"
@@ -13,7 +13,7 @@ export default function SponsorlyIcon({ className = "w-7 h-7" }: SponsorlyIconPr
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <mask id="sponsorly-cutout">
+        <mask id="sponsorik-cutout">
           <rect width="64" height="64" fill="white" />
           <path
             d="M32 25c2.8 5.6 5 7.9 10.6 10.6-5.6 2.7-7.8 5-10.6 10.6-2.8-5.6-5-7.9-10.6-10.6 5.6-2.7 7.8-5 10.6-10.6z"
@@ -22,7 +22,7 @@ export default function SponsorlyIcon({ className = "w-7 h-7" }: SponsorlyIconPr
         </mask>
       </defs>
       <g
-        mask="url(#sponsorly-cutout)"
+        mask="url(#sponsorik-cutout)"
         stroke="currentColor"
         strokeWidth="10.5"
         strokeLinecap="round"

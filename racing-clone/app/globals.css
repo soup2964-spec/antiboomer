@@ -12,8 +12,69 @@
   }
 }
 
+@keyframes ss-pulse-deploy {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgb(69 128 247 / 0.35),
+      0 4px 20px -4px rgb(179 79 250 / 0.25),
+      0 10px 28px -8px rgb(0 0 0 / 0.1);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgb(179 79 250 / 0.45),
+      0 6px 28px -2px rgb(69 128 247 / 0.35),
+      0 14px 36px -8px rgb(0 0 0 / 0.12);
+  }
+}
+
+@keyframes ss-terminal-glow {
+  0%,
+  100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Sponsor search loading — indeterminate progress bar */
+@keyframes ss-sponsor-bar-indeterminate {
+  0% {
+    transform: translateX(-100%);
+    width: 40%;
+  }
+  50% {
+    width: 55%;
+  }
+  100% {
+    transform: translateX(250%);
+    width: 40%;
+  }
+}
+
 @layer utilities {
   .animate-fade-in {
     animation: fade-in 0.3s ease-in-out 0.1s forwards;
+  }
+
+  .animate-ss-pulse-deploy {
+    animation: ss-pulse-deploy 2.4s ease-in-out infinite;
+  }
+
+  .animate-ss-terminal-line {
+    animation: ss-terminal-glow 3s ease-in-out infinite;
+  }
+
+  .animate-ss-sponsor-bar {
+    animation: ss-sponsor-bar-indeterminate 1.35s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ss-sponsor-bar {
+    animation: none !important;
+    width: 50% !important;
+    transform: none !important;
   }
 }

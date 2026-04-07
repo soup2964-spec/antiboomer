@@ -2,17 +2,32 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Mail, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Mail,
+  Pencil,
+  Plus,
+  ShieldCheck,
+  Trash2,
+} from "lucide-react";
 import { useCampaignOutreach } from "@/app/contexts/CampaignOutreachContext";
 import { useConnectedEmails } from "@/app/contexts/ConnectedEmailsContext";
 import { useSavedEmailLists } from "@/app/contexts/SavedEmailListsContext";
 import { countVerifiedSafeLeads } from "@/app/lib/emailList/campaignVerifiedLeads";
+import CampaignTemplatePanel from "@/app/components/dashboard/CampaignTemplatePanel";
 
 function providerShort(_p: "google" | "microsoft" | "imap") {
   return "IMAP/SMTP";
 }
 
 export default function CampaignsDashboard() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const flowStep = searchParams.get("step") === "template" ? "template" : "setup";
+
   const { lists, ready: listsReady } = useSavedEmailLists();
   const { accounts } = useConnectedEmails();
   const {
@@ -70,10 +85,62 @@ export default function CampaignsDashboard() {
     0,
   );
 
+  const goToEmailTemplate = () => {
+    router.replace("/dashboard/bulk-tools?step=template", { scroll: false });
+  };
+
+  const goBackToSetup = () => {
+    router.replace("/dashboard/bulk-tools", { scroll: false });
+  };
+
+  if (flowStep === "template") {
+    return (
+      <div className="p-3 sm:p-4 md:p-6 w-full max-w-full min-w-0 pb-24 md:pb-6">
+        <div className="max-w-3xl flex flex-col gap-8">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div className="flex flex-col gap-2 min-w-0">
+              <p className="text-xs font-medium text-base-content/50 uppercase tracking-wide">
+                Campaign setup
+                <span aria-hidden className="mx-1.5 text-base-content/35">
+                  ·
+                </span>
+                Step 2 of 2
+              </p>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-base-content">
+                Email template
+              </h1>
+              <p className="text-sm text-base-content/60 max-w-xl">
+                Review the template and compliance footer for{" "}
+                <span className="font-medium text-base-content/80">{activeCampaignName}</span>.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm gap-2 shrink-0 self-start"
+              onClick={goBackToSetup}
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              Back to setup
+            </button>
+          </div>
+
+          <CampaignTemplatePanel />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="p-3 sm:p-4 md:p-6 w-full max-w-full min-w-0 pb-24 md:pb-6">
       <div className="max-w-3xl flex flex-col gap-8">
         <div className="flex flex-col gap-2">
+          <p className="text-xs font-medium text-base-content/50 uppercase tracking-wide">
+            Campaign setup
+            <span aria-hidden className="mx-1.5 text-base-content/35">
+              ·
+            </span>
+            Step 1 of 2
+          </p>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-base-content">
             Campaign setup
           </h1>
@@ -350,13 +417,10 @@ export default function CampaignsDashboard() {
 
         {/* ── Next button ── */}
         <div className="flex justify-end">
-          <Link
-            href="/dashboard/campaign-template"
-            className="btn btn-primary gap-2"
-          >
+          <button type="button" className="btn btn-primary gap-2" onClick={goToEmailTemplate}>
             Next: Email template
             <ArrowRight className="size-4" aria-hidden />
-          </Link>
+          </button>
         </div>
       </div>
     </div>

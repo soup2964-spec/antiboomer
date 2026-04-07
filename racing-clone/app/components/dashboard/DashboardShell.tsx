@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BookOpen,
@@ -230,6 +230,9 @@ export default function DashboardShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const bulkToolsCampaignStep = searchParams.get("step");
+  const isBulkToolsRoute = pathname === "/dashboard/bulk-tools";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
   const workspaceMenuRef = useRef<HTMLDivElement>(null);
@@ -463,15 +466,15 @@ export default function DashboardShell({
             <NavLink
               href="/dashboard/bulk-tools"
               icon={Send}
-              active={pathname === "/dashboard/bulk-tools"}
+              active={isBulkToolsRoute && bulkToolsCampaignStep !== "template"}
               onNavigate={closeMobile}
             >
               Campaign setup
             </NavLink>
             <NavLink
-              href="/dashboard/campaign-template"
+              href="/dashboard/bulk-tools?step=template"
               icon={FileText}
-              active={pathname === "/dashboard/campaign-template"}
+              active={isBulkToolsRoute && bulkToolsCampaignStep === "template"}
               onNavigate={closeMobile}
             >
               Email template

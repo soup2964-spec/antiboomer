@@ -4,16 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { FileText, X } from "lucide-react";
 import { useCampaignOutreach } from "@/app/contexts/CampaignOutreachContext";
 
-export default function CampaignTemplateDashboard() {
+/** Template preview + compliance modal — used on the campaign flow and standalone page. */
+export default function CampaignTemplatePanel() {
   const templateDialogRef = useRef<HTMLDialogElement>(null);
   const [complianceLoading, setComplianceLoading] = useState(false);
   const [complianceJson, setComplianceJson] = useState<Record<string, unknown> | null>(null);
-  const {
-    activeCampaignName,
-    senderAccountId,
-    templateSubject,
-    templateBody,
-  } = useCampaignOutreach();
+  const { senderAccountId, templateSubject, templateBody } = useCampaignOutreach();
 
   useEffect(() => {
     let cancelled = false;
@@ -49,45 +45,33 @@ export default function CampaignTemplateDashboard() {
   const closeTemplatePreview = () => templateDialogRef.current?.close();
 
   return (
-    <div className="p-3 sm:p-4 md:p-6 w-full max-w-full min-w-0 pb-24 md:pb-6">
-      <div className="max-w-3xl flex flex-col gap-8">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-base-content">
-            Email template
-          </h1>
-          <p className="text-sm text-base-content/60 max-w-xl">
-            Review the template and compliance footer for{" "}
-            <span className="font-medium text-base-content/80">{activeCampaignName}</span>.
-          </p>
+    <>
+      <section
+        className="rounded-xl border border-base-300 bg-base-100 shadow-sm overflow-hidden"
+        aria-labelledby="campaign-template-heading"
+      >
+        <div className="border-b border-base-300 bg-base-200/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="campaign-template-heading" className="font-semibold text-base text-base-content">
+              Email template
+            </h2>
+            <p className="text-xs text-base-content/55 mt-0.5">
+              Placeholders like {"{{name}}"} merge when you send.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm gap-2 shrink-0"
+            onClick={openTemplatePreview}
+          >
+            <FileText className="size-4" aria-hidden />
+            Preview template
+          </button>
         </div>
-
-        <section
-          className="rounded-xl border border-base-300 bg-base-100 shadow-sm overflow-hidden"
-          aria-labelledby="campaign-template-heading"
-        >
-          <div className="border-b border-base-300 bg-base-200/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 id="campaign-template-heading" className="font-semibold text-base text-base-content">
-                Email template
-              </h2>
-              <p className="text-xs text-base-content/55 mt-0.5">
-                Placeholders like {"{{name}}"} merge when you send.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn btn-outline btn-sm gap-2 shrink-0"
-              onClick={openTemplatePreview}
-            >
-              <FileText className="size-4" aria-hidden />
-              Preview template
-            </button>
-          </div>
-          <div className="p-4">
-            <p className="text-sm text-base-content/70 line-clamp-2">{templateSubject}</p>
-          </div>
-        </section>
-      </div>
+        <div className="p-4">
+          <p className="text-sm text-base-content/70 line-clamp-2">{templateSubject}</p>
+        </div>
+      </section>
 
       <dialog ref={templateDialogRef} className="modal" onClose={closeTemplatePreview}>
         <div className="modal-box max-w-2xl w-[calc(100%-2rem)]">
@@ -126,7 +110,8 @@ export default function CampaignTemplateDashboard() {
               </p>
               {!senderAccountId ? (
                 <p className="text-sm text-base-content/60">
-                  Choose a connected sender on Campaign setup to preview the CAN-SPAM footer and unsubscribe button.
+                  Choose a connected sender on Campaign setup to preview the CAN-SPAM footer and
+                  unsubscribe button.
                 </p>
               ) : complianceLoading ? (
                 <p className="text-sm text-base-content/60">Loading footer preview…</p>
@@ -168,6 +153,6 @@ export default function CampaignTemplateDashboard() {
           <button type="submit" aria-label="Close dialog" />
         </form>
       </dialog>
-    </div>
+    </>
   );
 }

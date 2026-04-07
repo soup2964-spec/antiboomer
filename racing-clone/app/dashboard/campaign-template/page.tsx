@@ -1,12 +1,6 @@
-import type { Metadata } from "next";
-import CampaignTemplateDashboard from "@/app/components/dashboard/CampaignTemplateDashboard";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Campaign template | Sponsorik",
-  description:
-    "Preview your campaign email template and CAN-SPAM footer before sending.",
-};
-
+/** Legacy URL; email template is step 2 of campaign setup on bulk-tools. */
 export default function CampaignTemplatePage() {
-  return <CampaignTemplateDashboard />;
+  redirect("/dashboard/bulk-tools?step=template");
 }

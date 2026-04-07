@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import { CampaignOutreachProvider } from "@/app/contexts/CampaignOutreachContext";
 import { ConnectedEmailsProvider } from "@/app/contexts/ConnectedEmailsContext";
@@ -10,7 +11,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <SavedEmailListsProvider>
         <ConnectedEmailsProvider>
           <CampaignOutreachProvider>
-            <DashboardShell>{children}</DashboardShell>
+            <Suspense fallback={<div className="min-h-screen bg-base-200 animate-pulse" />}>
+              <DashboardShell>{children}</DashboardShell>
+            </Suspense>
           </CampaignOutreachProvider>
         </ConnectedEmailsProvider>
       </SavedEmailListsProvider>

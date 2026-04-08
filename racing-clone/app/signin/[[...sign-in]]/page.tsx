@@ -1,27 +1,31 @@
 import type { Metadata } from "next";
-import { SignIn } from "@clerk/nextjs";
+import { Suspense } from "react";
+import { Loader2 } from "lucide-react";
 import ClerkAuthShell from "@/app/components/auth/ClerkAuthShell";
+import CustomSignInForm from "@/app/components/auth/CustomSignInForm";
 
 export const metadata: Metadata = {
   title: "Sign in — Sponsorik",
-  description: "Sign in to Sponsorik.",
+  description: "Sign in to Sponsorik with a one-time code sent to your email.",
 };
 
-const DASHBOARD_HOME = "/dashboard/create";
+function SignInFallback() {
+  return (
+    <div className="flex justify-center py-12">
+      <Loader2 className="size-8 animate-spin text-primary" aria-hidden />
+    </div>
+  );
+}
 
 export default function SignInPage() {
   return (
     <ClerkAuthShell
-      title="Sign in in seconds…"
-      description="Then pick up where you left off with sponsors, lists, and campaigns."
+      title="Sign in with email"
+      description="We’ll send a one-time code to your inbox—quick and password-free."
     >
-      <SignIn
-        path="/signin"
-        routing="path"
-        signUpUrl="/create-account"
-        forceRedirectUrl={DASHBOARD_HOME}
-        fallbackRedirectUrl={DASHBOARD_HOME}
-      />
+      <Suspense fallback={<SignInFallback />}>
+        <CustomSignInForm />
+      </Suspense>
     </ClerkAuthShell>
   );
 }

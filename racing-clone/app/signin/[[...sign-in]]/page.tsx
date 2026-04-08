@@ -12,8 +12,8 @@ const DASHBOARD_HOME = "/dashboard/create";
 export default function SignInPage() {
   return (
     <ClerkAuthShell
-      title="Welcome back"
-      description="Sign in to find sponsors, manage outreach, and track your campaigns."
+      title="Sign in in seconds…"
+      description="Then pick up where you left off with sponsors, lists, and campaigns."
     >
       <SignIn
         path="/signin"

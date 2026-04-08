@@ -7,26 +7,23 @@ type ClerkAuthShellProps = {
 };
 
 /**
- * Branded layout for Clerk `<SignIn />` / `<SignUp />` — matches landing hero tone (corporate + motorsports).
+ * Auth layout inspired by a centered headline + card pattern (social first, email flow below),
+ * using DaisyUI corporate tokens so it matches the rest of Sponsorik.
  */
 export default function ClerkAuthShell({ children, title, description }: ClerkAuthShellProps) {
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-base-200/30">
-      {/* Soft brand gradient — same primary/accent family as DaisyUI corporate */}
+    <div className="relative min-h-dvh bg-base-200 text-base-content">
+      {/* Very light brand wash — keeps the page airy like a pale mint/off-white canvas */}
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,oklch(58%_0.158_241.966/0.2),transparent_55%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_100%_70%_at_50%_-30%,oklch(58%_0.158_241.966/0.08),transparent_55%)]"
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_45%_at_100%_100%,oklch(60%_0.118_184.704/0.14),transparent_50%)]"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_0%_100%,oklch(58%_0.158_241.966/0.08),transparent_45%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_40%_at_100%_100%,oklch(60%_0.118_184.704/0.06),transparent_50%)]"
         aria-hidden
       />
 
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-8">
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5 sm:px-8">
         <Link
           href="/"
           className="text-lg font-bold tracking-tight text-base-content transition-opacity hover:opacity-80"
@@ -35,21 +32,27 @@ export default function ClerkAuthShell({ children, title, description }: ClerkAu
         </Link>
         <Link
           href="/"
-          className="text-sm font-medium text-base-content/70 transition-colors hover:text-primary"
+          className="text-sm font-medium text-base-content/60 transition-colors hover:text-primary"
         >
           ← Back to home
         </Link>
       </header>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-lg flex-col items-center px-4 pb-16 pt-2 sm:px-6 sm:pt-6">
-        <div className="w-full space-y-8">
-          <div className="space-y-2 px-1 text-center">
-            <h1 className="text-balance text-3xl font-bold tracking-tight text-base-content sm:text-4xl">
+      <main className="relative z-10 mx-auto flex w-full max-w-[28rem] flex-col items-stretch px-4 pb-20 pt-4 sm:px-6 sm:pt-8">
+        <div className="w-full space-y-6 sm:space-y-8">
+          <div className="space-y-2 text-center">
+            <h1 className="text-balance text-2xl font-bold tracking-tight text-base-content sm:text-3xl">
               {title}
             </h1>
-            <p className="mx-auto max-w-md text-base leading-relaxed text-base-content/70">{description}</p>
+            <p className="text-pretty text-sm leading-relaxed text-base-content/60 sm:text-base">
+              {description}
+            </p>
           </div>
-          <div className="w-full">{children}</div>
+
+          {/* Single card shell — Clerk inner `card` is flattened via appearance so this reads as one panel */}
+          <div className="w-full rounded-xl border border-base-300/90 bg-base-100 px-5 py-7 shadow-sm sm:rounded-2xl sm:px-8 sm:py-9">
+            {children}
+          </div>
         </div>
       </main>
     </div>

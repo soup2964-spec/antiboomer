@@ -12,8 +12,8 @@ const AFTER_SIGN_UP = "/onboarding";
 export default function CreateAccountPage() {
   return (
     <ClerkAuthShell
-      title="Create your account"
-      description="Join Sponsorik and start finding motorsports sponsorship opportunities in minutes."
+      title="Join in seconds…"
+      description="Then start finding sponsors and running outreach in minutes."
     >
       <SignUp
         path="/create-account"

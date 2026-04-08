@@ -45,18 +45,28 @@ export type PricingCardsProps = {
   activePlan?: SubscriptionPlanTier;
   /** Fires when the user clicks a plan checkout / billing CTA (e.g. complete onboarding). */
   onPlanCtaClick?: () => void;
+  /** Enables Stripe Checkout buttons (used by onboarding). */
+  checkoutEnabled?: boolean;
+  /** Handler for checkout button clicks. */
+  onCheckout?: (args: { tier: "amateur" | "pro"; billingCycle: "monthly" | "yearly" }) => Promise<void> | void;
 };
 
 function PlanCardFooter({
   tier,
+  yearly,
   activePlan,
   compact,
   onCtaClick,
+  checkoutEnabled,
+  onCheckout,
 }: {
   tier: "amateur" | "pro";
+  yearly: boolean;
   activePlan?: SubscriptionPlanTier;
   compact?: boolean;
   onCtaClick?: () => void;
+  checkoutEnabled?: boolean;
+  onCheckout?: (args: { tier: "amateur" | "pro"; billingCycle: "monthly" | "yearly" }) => Promise<void> | void;
 }) {
   const billingHref = "/dashboard/settings/billing";
   const btnPrimary = `btn btn-primary btn-block rounded-full group border-none font-medium ${
@@ -69,8 +79,31 @@ function PlanCardFooter({
     compact ? "text-[11px]" : "text-sm gap-2"
   }`;
   const shieldClass = compact ? "w-3.5 h-3.5 text-primary/70 shrink-0" : "w-5 h-5 text-primary/70";
+  const billingCycle: "monthly" | "yearly" = yearly ? "yearly" : "monthly";
 
   if (activePlan === undefined) {
+    if (checkoutEnabled && onCheckout) {
+      return (
+        <div className={compact ? "space-y-1.5" : "space-y-2"}>
+          <button
+            type="button"
+            className={btnPrimary}
+            onClick={async () => {
+              onCtaClick?.();
+              await onCheckout({ tier, billingCycle });
+            }}
+          >
+            <div className="flex items-center justify-center gap-2">Subscribe →</div>
+          </button>
+          <p className={footnoteClass}>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={shieldClass}>
+              <path fillRule="evenodd" d="M12.516 2.17a.75.75 0 00-1.032 0 11.209 11.209 0 01-7.877 3.08.75.75 0 00-.722.515A12.74 12.74 0 002.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.75.75 0 00.374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 00-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08zm3.094 8.016a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clipRule="evenodd" />
+            </svg>
+            Secure checkout with Stripe
+          </p>
+        </div>
+      );
+    }
     return (
       <div className={compact ? "space-y-1.5" : "space-y-2"}>
         <Link href="/signin" className={btnPrimary} onClick={() => onCtaClick?.()}>
@@ -138,7 +171,13 @@ function PlanCardFooter({
 }
 
 /** Same markup as the landing page pricing block (used by onboarding quiz for parity). */
-export function PricingCards({ compact = false, activePlan, onPlanCtaClick }: PricingCardsProps) {
+export function PricingCards({
+  compact = false,
+  activePlan,
+  onPlanCtaClick,
+  checkoutEnabled = false,
+  onCheckout,
+}: PricingCardsProps) {
   const [yearly, setYearly] = useState(false);
   const accountMode = activePlan !== undefined;
   const isCurrentAmateur = accountMode && activePlan === "amateur";
@@ -269,7 +308,15 @@ export function PricingCards({ compact = false, activePlan, onPlanCtaClick }: Pr
                   </li>
                 ))}
               </ul>
-              <PlanCardFooter tier="amateur" activePlan={activePlan} compact={compact} onCtaClick={onPlanCtaClick} />
+              <PlanCardFooter
+                tier="amateur"
+                yearly={yearly}
+                activePlan={activePlan}
+                compact={compact}
+                onCtaClick={onPlanCtaClick}
+                checkoutEnabled={checkoutEnabled}
+                onCheckout={onCheckout}
+              />
             </div>
           </div>
 
@@ -332,7 +379,15 @@ export function PricingCards({ compact = false, activePlan, onPlanCtaClick }: Pr
                   </li>
                 ))}
               </ul>
-              <PlanCardFooter tier="pro" activePlan={activePlan} compact={compact} onCtaClick={onPlanCtaClick} />
+              <PlanCardFooter
+                tier="pro"
+                yearly={yearly}
+                activePlan={activePlan}
+                compact={compact}
+                onCtaClick={onPlanCtaClick}
+                checkoutEnabled={checkoutEnabled}
+                onCheckout={onCheckout}
+              />
             </div>
           </div>
         </div>

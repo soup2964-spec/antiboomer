@@ -60,7 +60,7 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 | Variable | Notes |
 |----------|--------|
 | `MYEMAILVERIFIER_API_KEY` | Email verification on saved lists (`/api/me/email-lists/verify`; uses `validate_single.php`; bulk upload is separate at client.myemailverifier.com). |
-| `STRIPE_*` | Billing webhooks: install `stripe` and replace the stub in `app/api/webhooks/stripe/route.ts` before going live. |
+| `STRIPE_*` | Checkout + billing webhooks. Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and plan price IDs (`STRIPE_PRICE_AMATEUR_MONTHLY`, `STRIPE_PRICE_AMATEUR_YEARLY`, `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_PRO_YEARLY`). |
 | `FIND_SPONSORS_*` | See `.env.example` (timeouts, debug). `FIND_SPONSORS_DEV_SKIP_AUTH` is **ignored on Vercel** (`VERCEL=1`). |
 
 After changing env vars on Vercel, **Redeploy** so serverless functions pick them up.

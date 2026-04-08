@@ -133,6 +133,8 @@ export default function OnboardingQuiz() {
   const { userId, isLoaded } = useAuth();
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [checkingOut, setCheckingOut] = useState(false);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -255,6 +257,38 @@ export default function OnboardingQuiz() {
     setStepIndex((i) => i - 1);
   }
 
+  const onCheckout = useCallback(
+    async ({
+      tier,
+      billingCycle,
+    }: {
+      tier: "amateur" | "pro";
+      billingCycle: "monthly" | "yearly";
+    }) => {
+      if (checkingOut) return;
+      setCheckoutError(null);
+      setCheckingOut(true);
+      try {
+        const res = await fetch("/api/stripe/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tier, billingCycle }),
+        });
+        const data = (await res.json()) as { url?: string; error?: string };
+        if (!res.ok || !data.url) {
+          setCheckoutError(data.error ?? "Could not start checkout.");
+          return;
+        }
+        window.location.href = data.url;
+      } catch {
+        setCheckoutError("Could not start checkout. Please try again.");
+      } finally {
+        setCheckingOut(false);
+      }
+    },
+    [checkingOut],
+  );
+
   return (
     <div className="min-h-screen bg-primary/5 flex flex-col">
       <header className="border-b border-base-300 bg-base-100/80 backdrop-blur-sm">
@@ -353,7 +387,22 @@ export default function OnboardingQuiz() {
             </div>
           ) : step.kind === "pricing" ? (
             <section className="bg-base-200/30 overflow-hidden mb-8" aria-label="Pricing">
-              <PricingCards compact onPlanCtaClick={persistOnboardingComplete} />
+              <PricingCards
+                compact
+                checkoutEnabled
+                onPlanCtaClick={persistOnboardingComplete}
+                onCheckout={onCheckout}
+              />
+              {checkoutError ? (
+                <p className="mt-3 text-sm text-error text-center" role="alert">
+                  {checkoutError}
+                </p>
+              ) : null}
+              {checkingOut ? (
+                <p className="mt-3 text-xs text-base-content/60 text-center">
+                  Redirecting to Stripe checkout...
+                </p>
+              ) : null}
             </section>
           ) : (
             <div className="space-y-2 mb-8">

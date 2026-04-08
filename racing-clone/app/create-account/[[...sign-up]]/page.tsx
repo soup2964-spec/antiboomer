@@ -7,7 +7,7 @@ import { AUTH_SHELL_DESCRIPTION, AUTH_SHELL_TITLE } from "@/app/lib/auth/authShe
 
 export const metadata: Metadata = {
   title: "Create account — Sponsorik",
-  description: "Create your Sponsorik account.",
+  description: "Create your Sponsorik account with email and a one-time code.",
 };
 
 function SignUpFallback() {

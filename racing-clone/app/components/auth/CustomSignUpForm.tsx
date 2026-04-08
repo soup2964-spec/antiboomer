@@ -11,7 +11,8 @@ import GoogleGMark from "@/app/components/auth/GoogleGMark";
 
 const AFTER_SIGN_UP = "/onboarding";
 
-type CredentialsPhase = "password" | "legal";
+/** Email + OTP flow matches sign-in; `legal` when Clerk requires acceptance before/after verification. */
+type SignUpPhase = "email" | "legal";
 
 export default function CustomSignUpForm() {
   const router = useRouter();
@@ -20,12 +21,10 @@ export default function CustomSignUpForm() {
   const { signUp, fetchStatus } = useSignUp();
 
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [credentialsPhase, setCredentialsPhase] =
-    useState<CredentialsPhase>("password");
+  const [phase, setPhase] = useState<SignUpPhase>("email");
   const [legalAccepted, setLegalAccepted] = useState(false);
-  const [awaitingEmailCode, setAwaitingEmailCode] = useState(false);
+  const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -70,22 +69,53 @@ export default function CustomSignUpForm() {
     }
   };
 
-  const startEmailVerificationIfNeeded = async (): Promise<boolean> => {
-    if (!signUp) return false;
-    const needsEmail =
-      signUp.unverifiedFields?.includes("email_address") ||
-      signUp.verifications?.emailAddress?.status === "unverified";
-    if (!needsEmail) {
-      return false;
+  const assertNoUnsupportedMissingFields = () => {
+    if (!signUp) return "Sign-up is unavailable.";
+    const allowed = new Set(["email_address", "legal_accepted"]);
+    const unusual = signUp.missingFields?.filter((f) => !allowed.has(f));
+    if (unusual?.length) {
+      return "Additional information is required for this account. Contact support or adjust Clerk sign-up settings.";
     }
-    const { error } = await signUp.verifications.sendEmailCode();
-    if (error) {
-      setFormError(error.message ?? "Could not send the verification code.");
-      return true;
+    return null;
+  };
+
+  /** After create/update/verify: legal checkbox, send code, finalize, or error. */
+  const continueAfterRequirements = async () => {
+    if (!signUp) return;
+    const unsupported = assertNoUnsupportedMissingFields();
+    if (unsupported) {
+      setFormError(unsupported);
+      return;
     }
-    setAwaitingEmailCode(true);
-    setCode("");
-    return true;
+    if (signUp.isTransferable) {
+      setFormError("An account with this email already exists. Sign in instead.");
+      return;
+    }
+    if (signUp.status === "complete") {
+      await finalizeSignUp();
+      return;
+    }
+    if (signUp.status === "missing_requirements") {
+      if (signUp.missingFields?.includes("legal_accepted")) {
+        setPhase("legal");
+        setFormError(null);
+        return;
+      }
+      const needsEmail =
+        signUp.unverifiedFields?.includes("email_address") ||
+        signUp.verifications?.emailAddress?.status === "unverified";
+      if (needsEmail) {
+        const { error } = await signUp.verifications.sendEmailCode();
+        if (error) {
+          setFormError(error.message ?? "Could not send the verification code.");
+          return;
+        }
+        setCodeSent(true);
+        setCode("");
+        return;
+      }
+      setFormError("Sign-up is not complete yet. Try again or use another method.");
+    }
   };
 
   const onGoogle = async () => {
@@ -106,82 +136,51 @@ export default function CustomSignUpForm() {
     }
   };
 
-  const assertNoUnsupportedMissingFields = (su: typeof signUp) => {
-    if (!su) return "Sign-up is unavailable.";
-    const allowed = new Set([
-      "email_address",
-      "password",
-      "legal_accepted",
-    ]);
-    const unusual = su.missingFields?.filter((f) => !allowed.has(f));
-    if (unusual?.length) {
-      return "Additional information is required for this account. Contact support or adjust Clerk sign-up settings.";
-    }
-    return null;
-  };
-
-  const continueAfterRequirements = async () => {
-    if (!signUp) return;
-    const unsupported = assertNoUnsupportedMissingFields(signUp);
-    if (unsupported) {
-      setFormError(unsupported);
-      return;
-    }
-    if (signUp.isTransferable) {
-      setFormError("An account with this email already exists. Sign in instead.");
-      return;
-    }
-    if (signUp.status === "complete") {
-      await finalizeSignUp();
-      return;
-    }
-    if (signUp.status === "missing_requirements") {
-      if (signUp.missingFields?.includes("legal_accepted")) {
-        setCredentialsPhase("legal");
-        setFormError(null);
-        return;
-      }
-      const started = await startEmailVerificationIfNeeded();
-      if (!started) {
-        setFormError("Sign-up is not complete yet. Try again or use another method.");
-      }
-    }
-  };
-
-  const onSubmitPassword = async (e: React.FormEvent) => {
+  const onSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!signUp) return;
-    const trimmedEmail = email.trim();
-    if (credentialsPhase === "password" && (!trimmedEmail || !password)) {
-      return;
-    }
+    const trimmed = email.trim();
+    if (!trimmed) return;
 
     setFormError(null);
     setBusy(true);
     try {
-      if (credentialsPhase === "legal") {
-        if (!legalAccepted) {
-          setFormError("Please accept the terms to continue.");
-          return;
-        }
-        const { error } = await signUp.update({ legalAccepted: true });
-        if (error) {
-          setFormError(error.message ?? "Could not save your choice.");
-          return;
-        }
-        await continueAfterRequirements();
+      const { error: createError } = await signUp.create({ emailAddress: trimmed });
+      if (createError) {
+        setFormError(createError.message ?? "Could not start sign-up.");
         return;
       }
+      if (signUp.isTransferable) {
+        setFormError("An account with this email already exists. Sign in instead.");
+        return;
+      }
+      await continueAfterRequirements();
+    } catch (err) {
+      if (isClerkAPIResponseError(err)) {
+        setFormError(err.errors?.[0]?.message ?? "Something went wrong.");
+      } else {
+        setFormError("Something went wrong. Try again.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
 
-      const { error } = await signUp.password({
-        emailAddress: trimmedEmail,
-        password,
-      });
+  const onSubmitLegal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!signUp) return;
+    if (!legalAccepted) {
+      setFormError("Please accept the terms to continue.");
+      return;
+    }
+    setFormError(null);
+    setBusy(true);
+    try {
+      const { error } = await signUp.update({ legalAccepted: true });
       if (error) {
-        setFormError(error.message ?? "Could not create your account.");
+        setFormError(error.message ?? "Could not save your choice.");
         return;
       }
-
       await continueAfterRequirements();
     } catch (err) {
       if (isClerkAPIResponseError(err)) {
@@ -213,9 +212,10 @@ export default function CustomSignUpForm() {
 
       if (signUp.status === "complete") {
         await finalizeSignUp();
-      } else {
-        setFormError("Verification succeeded but sign-up is not complete yet.");
+        return;
       }
+
+      await continueAfterRequirements();
     } catch (err) {
       if (isClerkAPIResponseError(err)) {
         setFormError(err.errors?.[0]?.message ?? "Verification failed.");
@@ -241,6 +241,8 @@ export default function CustomSignUpForm() {
     }
   };
 
+  const showSocialAndDivider = !codeSent && phase !== "legal";
+
   if (!authLoaded || fetchStatus === "fetching") {
     return (
       <div className="flex justify-center py-12">
@@ -261,7 +263,7 @@ export default function CustomSignUpForm() {
     <div className="flex flex-col gap-6">
       <div id="clerk-captcha" className="empty:hidden" />
 
-      {!awaitingEmailCode ? (
+      {showSocialAndDivider ? (
         <>
           <button
             type="button"
@@ -281,69 +283,61 @@ export default function CustomSignUpForm() {
         </>
       ) : null}
 
-      {!awaitingEmailCode ? (
-        <form onSubmit={onSubmitPassword} className="flex flex-col gap-4">
-          {credentialsPhase === "legal" ? (
-            <label className="flex cursor-pointer items-start gap-3 text-sm text-base-content/80">
-              <input
-                type="checkbox"
-                className="checkbox checkbox-primary mt-0.5 shrink-0"
-                checked={legalAccepted}
-                onChange={(e) => setLegalAccepted(e.target.checked)}
-              />
-              <span>
-                I agree to the terms, privacy policy, and data processing described by
-                this application (as configured in Clerk).
-              </span>
-            </label>
-          ) : (
-            <>
-              <div>
-                <label
-                  htmlFor="signup-email"
-                  className="mb-1 block text-sm font-medium text-base-content/80"
-                >
-                  Email address
-                </label>
-                <input
-                  id="signup-email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="Enter your email address"
-                  className="input input-bordered w-full min-h-12 rounded-lg border-base-300 bg-base-100"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="signup-password"
-                  className="mb-1 block text-sm font-medium text-base-content/80"
-                >
-                  Password
-                </label>
-                <input
-                  id="signup-password"
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder="Create a password"
-                  className="input input-bordered w-full min-h-12 rounded-lg border-base-300 bg-base-100"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-            </>
-          )}
+      {phase === "legal" ? (
+        <form onSubmit={onSubmitLegal} className="flex flex-col gap-4">
+          <label className="flex cursor-pointer items-start gap-3 text-sm text-base-content/80">
+            <input
+              type="checkbox"
+              className="checkbox checkbox-primary mt-0.5 shrink-0"
+              checked={legalAccepted}
+              onChange={(e) => setLegalAccepted(e.target.checked)}
+            />
+            <span>
+              I agree to the terms, privacy policy, and data processing described by
+              this application (as configured in Clerk).
+            </span>
+          </label>
           <button
             type="submit"
-            disabled={
-              busy ||
-              (credentialsPhase === "password" &&
-                (!email.trim() || !password)) ||
-              (credentialsPhase === "legal" && !legalAccepted)
-            }
+            disabled={busy || !legalAccepted}
+            className="btn btn-primary flex w-full min-h-12 items-center justify-center gap-2 rounded-lg border-0 font-semibold shadow-sm"
+          >
+            {busy ? (
+              <Loader2 className="size-5 animate-spin" />
+            ) : (
+              <>
+                Continue
+                <ArrowRight className="size-4 shrink-0" aria-hidden />
+              </>
+            )}
+          </button>
+        </form>
+      ) : !codeSent ? (
+        <form onSubmit={onSendCode} className="flex flex-col gap-4">
+          <div>
+            <label
+              htmlFor="signup-email"
+              className="mb-1 block text-sm font-medium text-base-content/80"
+            >
+              Email address
+            </label>
+            <input
+              id="signup-email"
+              type="email"
+              autoComplete="email"
+              placeholder="Enter your email address"
+              className="input input-bordered w-full min-h-12 rounded-lg border-base-300 bg-base-100"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <p className="text-sm text-base-content/60">
+            We&apos;ll email you a one-time code to confirm your address. No password needed.
+          </p>
+          <button
+            type="submit"
+            disabled={busy || !email.trim()}
             className="btn btn-primary flex w-full min-h-12 items-center justify-center gap-2 rounded-lg border-0 font-semibold shadow-sm"
           >
             {busy ? (
@@ -412,15 +406,15 @@ export default function CustomSignUpForm() {
               className="btn btn-ghost btn-sm"
               disabled={busy}
               onClick={async () => {
-                setAwaitingEmailCode(false);
+                setCodeSent(false);
                 setCode("");
                 setFormError(null);
-                setCredentialsPhase("password");
+                setPhase("email");
                 setLegalAccepted(false);
                 await signUp.reset();
               }}
             >
-              Start over
+              Use a different email
             </button>
           </div>
         </form>

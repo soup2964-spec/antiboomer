@@ -39,7 +39,7 @@ export default function Footer() {
           <div className="w-64 flex-shrink-0 md:mx-0 mx-auto text-center md:text-left">
             <Link href="/" aria-current="page" className="flex gap-1 justify-center md:justify-start items-center">
               <Image
-                src="/icon.png"
+                src="/logo.png"
                 alt="Sponsorik logo"
                 width={32}
                 height={32}

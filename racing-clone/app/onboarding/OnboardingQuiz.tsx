@@ -261,7 +261,7 @@ export default function OnboardingQuiz() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-1 shrink-0 min-w-0" title="Sponsorik homepage">
             <Image
-              src="/icon.png"
+              src="/logo.png"
               alt="Sponsorik logo"
               width={36}
               height={36}

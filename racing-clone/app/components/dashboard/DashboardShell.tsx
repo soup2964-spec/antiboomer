@@ -328,7 +328,7 @@ export default function DashboardShell({
               onClick={closeMobile}
             >
               <Image
-                src="/icon.png"
+                src="/logo.png"
                 alt="Sponsorik logo"
                 width={32}
                 height={32}

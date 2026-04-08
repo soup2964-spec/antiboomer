@@ -1,18 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import { FEATURE_DEMO_VIDEO_URL } from "@/app/config/site";
 
 function CrossPostingVisual() {
   return (
     <div className="flex-1 w-full flex items-center justify-center">
-      <div className="relative rounded-3xl bg-gradient-to-br from-base-200/20 via-base-200/30 to-base-200/40 p-8 max-w-lg w-full border border-base-200/40">
-        <Image
-          src="/pb-screenshot-test.png"
-          alt="Sponsorik outreach workspace"
-          width={1024}
-          height={1024}
-          className="w-full h-auto rounded-2xl object-cover"
-        />
+      <div className="relative rounded-3xl bg-gradient-to-br from-primary/5 via-base-200/40 to-base-200/60 p-10 max-w-lg w-full border border-base-200/40 min-h-[220px] flex flex-col items-center justify-center text-center">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-14 h-14 text-primary/40 mb-3" aria-hidden>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+        </svg>
+        <p className="text-sm font-medium text-base-content/60">Email outreach workspace</p>
       </div>
     </div>
   );

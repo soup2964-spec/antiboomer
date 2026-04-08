@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { SignUp } from "@clerk/nextjs";
+import { Suspense } from "react";
+import { Loader2 } from "lucide-react";
 import ClerkAuthShell from "@/app/components/auth/ClerkAuthShell";
+import CustomSignUpForm from "@/app/components/auth/CustomSignUpForm";
 import { AUTH_SHELL_DESCRIPTION, AUTH_SHELL_TITLE } from "@/app/lib/auth/authShellCopy";
 
 export const metadata: Metadata = {
@@ -8,18 +10,20 @@ export const metadata: Metadata = {
   description: "Create your Sponsorik account.",
 };
 
-const AFTER_SIGN_UP = "/onboarding";
+function SignUpFallback() {
+  return (
+    <div className="flex justify-center py-12">
+      <Loader2 className="size-8 animate-spin text-primary" aria-hidden />
+    </div>
+  );
+}
 
 export default function CreateAccountPage() {
   return (
     <ClerkAuthShell title={AUTH_SHELL_TITLE} description={AUTH_SHELL_DESCRIPTION}>
-      <SignUp
-        path="/create-account"
-        routing="path"
-        signInUrl="/signin"
-        forceRedirectUrl={AFTER_SIGN_UP}
-        fallbackRedirectUrl={AFTER_SIGN_UP}
-      />
+      <Suspense fallback={<SignUpFallback />}>
+        <CustomSignUpForm />
+      </Suspense>
     </ClerkAuthShell>
   );
 }

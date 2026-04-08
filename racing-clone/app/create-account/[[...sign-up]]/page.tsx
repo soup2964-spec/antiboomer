@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SignUp } from "@clerk/nextjs";
+import ClerkAuthShell from "@/app/components/auth/ClerkAuthShell";
 
 export const metadata: Metadata = {
   title: "Create account — Sponsorik",
@@ -10,7 +11,10 @@ const AFTER_SIGN_UP = "/onboarding";
 
 export default function CreateAccountPage() {
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-primary/5 px-4 py-10">
+    <ClerkAuthShell
+      title="Create your account"
+      description="Join Sponsorik and start finding motorsports sponsorship opportunities in minutes."
+    >
       <SignUp
         path="/create-account"
         routing="path"
@@ -18,6 +22,6 @@ export default function CreateAccountPage() {
         forceRedirectUrl={AFTER_SIGN_UP}
         fallbackRedirectUrl={AFTER_SIGN_UP}
       />
-    </div>
+    </ClerkAuthShell>
   );
 }

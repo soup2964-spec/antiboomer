@@ -1,13 +1,13 @@
-/** Result of a DeBounce (or compatible) email verification call — stored on each lead JSON. */
+/** Result of MyEmailVerifier (or compatible) email verification — stored on each lead JSON. */
 export type EmailVerificationStatus = "safe" | "risky" | "invalid" | "unknown" | "error";
 
 export type EmailVerificationSnapshot = {
   status: EmailVerificationStatus;
-  /** DeBounce `result` text e.g. "Safe to Send" */
+  /** Provider status text e.g. MyEmailVerifier `Status` */
   result?: string;
-  /** DeBounce `reason` or error detail */
+  /** Provider diagnosis / error detail */
   reason?: string;
-  /** DeBounce result `code` */
+  /** Optional provider code */
   code?: string;
   checkedAt: string;
 };
@@ -21,7 +21,7 @@ export type LeadRow = {
   /** Real business hostname, e.g. acme.com — Find Sponsors fills this; older saved lists may omit */
   domain?: string;
   email: string;
-  /** Set after running DeBounce verification from the Lists dashboard */
+  /** Set after running email verification from the Lists dashboard */
   emailVerification?: EmailVerificationSnapshot;
 };
 

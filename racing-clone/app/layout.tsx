@@ -3,6 +3,7 @@ import "./globals.css";
 import { Geist } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { SITE_URL } from "@/app/config/site";
+import { sponsorikClerkAppearance } from "@/app/lib/clerk/appearance";
 
 const geist = Geist({ subsets: ["latin"] });
 
@@ -38,7 +39,11 @@ export default async function RootLayout({
   return (
     <html lang="en" data-theme="corporate" suppressHydrationWarning>
       <body className={geist.className} suppressHydrationWarning>
-        <ClerkProvider signInUrl="/signin" signUpUrl="/create-account">
+        <ClerkProvider
+          signInUrl="/signin"
+          signUpUrl="/create-account"
+          appearance={sponsorikClerkAppearance}
+        >
           {children}
         </ClerkProvider>
       </body>

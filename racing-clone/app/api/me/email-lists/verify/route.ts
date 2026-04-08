@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import type { LeadRow, SavedEmailList } from "@/app/types/emailList";
 import { getSupabaseAdmin } from "@/app/lib/supabase/admin";
 import { isLeadRow } from "@/app/lib/validators/emailList";
-import { mapPool, verifyEmailWithDebounce } from "@/app/lib/debounce/verifyEmails";
+import { mapPool } from "@/app/lib/async/mapPool";
+import { verifyEmailWithMyEmailVerifier } from "@/app/lib/myemailverifier/verifySingle";
 
 const MAX_LEADS_PER_VERIFY_REQUEST = 40;
 const MAX_VERIFICATIONS_PER_MONTH = 200;
@@ -29,12 +30,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const apiKey = process.env.DEBOUNCE_API_KEY?.trim();
+  const apiKey = process.env.MYEMAILVERIFIER_API_KEY?.trim();
   if (!apiKey) {
     return NextResponse.json(
       {
         error:
-          "Server misconfigured: add DEBOUNCE_API_KEY to your environment (DeBounce API key from https://debounce.io)",
+          "Server misconfigured: add MYEMAILVERIFIER_API_KEY (from https://myemailverifier.com API settings)",
       },
       { status: 503 },
     );
@@ -146,7 +147,7 @@ export async function POST(request: Request) {
   }
 
   const snapshots = await mapPool(toVerify, 3, async (lead) => {
-    const r = await verifyEmailWithDebounce(lead.email, apiKey);
+    const r = await verifyEmailWithMyEmailVerifier(lead.email, apiKey);
     if (r.ok) {
       return { id: lead.id, snapshot: r.snapshot };
     }

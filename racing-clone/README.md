@@ -59,7 +59,7 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 | Variable | Notes |
 |----------|--------|
-| `DEBOUNCE_API_KEY` | Email verification on saved lists (`/api/me/email-lists/verify`). |
+| `MYEMAILVERIFIER_API_KEY` | Email verification on saved lists (`/api/me/email-lists/verify`; uses `validate_single.php`; bulk upload is separate at client.myemailverifier.com). |
 | `STRIPE_*` | Billing webhooks: install `stripe` and replace the stub in `app/api/webhooks/stripe/route.ts` before going live. |
 | `FIND_SPONSORS_*` | See `.env.example` (timeouts, debug). `FIND_SPONSORS_DEV_SKIP_AUTH` is **ignored on Vercel** (`VERCEL=1`). |
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SignIn } from "@clerk/nextjs";
+import ClerkAuthShell from "@/app/components/auth/ClerkAuthShell";
 
 export const metadata: Metadata = {
   title: "Sign in — Sponsorik",
@@ -10,7 +11,10 @@ const DASHBOARD_HOME = "/dashboard/create";
 
 export default function SignInPage() {
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-primary/5 px-4 py-10">
+    <ClerkAuthShell
+      title="Welcome back"
+      description="Sign in to find sponsors, manage outreach, and track your campaigns."
+    >
       <SignIn
         path="/signin"
         routing="path"
@@ -18,6 +22,6 @@ export default function SignInPage() {
         forceRedirectUrl={DASHBOARD_HOME}
         fallbackRedirectUrl={DASHBOARD_HOME}
       />
-    </div>
+    </ClerkAuthShell>
   );
 }

@@ -26,6 +26,8 @@ export default function CustomSignUpForm() {
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** After `create`, Clerk may need legal checks then `sendEmailCode`—two separate server round trips. */
+  const [sendPhase, setSendPhase] = useState<"idle" | "creating" | "continuing">("idle");
   const [formError, setFormError] = useState<string | null>(null);
 
   const afterAuthPath = getRedirectDestination(
@@ -144,6 +146,7 @@ export default function CustomSignUpForm() {
 
     setFormError(null);
     setBusy(true);
+    setSendPhase("creating");
     try {
       const { error: createError } = await signUp.create({ emailAddress: trimmed });
       if (createError) {
@@ -154,6 +157,7 @@ export default function CustomSignUpForm() {
         setFormError("An account with this email already exists. Sign in instead.");
         return;
       }
+      setSendPhase("continuing");
       await continueAfterRequirements();
     } catch (err) {
       if (isClerkAPIResponseError(err)) {
@@ -163,6 +167,7 @@ export default function CustomSignUpForm() {
       }
     } finally {
       setBusy(false);
+      setSendPhase("idle");
     }
   };
 
@@ -243,7 +248,7 @@ export default function CustomSignUpForm() {
 
   const showSocialAndDivider = !codeSent && phase !== "legal";
 
-  if (!authLoaded || fetchStatus === "fetching") {
+  if (!authLoaded) {
     return (
       <div className="flex justify-center py-12">
         <Loader2 className="size-8 animate-spin text-primary" aria-hidden />
@@ -259,6 +264,9 @@ export default function CustomSignUpForm() {
     );
   }
 
+  /** Clerk may briefly refetch the SignUp object; keep UI visible instead of a full-page spinner. */
+  const sessionHydrating = fetchStatus === "fetching";
+
   return (
     <div className="flex flex-col gap-6">
       <div id="clerk-captcha" className="empty:hidden" />
@@ -267,7 +275,7 @@ export default function CustomSignUpForm() {
         <>
           <button
             type="button"
-            disabled={busy}
+            disabled={busy || sessionHydrating}
             onClick={onGoogle}
             className="flex w-full items-center justify-center gap-3 rounded-lg border border-base-300 bg-base-100 px-4 py-3 text-sm font-medium text-base-content shadow-none transition-colors hover:bg-base-200/80 disabled:opacity-60"
           >
@@ -299,7 +307,7 @@ export default function CustomSignUpForm() {
           </label>
           <button
             type="submit"
-            disabled={busy || !legalAccepted}
+            disabled={busy || sessionHydrating || !legalAccepted}
             className="btn btn-primary flex w-full min-h-12 items-center justify-center gap-2 rounded-lg border-0 font-semibold shadow-sm"
           >
             {busy ? (
@@ -333,15 +341,24 @@ export default function CustomSignUpForm() {
             />
           </div>
           <p className="text-sm text-base-content/60">
-            We&apos;ll email you a one-time code to confirm your address. No password needed.
+            We&apos;ll email you a one-time code to confirm your address. No password needed. Messages come from Clerk’s infrastructure; some providers take a minute or filter into Promotions/spam.
           </p>
           <button
             type="submit"
-            disabled={busy || !email.trim()}
+            disabled={busy || sessionHydrating || !email.trim()}
             className="btn btn-primary flex w-full min-h-12 items-center justify-center gap-2 rounded-lg border-0 font-semibold shadow-sm"
           >
             {busy ? (
-              <Loader2 className="size-5 animate-spin" />
+              <>
+                <Loader2 className="size-5 animate-spin shrink-0" />
+                <span>
+                  {sendPhase === "creating"
+                    ? "Creating sign-up…"
+                    : sendPhase === "continuing"
+                      ? "Sending code…"
+                      : "Working…"}
+                </span>
+              </>
             ) : (
               <>
                 Continue
@@ -379,7 +396,7 @@ export default function CustomSignUpForm() {
           </div>
           <button
             type="submit"
-            disabled={busy || !code.trim()}
+            disabled={busy || sessionHydrating || !code.trim()}
             className="btn btn-primary flex w-full min-h-12 items-center justify-center gap-2 rounded-lg border-0 font-semibold shadow-sm"
           >
             {busy ? (
@@ -395,7 +412,7 @@ export default function CustomSignUpForm() {
             <button
               type="button"
               className="btn btn-ghost btn-sm"
-              disabled={busy}
+              disabled={busy || sessionHydrating}
               onClick={onResendSignupCode}
             >
               Resend code
@@ -404,7 +421,7 @@ export default function CustomSignUpForm() {
             <button
               type="button"
               className="btn btn-ghost btn-sm"
-              disabled={busy}
+              disabled={busy || sessionHydrating}
               onClick={async () => {
                 setCodeSent(false);
                 setCode("");

@@ -20,6 +20,8 @@ export default function CustomSignInForm() {
   const [code, setCode] = useState("");
   const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** Clerk sign-in uses two server steps (`create` then `emailCode.sendCode`); surfacing each reduces “nothing is happening” feel. */
+  const [sendPhase, setSendPhase] = useState<"idle" | "creating" | "sending">("idle");
   const [formError, setFormError] = useState<string | null>(null);
   const [trustCode, setTrustCode] = useState("");
   const afterAuthPath = getRedirectDestination(
@@ -87,6 +89,7 @@ export default function CustomSignInForm() {
 
     setFormError(null);
     setBusy(true);
+    setSendPhase("creating");
     try {
       const { error: createError } = await signIn.create({ identifier: trimmed });
       if (createError) {
@@ -94,6 +97,7 @@ export default function CustomSignInForm() {
         return;
       }
 
+      setSendPhase("sending");
       const { error: sendError } = await signIn.emailCode.sendCode({
         emailAddress: trimmed,
       });
@@ -112,6 +116,7 @@ export default function CustomSignInForm() {
       }
     } finally {
       setBusy(false);
+      setSendPhase("idle");
     }
   };
 
@@ -214,7 +219,7 @@ export default function CustomSignInForm() {
     }
   };
 
-  if (!authLoaded || fetchStatus === "fetching") {
+  if (!authLoaded) {
     return (
       <div className="flex justify-center py-12">
         <Loader2 className="size-8 animate-spin text-primary" aria-hidden />
@@ -230,6 +235,9 @@ export default function CustomSignInForm() {
     );
   }
 
+  /** Clerk may briefly refetch the SignIn object; keep UI visible instead of a full-page spinner. */
+  const sessionHydrating = fetchStatus === "fetching";
+
   const needsTrust = signIn.status === "needs_client_trust";
 
   return (
@@ -241,7 +249,7 @@ export default function CustomSignInForm() {
         <>
           <button
             type="button"
-            disabled={busy}
+            disabled={busy || sessionHydrating}
             onClick={onGoogle}
             className="flex w-full items-center justify-center gap-3 rounded-lg border border-base-300 bg-base-100 px-4 py-3 text-sm font-medium text-base-content shadow-none transition-colors hover:bg-base-200/80 disabled:opacity-60"
           >
@@ -277,7 +285,7 @@ export default function CustomSignInForm() {
           </div>
           <button
             type="submit"
-            disabled={busy || !trustCode.trim()}
+            disabled={busy || sessionHydrating || !trustCode.trim()}
             className="btn btn-primary w-full rounded-lg min-h-12 font-semibold border-0 shadow-sm"
           >
             {busy ? <Loader2 className="size-5 animate-spin" /> : "Verify"}
@@ -285,7 +293,7 @@ export default function CustomSignInForm() {
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            disabled={busy}
+            disabled={busy || sessionHydrating}
             onClick={async () => {
               setBusy(true);
               try {
@@ -316,14 +324,27 @@ export default function CustomSignInForm() {
             />
           </div>
           <p className="text-sm text-base-content/60">
-            We&apos;ll email you a one-time code. No password needed.
+            We&apos;ll email you a one-time code. No password needed. Delivery is from Clerk’s mail servers—often instant, but some inboxes delay a minute or hide it under Promotions or spam.
           </p>
           <button
             type="submit"
-            disabled={busy || !email.trim()}
-            className="btn btn-primary w-full rounded-lg min-h-12 font-semibold border-0 shadow-sm"
+            disabled={busy || sessionHydrating || !email.trim()}
+            className="btn btn-primary inline-flex w-full items-center justify-center gap-2 rounded-lg min-h-12 font-semibold border-0 shadow-sm"
           >
-            {busy ? <Loader2 className="size-5 animate-spin" /> : "Send code"}
+            {busy ? (
+              <>
+                <Loader2 className="size-5 shrink-0 animate-spin" />
+                <span>
+                  {sendPhase === "creating"
+                    ? "Starting sign-in…"
+                    : sendPhase === "sending"
+                      ? "Sending code…"
+                      : "Working…"}
+                </span>
+              </>
+            ) : (
+              "Send code"
+            )}
           </button>
         </form>
       ) : (
@@ -348,7 +369,7 @@ export default function CustomSignInForm() {
           </div>
           <button
             type="submit"
-            disabled={busy || !code.trim()}
+            disabled={busy || sessionHydrating || !code.trim()}
             className="btn btn-primary w-full rounded-lg min-h-12 font-semibold border-0 shadow-sm"
           >
             {busy ? <Loader2 className="size-5 animate-spin" /> : "Sign in"}
@@ -357,7 +378,7 @@ export default function CustomSignInForm() {
             <button
               type="button"
               className="btn btn-ghost btn-sm"
-              disabled={busy}
+              disabled={busy || sessionHydrating}
               onClick={onResendOtp}
             >
               Resend code
@@ -366,7 +387,7 @@ export default function CustomSignInForm() {
             <button
               type="button"
               className="btn btn-ghost btn-sm"
-              disabled={busy}
+              disabled={busy || sessionHydrating}
               onClick={async () => {
                 setCodeSent(false);
                 setCode("");

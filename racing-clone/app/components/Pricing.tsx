@@ -249,7 +249,7 @@ export function PricingCards({ compact = false, activePlan, onPlanCtaClick }: Pr
               <div className="flex flex-col gap-0.5">
                 <div className="flex items-end gap-1">
                   <p className={`tracking-tight font-extrabold ${compact ? "text-3xl" : "text-5xl"}`}>
-                    $9.99
+                    ${yearly ? "8.99" : "9.99"}
                   </p>
                   <div className="flex flex-col justify-end mb-0.5">
                     <p className="text-xs text-base-content/60 uppercase font-semibold">
@@ -312,7 +312,7 @@ export function PricingCards({ compact = false, activePlan, onPlanCtaClick }: Pr
               <div className="flex flex-col gap-0.5">
                 <div className="flex items-end gap-1">
                   <p className={`tracking-tight font-extrabold ${compact ? "text-3xl" : "text-5xl"}`}>
-                    ${yearly ? "24" : "29"}
+                    ${yearly ? "24.99" : "29"}
                   </p>
                   <div className="flex flex-col justify-end mb-0.5">
                     <p className="text-xs text-base-content/60 uppercase font-semibold">

@@ -1,8 +1,31 @@
 import {
   defaultCampaignState,
+  type CampaignEmailAttachment,
   type CampaignOutreachState,
   type OutreachCampaignRow,
 } from "@/app/types/campaignOutreach";
+import {
+  ALLOWED_CAMPAIGN_ATTACHMENT_MIME_TYPES,
+  MAX_CAMPAIGN_ATTACHMENT_BYTES,
+} from "@/app/lib/campaignOutreach/attachmentLimits";
+import { isEmailTemplatePresetId } from "@/app/lib/campaignOutreach/emailTemplatePresets";
+
+function normalizeAttachment(raw: unknown): CampaignEmailAttachment | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const o = raw as Record<string, unknown>;
+  const filename =
+    typeof o.filename === "string" ? o.filename.trim().replace(/[\\/]/g, "_").slice(0, 255) : "";
+  const mimeType =
+    typeof o.mimeType === "string" ? o.mimeType.trim().toLowerCase().split(";")[0] ?? "" : "";
+  const dataBase64 =
+    typeof o.dataBase64 === "string" ? o.dataBase64.replace(/\s/g, "") : "";
+  if (!filename || !mimeType || !dataBase64) return null;
+  if (!ALLOWED_CAMPAIGN_ATTACHMENT_MIME_TYPES.has(mimeType)) return null;
+  const approxBytes = (dataBase64.length * 3) / 4;
+  if (!Number.isFinite(approxBytes) || approxBytes > MAX_CAMPAIGN_ATTACHMENT_BYTES) return null;
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(dataBase64) || dataBase64.length % 4 !== 0) return null;
+  return { filename, mimeType, dataBase64 };
+}
 
 export function normalizeCampaignPayload(raw: unknown): CampaignOutreachState {
   const base = defaultCampaignState();
@@ -12,12 +35,28 @@ export function normalizeCampaignPayload(raw: unknown): CampaignOutreachState {
   const subject = o.templateSubject;
   const body = o.templateBody;
   const sender = o.senderAccountId;
+  const presetRaw = o.selectedPresetId;
+  const selectedPresetId =
+    typeof presetRaw === "string" && isEmailTemplatePresetId(presetRaw) ? presetRaw : null;
+  const attachment = normalizeAttachment(o.templateAttachment);
+  const teamRaw = o.racingTeamName;
+  const seasonRaw = o.racingSeason;
+  const liveRaw = o.outreachLive;
   return {
     includedListIds: Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string") : [],
     senderAccountId: sender === null || typeof sender === "string" ? sender : null,
     templateSubject:
       typeof subject === "string" && subject.trim() ? subject : base.templateSubject,
     templateBody: typeof body === "string" && body.trim() ? body : base.templateBody,
+    selectedPresetId,
+    templateAttachment: attachment,
+    racingTeamName:
+      typeof teamRaw === "string" ? teamRaw.trim().slice(0, 120) : "",
+    racingSeason:
+      typeof seasonRaw === "string" && seasonRaw.trim()
+        ? seasonRaw.trim().slice(0, 40)
+        : base.racingSeason,
+    outreachLive: liveRaw === true,
   };
 }
 

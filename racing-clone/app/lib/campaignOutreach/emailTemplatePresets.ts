@@ -1,0 +1,112 @@
+/**
+ * Built-in email starter templates for the campaign composer.
+ * Selecting a preset copies subject + body; users can edit freely afterward.
+ * Copy is sponsorship-focused; bodies open with "Hi," then a blank line.
+ */
+
+export type EmailTemplatePreset = {
+  id: string;
+  title: string;
+  summary: string;
+  templateSubject: string;
+  templateBody: string;
+};
+
+export const EMAIL_TEMPLATE_PRESETS: readonly EmailTemplatePreset[] = [
+  {
+    id: "tmpl_local_partner",
+    title: "Season sponsorship intro",
+    summary: "Roster ask + logo / digital visibility",
+    templateSubject: "Sponsorship opportunity — {{company}}",
+    templateBody: `Hi,
+
+I'm {{sender_name}}. We're building our {{season}} sponsor roster and {{company}} looks like a strong fit for trackside and digital visibility with our program.
+
+I'd love to share a simple sponsorship outline—logo placement, social mentions, and optional hospitality—scaled to what works for you.
+
+Reply here and we can send a one-pager or set a quick call.
+
+Thanks,
+{{sender_name}}`,
+  },
+  {
+    id: "tmpl_track_day",
+    title: "Hospitality & activation",
+    summary: "Race weekend hosting for sponsors",
+    templateSubject: "Sponsor hospitality at our next race weekend?",
+    templateBody: `Hi,
+
+I'm {{sender_name}}. For {{season}} we'd love to host decision-makers from {{company}} at the track—garage tour, paddock access, and a relaxed walkthrough of how our sponsorship packages deliver brand impressions and fan engagement.
+
+If that fits how you evaluate partnerships, reply and I'll send dates, deliverables, and a tiered menu.
+
+Best,
+{{sender_name}}`,
+  },
+  {
+    id: "tmpl_social_media",
+    title: "Digital & co-marketing",
+    summary: "Tagged content + on-car or gear logo",
+    templateSubject: "Sponsorship co-marketing — {{company}}",
+    templateBody: `Hi,
+
+I'm {{sender_name}}. Our {{season}} program includes steady race-week content and a highly engaged local fan base. We're proposing a light sponsorship layer for {{company}}: tagged posts, a dedicated feature, and logo presence on our car or team assets—aligned to your KPIs.
+
+Happy to share a one-page deck with reach, examples, and clear tiers.
+
+Thanks,
+{{sender_name}}`,
+  },
+  {
+    id: "tmpl_season_sponsor",
+    title: "Tiered packages",
+    summary: "Bronze / silver style sponsor levels",
+    templateSubject: "{{season}} sponsorship tiers",
+    templateBody: `Hi,
+
+I'm {{sender_name}}. For {{season}} we're packaging sponsorship in a few clear tiers—logo placement, digital mentions, hospitality options, and optional activation—so brands like {{company}} can plug in without a heavy lift.
+
+Could I send a one-pager with inclusions and pricing?
+
+Appreciate your time,
+{{sender_name}}`,
+  },
+  {
+    id: "tmpl_cold_short",
+    title: "Short sponsorship ask",
+    summary: "Minimal, respectful opener",
+    templateSubject: "Quick note — sponsorship opportunity",
+    templateBody: `Hi,
+
+I'm {{sender_name}}. We race in {{season}} and partner with brands for on-track and online visibility; {{company}} caught our eye as a natural alignment.
+
+Would you be open to a short sponsorship summary?
+
+Thanks,
+{{sender_name}}`,
+  },
+  {
+    id: "tmpl_follow_up",
+    title: "Sponsorship follow-up",
+    summary: "Second touch after no reply",
+    templateSubject: "Following up — sponsorship",
+    templateBody: `Hi,
+
+I'm {{sender_name}} — following up on partnering for {{season}}. We're still filling our sponsor roster and {{company}} remains a strong fit for a straightforward logo + digital package (or a larger integration if you prefer).
+
+Happy to send a one-pager or book a 10-minute call.
+
+Thanks again,
+{{sender_name}}`,
+  },
+] as const;
+
+const PRESET_ID_SET = new Set(EMAIL_TEMPLATE_PRESETS.map((p) => p.id));
+
+export function isEmailTemplatePresetId(id: string): boolean {
+  return PRESET_ID_SET.has(id);
+}
+
+export function getEmailTemplatePresetById(id: string): EmailTemplatePreset | undefined {
+  return EMAIL_TEMPLATE_PRESETS.find((p) => p.id === id);
+}

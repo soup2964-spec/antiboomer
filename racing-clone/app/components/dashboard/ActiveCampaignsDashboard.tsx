@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, List, Mail, Megaphone, PenLine, Zap } from "lucide-react";
+import { ArrowRight, CheckCircle2, List, Mail, Megaphone, PenLine } from "lucide-react";
 import { useCampaignOutreach } from "@/app/contexts/CampaignOutreachContext";
 import { useConnectedEmails } from "@/app/contexts/ConnectedEmailsContext";
 import { useSavedEmailLists } from "@/app/contexts/SavedEmailListsContext";
 import { countVerifiedSafeLeads } from "@/app/lib/emailList/campaignVerifiedLeads";
 import {
-  isOutreachCampaignActive,
   isOutreachCampaignDraft,
+  isOutreachCampaignLive,
+  isOutreachCampaignReadyNotLive,
 } from "@/app/lib/campaignOutreach/campaignActivity";
 import { MAX_OUTREACH_SENDS_PER_DAY } from "@/app/lib/outreach/sendQuota";
 
@@ -17,24 +17,6 @@ export default function ActiveCampaignsDashboard() {
   const { lists, ready: listsReady } = useSavedEmailLists();
   const { accounts } = useConnectedEmails();
   const { campaigns, ready: campaignReady } = useCampaignOutreach();
-
-  const [quota, setQuota] = useState<{ sentToday: number; remainingToday: number } | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        const r = await fetch("/api/me/outreach-send-quota");
-        if (r.ok) {
-          const j = await r.json();
-          if (!cancelled && typeof j.sentToday === "number") {
-            setQuota({ sentToday: j.sentToday, remainingToday: j.remainingToday });
-          }
-        }
-      } catch { /* ignore */ }
-    })();
-    return () => { cancelled = true; };
-  }, []);
 
   if (!listsReady || !campaignReady) {
     return (
@@ -47,8 +29,11 @@ export default function ActiveCampaignsDashboard() {
     );
   }
 
-  const activeCampaigns = campaigns.filter((c) =>
-    isOutreachCampaignActive(c.payload, lists, accounts),
+  const liveCampaigns = campaigns.filter((c) =>
+    isOutreachCampaignLive(c.payload, lists, accounts),
+  );
+  const readyNotLiveCampaigns = campaigns.filter((c) =>
+    isOutreachCampaignReadyNotLive(c.payload, lists, accounts),
   );
   const draftCampaigns = campaigns.filter((c) =>
     isOutreachCampaignDraft(c.payload, lists, accounts),
@@ -62,37 +47,14 @@ export default function ActiveCampaignsDashboard() {
             Active campaigns
           </h1>
           <p className="text-sm text-base-content/60 max-w-xl">
-            All campaigns with a sender and at least one list are shown here. You share a
-            limit of {MAX_OUTREACH_SENDS_PER_DAY} emails per day across all campaigns combined.
+            <strong className="font-medium text-base-content/75">Live</strong> campaigns run in
+            automated sends (after you go live from step 2). You share a limit of{" "}
+            {MAX_OUTREACH_SENDS_PER_DAY} emails per day across all campaigns combined.
           </p>
         </div>
 
-        <section className="rounded-xl border border-base-300 bg-base-100 shadow-sm overflow-hidden">
-          <div className="border-b border-base-300 bg-base-200/40 px-4 py-3 flex items-center gap-2">
-            <Zap className="size-4 text-primary shrink-0" aria-hidden />
-            <h2 className="font-semibold text-base text-base-content">Daily send quota</h2>
-          </div>
-          <div className="p-4">
-            {quota ? (
-              <div className="flex items-baseline gap-4 flex-wrap">
-                <p className="text-2xl font-bold text-base-content">
-                  {quota.remainingToday}
-                  <span className="text-sm font-normal text-base-content/55">
-                    /{MAX_OUTREACH_SENDS_PER_DAY} remaining today
-                  </span>
-                </p>
-                <p className="text-sm text-base-content/55">
-                  {quota.sentToday} sent today (UTC) across all campaigns
-                </p>
-              </div>
-            ) : (
-              <p className="text-sm text-base-content/50">Loading quota&hellip;</p>
-            )}
-          </div>
-        </section>
-
-        {activeCampaigns.length > 0
-          ? activeCampaigns.map((c) => {
+        {liveCampaigns.length > 0
+          ? liveCampaigns.map((c) => {
               const incLists = lists.filter((l) => c.payload.includedListIds.includes(l.id));
               const totalVerified = incLists.reduce((n, l) => n + countVerifiedSafeLeads(l.leads), 0);
               const sender = accounts.find((a) => a.id === c.payload.senderAccountId) ?? null;
@@ -156,6 +118,29 @@ export default function ActiveCampaignsDashboard() {
             })
           : null}
 
+        {readyNotLiveCampaigns.length > 0
+          ? readyNotLiveCampaigns.map((c) => (
+              <section
+                key={c.id}
+                className="rounded-xl border border-info/35 bg-info/5 shadow-sm overflow-hidden"
+              >
+                <div className="border-b border-info/25 bg-base-100/80 px-4 py-3">
+                  <h2 className="font-semibold text-base text-base-content truncate">{c.name}</h2>
+                  <p className="text-xs text-base-content/55 mt-0.5">
+                    Ready to send, but not live yet. Open setup and click <strong>Go live</strong>{" "}
+                    in step 2 to enable automated sends.
+                  </p>
+                </div>
+                <div className="px-4 py-3">
+                  <Link href="/dashboard/bulk-tools?step=template" className="btn btn-sm btn-outline gap-1.5">
+                    Go live now
+                    <ArrowRight className="size-4" aria-hidden />
+                  </Link>
+                </div>
+              </section>
+            ))
+          : null}
+
         {draftCampaigns.length > 0
           ? draftCampaigns.map((c) => (
               <section
@@ -178,7 +163,9 @@ export default function ActiveCampaignsDashboard() {
             ))
           : null}
 
-        {activeCampaigns.length === 0 && draftCampaigns.length === 0 ? (
+        {liveCampaigns.length === 0 &&
+        readyNotLiveCampaigns.length === 0 &&
+        draftCampaigns.length === 0 ? (
           <div className="rounded-xl border border-dashed border-base-300 bg-base-100/60 px-6 py-10 text-center" role="status">
             <Megaphone className="size-10 mx-auto text-base-content/30 mb-3" aria-hidden />
             <p className="font-medium text-base-content">No active campaigns yet</p>

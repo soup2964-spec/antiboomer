@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 export default function Hero() {
@@ -21,13 +20,6 @@ export default function Hero() {
               className="text-base sm:text-xl md:text-2xl text-base-content/80 max-w-3xl leading-snug sm:leading-relaxed text-balance font-normal"
             >
               Find Emails, Contact businesses, Get sponsors, Get out on track.
-              <Image
-                src="/maxblade.jpg"
-                alt="Sponsorik race driver"
-                width={32}
-                height={32}
-                className="inline-block h-[2.3em] w-[2.3em] ml-2 align-[-0.34em] rounded-sm object-cover"
-              />
             </div>
           </div>
 

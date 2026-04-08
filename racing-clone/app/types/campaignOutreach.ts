@@ -1,21 +1,40 @@
 export const DEFAULT_CAMPAIGN_SUBJECT =
-  "Local partnership idea — supporting our racing program";
+  "Sponsorship opportunity — {{company}}";
 
-export const DEFAULT_CAMPAIGN_BODY = `Hi {{name}},
+export const DEFAULT_CAMPAIGN_BODY = `Hi,
 
-I'm {{sender_name}} with {{team_name}}. We're putting together partners for the {{season}} season and noticed {{company}} — we'd love to explore a simple local sponsorship (logo on the car, social mentions, at-track presence) that fits your marketing goals.
+I'm {{sender_name}}. We're building our {{season}} sponsor roster and {{company}} looks like a strong fit for trackside and digital visibility with our program.
 
-If you're open to a quick call or email thread, reply here and we can share details and a one-pager.
+I'd love to share a simple sponsorship outline—logo placement, social mentions, and optional hospitality—scaled to what works for you.
 
-Thanks for your time,
-{{sender_name}}
-{{contact_email}}`;
+Reply here and we can send a one-pager or set a quick call.
+
+Thanks,
+{{sender_name}}`;
+/** Optional single file attached to campaign sends (stored as base64 in JSON). */
+export type CampaignEmailAttachment = {
+  filename: string;
+  mimeType: string;
+  dataBase64: string;
+};
 
 export type CampaignOutreachState = {
   includedListIds: string[];
   senderAccountId: string | null;
   templateSubject: string;
   templateBody: string;
+  /** Which built-in preset was last applied; cleared when the user edits the template manually. */
+  selectedPresetId: string | null;
+  templateAttachment: CampaignEmailAttachment | null;
+  /** Reserved for future campaign metadata; not used as a merge field. */
+  racingTeamName: string;
+  /** E.g. "2026" — merges as {{season}}. */
+  racingSeason: string;
+  /**
+   * When true, scheduled auto-dispatch may send for this campaign (after user completes setup and goes live).
+   * Manual “Send now” does not require this flag.
+   */
+  outreachLive: boolean;
 };
 
 /** One persisted outreach campaign (server row or local mirror). */
@@ -28,10 +47,16 @@ export type OutreachCampaignRow = {
 };
 
 export function defaultCampaignState(): CampaignOutreachState {
+  const year = new Date().getFullYear().toString();
   return {
     includedListIds: [],
     senderAccountId: null,
     templateSubject: DEFAULT_CAMPAIGN_SUBJECT,
     templateBody: DEFAULT_CAMPAIGN_BODY,
+    selectedPresetId: null,
+    templateAttachment: null,
+    racingTeamName: "",
+    racingSeason: year,
+    outreachLive: false,
   };
 }

@@ -2,8 +2,10 @@
  * Server-only helper for campaign / bulk sends: build a Nodemailer transport
  * from a stored row (decrypts app password in memory — never log or return it).
  *
- * Before sending commercial email: use `assembleOutreachEmailBodies` for the message
- * text/html (CAN-SPAM footer + unsubscribe), and `isRecipientSuppressed` to skip opted-out addresses.
+ * Before sending commercial email: merge placeholders per recipient with
+ * `mergeOutreachCampaignForLead` (from `@/app/lib/campaignOutreach/mergeTemplate`), then pass the
+ * merged plain body into `assembleOutreachEmailBodies` for CAN-SPAM footer + unsubscribe HTML/text.
+ * Use `isRecipientSuppressed` to skip opted-out addresses.
  */
 import nodemailer from "nodemailer";
 import { decryptAppPassword } from "./crypto";

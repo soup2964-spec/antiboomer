@@ -18,6 +18,27 @@ export function isOutreachCampaignActive(
   return included.length > 0;
 }
 
+/** Configured and marked live — eligible for automated dispatch sends. */
+export function isOutreachCampaignLive(
+  campaign: Pick<CampaignOutreachState, "includedListIds" | "senderAccountId" | "outreachLive">,
+  lists: SavedEmailList[],
+  accounts: EmailAccountLike[],
+): boolean {
+  return Boolean(campaign.outreachLive) && isOutreachCampaignActive(campaign, lists, accounts);
+}
+
+/** Fully configured for sending but user has not gone live yet (no automated sends). */
+export function isOutreachCampaignReadyNotLive(
+  campaign: Pick<CampaignOutreachState, "includedListIds" | "senderAccountId" | "outreachLive">,
+  lists: SavedEmailList[],
+  accounts: EmailAccountLike[],
+): boolean {
+  return (
+    isOutreachCampaignActive(campaign, lists, accounts) &&
+    !campaign.outreachLive
+  );
+}
+
 /**
  * True when the user has started configuring but the campaign is not send-ready.
  */

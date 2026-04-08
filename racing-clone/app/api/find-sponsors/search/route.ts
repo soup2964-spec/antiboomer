@@ -16,6 +16,9 @@ import {
 /** Max emails accepted on excludeEmails[] per request (abuse / body-size guard). */
 const MAX_EXCLUDE_EMAILS_FROM_CLIENT = 2500;
 
+/** Reject oversized JSON bodies before parsing (cost / DoS guard for KIE route). */
+const MAX_FIND_SPONSORS_BODY_BYTES = 512_000;
+
 function isNonEmptyString(v: unknown): v is string {
   return typeof v === "string" && v.trim().length > 0;
 }
@@ -33,14 +36,36 @@ function kieHostFromUrl(u: string): string {
   }
 }
 
-/** Only honored when `NODE_ENV === "development"` (i.e. `next dev`). Never set in production. */
+/**
+ * Only honored when `NODE_ENV === "development"` (i.e. `next dev`).
+ * Never on Vercel — blocks mis-set NODE_ENV on a hosted preview.
+ */
 function findSponsorsDevAuthBypassEnabled(): boolean {
+  if (process.env.VERCEL === "1") return false;
   if (process.env.NODE_ENV !== "development") return false;
   const v = process.env.FIND_SPONSORS_DEV_SKIP_AUTH?.trim().toLowerCase();
   return v === "1" || v === "true" || v === "yes";
 }
 
 export async function POST(request: Request) {
+  const lenHeader = request.headers.get("content-length");
+  if (lenHeader) {
+    const n = Number.parseInt(lenHeader, 10);
+    if (Number.isFinite(n) && n > MAX_FIND_SPONSORS_BODY_BYTES) {
+      return NextResponse.json({ error: "Request body too large" }, { status: 413 });
+    }
+  }
+
+  let rawBody: string;
+  try {
+    rawBody = await request.text();
+  } catch {
+    return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+  }
+  if (rawBody.length > MAX_FIND_SPONSORS_BODY_BYTES) {
+    return NextResponse.json({ error: "Request body too large" }, { status: 413 });
+  }
+
   const bypass = findSponsorsDevAuthBypassEnabled();
   const { userId } = await auth();
   if (!userId && !bypass) {
@@ -69,7 +94,7 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = rawBody.trim() === "" ? null : JSON.parse(rawBody);
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }

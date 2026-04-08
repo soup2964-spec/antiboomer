@@ -1,0 +1,146 @@
+import { currentUser, auth } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
+import { getSupabaseAdmin } from "@/app/lib/supabase/admin";
+import { sendCampaignNow } from "@/app/lib/outreach/sendCampaignNow";
+import { normalizeCampaignPayload } from "@/app/lib/validators/campaignOutreach";
+import { timingSafeEqualUtf8 } from "@/app/lib/security/timingSafeEqualUtf8";
+
+type CampaignForDispatch = {
+  id: string;
+  clerk_user_id: string;
+  is_active: boolean;
+  payload: unknown;
+};
+
+function isInternalDispatchAuthorized(request: Request): boolean {
+  const expected = process.env.OUTREACH_DISPATCH_SECRET?.trim();
+  if (!expected) return false;
+  const incoming =
+    request.headers.get("x-outreach-dispatch-secret")?.trim() ||
+    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim() ||
+    "";
+  if (!incoming) return false;
+  return timingSafeEqualUtf8(incoming, expected);
+}
+
+export async function POST(request: Request) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    return NextResponse.json(
+      { error: "Server misconfigured: missing Supabase service role" },
+      { status: 503 },
+    );
+  }
+
+  let mode: "internal" | "user" = "internal";
+  let runForUserId: string | null = null;
+  if (isInternalDispatchAuthorized(request)) {
+    mode = "internal";
+  } else {
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json(
+        { error: "Unauthorized. Use Clerk auth or OUTREACH_DISPATCH_SECRET." },
+        { status: 401 },
+      );
+    }
+    mode = "user";
+    runForUserId = userId;
+  }
+
+  let body: unknown = {};
+  try {
+    body = await request.json();
+  } catch {
+    body = {};
+  }
+  const perCampaignLimitRaw =
+    body && typeof body === "object" && "perCampaignLimit" in body
+      ? (body as { perCampaignLimit?: unknown }).perCampaignLimit
+      : undefined;
+  const perCampaignLimit =
+    typeof perCampaignLimitRaw === "number" && Number.isFinite(perCampaignLimitRaw)
+      ? Math.max(1, Math.min(200, Math.trunc(perCampaignLimitRaw)))
+      : 10;
+  const maxCampaignsRaw =
+    body && typeof body === "object" && "maxCampaigns" in body
+      ? (body as { maxCampaigns?: unknown }).maxCampaigns
+      : undefined;
+  const maxCampaigns =
+    typeof maxCampaignsRaw === "number" && Number.isFinite(maxCampaignsRaw)
+      ? Math.max(1, Math.min(500, Math.trunc(maxCampaignsRaw)))
+      : 50;
+
+  let query = supabase
+    .from("user_outreach_campaigns")
+    .select("id, clerk_user_id, is_active")
+    .eq("is_active", true)
+    .order("updated_at", { ascending: true })
+    .limit(maxCampaigns);
+  if (mode === "user" && runForUserId) {
+    query = query.eq("clerk_user_id", runForUserId);
+  }
+  const { data, error } = await query;
+  if (error) {
+    return NextResponse.json({ error: "Database error" }, { status: 500 });
+  }
+
+  const rows = (data ?? []) as CampaignForDispatch[];
+  const campaigns = rows.filter((row) => {
+    if (!row.is_active) return false;
+    const payload = normalizeCampaignPayload(row.payload);
+    return payload.outreachLive === true;
+  });
+  const actorUser = mode === "user" ? await currentUser() : null;
+  const actorName =
+    actorUser?.fullName?.trim() ||
+    [actorUser?.firstName?.trim(), actorUser?.lastName?.trim()].filter(Boolean).join(" ").trim() ||
+    "Your name";
+
+  const results: Array<{
+    campaignId: string;
+    clerkUserId: string;
+    ok: boolean;
+    sent?: number;
+    failed?: number;
+    skippedSuppressed?: number;
+    error?: string;
+    status?: number;
+  }> = [];
+
+  for (const campaign of campaigns) {
+    const res = await sendCampaignNow({
+      supabase,
+      clerkUserId: campaign.clerk_user_id,
+      campaignId: campaign.id,
+      limit: perCampaignLimit,
+      senderDisplayName: mode === "user" ? actorName : "Your name",
+    });
+    if (res.ok) {
+      results.push({
+        campaignId: campaign.id,
+        clerkUserId: campaign.clerk_user_id,
+        ok: true,
+        sent: res.sent,
+        failed: res.failed,
+        skippedSuppressed: res.skippedSuppressed,
+      });
+    } else {
+      results.push({
+        campaignId: campaign.id,
+        clerkUserId: campaign.clerk_user_id,
+        ok: false,
+        error: res.error,
+        status: res.status,
+      });
+    }
+  }
+
+  return NextResponse.json({
+    ok: true,
+    mode,
+    campaignsProcessed: campaigns.length,
+    perCampaignLimit,
+    results,
+  });
+}

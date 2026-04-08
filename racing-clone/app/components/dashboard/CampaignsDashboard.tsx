@@ -7,9 +7,12 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  CheckCircle2,
+  Loader2,
   Mail,
   Pencil,
   Plus,
+  Rocket,
   ShieldCheck,
   Trash2,
 } from "lucide-react";
@@ -44,11 +47,21 @@ export default function CampaignsDashboard() {
     setIncludedListIds,
     senderAccountId,
     setSenderAccountId,
+    outreachLive,
+    setActiveCampaignOutreachLive,
     ready: campaignReady,
   } = useCampaignOutreach();
 
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState("");
+  const [launching, setLaunching] = useState(false);
+  const [launchError, setLaunchError] = useState<string | null>(null);
+  const [launchResult, setLaunchResult] = useState<{
+    sent: number;
+    failed: number;
+    skippedSuppressed: number;
+    attemptedCap: number;
+  } | null>(null);
 
   const startRename = () => {
     setDraftName(activeCampaignName);
@@ -93,6 +106,56 @@ export default function CampaignsDashboard() {
     router.replace("/dashboard/bulk-tools", { scroll: false });
   };
 
+  const canGoLive = Boolean(activeCampaignId) && Boolean(senderAccountId) && includedListIds.length > 0;
+
+  const goLiveAndSendNow = async () => {
+    if (!activeCampaignId || launching) return;
+    setLaunchError(null);
+    setLaunchResult(null);
+    setLaunching(true);
+
+    const live = await setActiveCampaignOutreachLive(true);
+    if (!live.ok) {
+      setLaunchError(live.error || "Could not mark campaign as live.");
+      setLaunching(false);
+      return;
+    }
+
+    try {
+      const r = await fetch(`/api/me/campaigns/${activeCampaignId}/send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ limit: 30 }),
+      });
+      const data: unknown = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const errorMsg =
+          typeof (data as { error?: unknown }).error === "string"
+            ? (data as { error: string }).error
+            : "Campaign is live, but first send could not start.";
+        setLaunchError(errorMsg);
+      } else {
+        const payload = data as {
+          sent?: unknown;
+          failed?: unknown;
+          skippedSuppressed?: unknown;
+          attemptedCap?: unknown;
+        };
+        setLaunchResult({
+          sent: typeof payload.sent === "number" ? payload.sent : 0,
+          failed: typeof payload.failed === "number" ? payload.failed : 0,
+          skippedSuppressed:
+            typeof payload.skippedSuppressed === "number" ? payload.skippedSuppressed : 0,
+          attemptedCap: typeof payload.attemptedCap === "number" ? payload.attemptedCap : 0,
+        });
+      }
+    } catch {
+      setLaunchError("Campaign is live, but first send could not start due to a network error.");
+    } finally {
+      setLaunching(false);
+    }
+  };
+
   if (flowStep === "template") {
     return (
       <div className="p-3 sm:p-4 md:p-6 w-full max-w-full min-w-0 pb-24 md:pb-6">
@@ -125,6 +188,44 @@ export default function CampaignsDashboard() {
           </div>
 
           <CampaignTemplatePanel />
+
+          <section className="rounded-xl border border-base-300 bg-base-100 shadow-sm p-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-base-content">
+                  Final step: make this campaign live
+                </p>
+                <p className="text-xs text-base-content/60 mt-1">
+                  This marks the campaign as live for automated dispatch and runs an immediate first
+                  send batch.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-primary gap-2 shrink-0"
+                onClick={goLiveAndSendNow}
+                disabled={!canGoLive || launching}
+              >
+                {launching ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Rocket className="size-4" aria-hidden />}
+                {outreachLive ? "Send now" : "Go live & send now"}
+              </button>
+            </div>
+            {!canGoLive ? (
+              <p className="mt-3 text-xs text-base-content/65">
+                To go live, select at least one list and a connected sender in step 1.
+              </p>
+            ) : null}
+            {launchError ? (
+              <p className="mt-3 text-sm text-error">{launchError}</p>
+            ) : null}
+            {launchResult ? (
+              <p className="mt-3 text-sm text-success flex items-center gap-2">
+                <CheckCircle2 className="size-4 shrink-0" aria-hidden />
+                Live. Sent {launchResult.sent}, failed {launchResult.failed}, suppressed{" "}
+                {launchResult.skippedSuppressed} (attempted cap {launchResult.attemptedCap}).
+              </p>
+            ) : null}
+          </section>
         </div>
       </div>
     );

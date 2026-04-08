@@ -231,7 +231,6 @@ export default function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const bulkToolsCampaignStep = searchParams.get("step");
   const isBulkToolsRoute = pathname === "/dashboard/bulk-tools";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
@@ -466,18 +465,10 @@ export default function DashboardShell({
             <NavLink
               href="/dashboard/bulk-tools"
               icon={Send}
-              active={isBulkToolsRoute && bulkToolsCampaignStep !== "template"}
+              active={isBulkToolsRoute}
               onNavigate={closeMobile}
             >
               Campaign setup
-            </NavLink>
-            <NavLink
-              href="/dashboard/bulk-tools?step=template"
-              icon={FileText}
-              active={isBulkToolsRoute && bulkToolsCampaignStep === "template"}
-              onNavigate={closeMobile}
-            >
-              Email template
             </NavLink>
             <NavLink
               href="/dashboard/active-campaigns"

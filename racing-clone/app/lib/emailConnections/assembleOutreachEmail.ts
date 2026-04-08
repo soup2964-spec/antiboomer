@@ -1,5 +1,12 @@
+import type { Attachment } from "nodemailer/lib/mailer";
 import { getPublicAppOrigin } from "./appOrigin";
 import { defaultUnsubscribeExpirySeconds, signUnsubscribeToken } from "./unsubscribeToken";
+
+export type OutreachEmailTemplateAttachmentInput = {
+  filename: string;
+  mimeType: string;
+  dataBase64: string;
+};
 
 export type AssembleOutreachEmailParams = {
   /** Plain-text body only (user template); HTML is derived. */
@@ -9,6 +16,8 @@ export type AssembleOutreachEmailParams = {
   recipientEmail: string;
   /** Shown in footer as the sending identity (e.g. same as From). */
   fromEmail: string;
+  /** Optional files (e.g. one-pager PDF) — same for every recipient when batching. */
+  templateAttachments?: OutreachEmailTemplateAttachmentInput[];
 };
 
 function escapeHtml(s: string): string {
@@ -49,12 +58,32 @@ export function buildOutreachUnsubscribeUrl(connectionId: string, recipientEmail
  * Appends CAN-SPAM style physical address and unsubscribe link to plain + HTML parts.
  * Use the returned bodies when sending multipart/alternative email.
  */
+function toNodemailerAttachments(
+  inputs: OutreachEmailTemplateAttachmentInput[] | undefined,
+): Attachment[] {
+  if (!inputs?.length) return [];
+  return inputs.map((a) => ({
+    filename: a.filename,
+    content: Buffer.from(a.dataBase64, "base64"),
+    contentType: a.mimeType,
+  }));
+}
+
 export function assembleOutreachEmailBodies(params: AssembleOutreachEmailParams): {
   text: string;
   html: string;
   unsubscribeUrl: string;
+  /** Pass to nodemailer `attachments` when sending. */
+  attachments: Attachment[];
 } {
-  const { templateBodyPlain, physicalAddress, connectionId, recipientEmail, fromEmail } = params;
+  const {
+    templateBodyPlain,
+    physicalAddress,
+    connectionId,
+    recipientEmail,
+    fromEmail,
+    templateAttachments,
+  } = params;
   const addr = physicalAddress.trim();
   if (!addr) {
     throw new Error("physicalAddress is required before sending commercial email.");
@@ -98,5 +127,10 @@ ${footerHtml}
 </div>
 </body></html>`;
 
-  return { text, html, unsubscribeUrl };
+  return {
+    text,
+    html,
+    unsubscribeUrl,
+    attachments: toNodemailerAttachments(templateAttachments),
+  };
 }

@@ -15,6 +15,7 @@ import {
   DEFAULT_CAMPAIGN_BODY,
   DEFAULT_CAMPAIGN_SUBJECT,
   defaultCampaignState,
+  type CampaignEmailAttachment,
   type CampaignOutreachState,
   type OutreachCampaignRow,
 } from "@/app/types/campaignOutreach";
@@ -23,10 +24,12 @@ import {
   normalizeCampaignPayload,
   normalizeOutreachCampaignRow,
 } from "@/app/lib/validators/campaignOutreach";
+import { getEmailTemplatePresetById } from "@/app/lib/campaignOutreach/emailTemplatePresets";
 
 export {
   DEFAULT_CAMPAIGN_BODY,
   DEFAULT_CAMPAIGN_SUBJECT,
+  type CampaignEmailAttachment,
   type CampaignOutreachState,
   type OutreachCampaignRow,
 } from "@/app/types/campaignOutreach";
@@ -60,7 +63,10 @@ function hasMeaningfulCampaignData(payload: CampaignOutreachState): boolean {
     payload.includedListIds.length > 0 ||
     payload.senderAccountId !== null ||
     payload.templateSubject !== DEFAULT_CAMPAIGN_SUBJECT ||
-    payload.templateBody !== DEFAULT_CAMPAIGN_BODY
+    payload.templateBody !== DEFAULT_CAMPAIGN_BODY ||
+    payload.templateAttachment !== null ||
+    payload.selectedPresetId !== null ||
+    payload.outreachLive === true
   );
 }
 
@@ -130,6 +136,11 @@ type CampaignOutreachContextValue = {
   senderAccountId: string | null;
   templateSubject: string;
   templateBody: string;
+  selectedPresetId: string | null;
+  templateAttachment: CampaignEmailAttachment | null;
+  racingTeamName: string;
+  racingSeason: string;
+  outreachLive: boolean;
   ready: boolean;
   setActiveCampaignId: (id: string) => void;
   createCampaign: (name?: string) => string;
@@ -140,7 +151,13 @@ type CampaignOutreachContextValue = {
   setSenderAccountId: (id: string | null) => void;
   setTemplateSubject: (s: string) => void;
   setTemplateBody: (s: string) => void;
+  setRacingTeamName: (s: string) => void;
+  setRacingSeason: (s: string) => void;
+  applyEmailTemplatePreset: (presetId: string) => void;
+  setTemplateAttachment: (attachment: CampaignEmailAttachment | null) => void;
   resetTemplateToDefaults: () => void;
+  /** Persist immediately: set outreachLive on the active campaign and PUT /api/me/campaign-outreach. */
+  setActiveCampaignOutreachLive: (live: boolean) => Promise<{ ok: boolean; error?: string }>;
 };
 
 const CampaignOutreachContext = createContext<CampaignOutreachContextValue | null>(null);
@@ -395,11 +412,42 @@ export function CampaignOutreachProvider({ children }: { children: ReactNode }) 
   }, [updateActivePayload]);
 
   const setTemplateSubject = useCallback((templateSubject: string) => {
-    updateActivePayload((p) => ({ ...p, templateSubject }));
+    updateActivePayload((p) => ({
+      ...p,
+      templateSubject,
+      selectedPresetId: null,
+    }));
   }, [updateActivePayload]);
 
   const setTemplateBody = useCallback((templateBody: string) => {
-    updateActivePayload((p) => ({ ...p, templateBody }));
+    updateActivePayload((p) => ({
+      ...p,
+      templateBody,
+      selectedPresetId: null,
+    }));
+  }, [updateActivePayload]);
+
+  const setRacingTeamName = useCallback((racingTeamName: string) => {
+    updateActivePayload((p) => ({ ...p, racingTeamName: racingTeamName.slice(0, 120) }));
+  }, [updateActivePayload]);
+
+  const setRacingSeason = useCallback((racingSeason: string) => {
+    updateActivePayload((p) => ({ ...p, racingSeason: racingSeason.trim().slice(0, 40) }));
+  }, [updateActivePayload]);
+
+  const applyEmailTemplatePreset = useCallback((presetId: string) => {
+    const preset = getEmailTemplatePresetById(presetId);
+    if (!preset) return;
+    updateActivePayload((p) => ({
+      ...p,
+      templateSubject: preset.templateSubject,
+      templateBody: preset.templateBody,
+      selectedPresetId: preset.id,
+    }));
+  }, [updateActivePayload]);
+
+  const setTemplateAttachment = useCallback((attachment: CampaignEmailAttachment | null) => {
+    updateActivePayload((p) => ({ ...p, templateAttachment: attachment }));
   }, [updateActivePayload]);
 
   const resetTemplateToDefaults = useCallback(() => {
@@ -407,8 +455,74 @@ export function CampaignOutreachProvider({ children }: { children: ReactNode }) 
       ...p,
       templateSubject: DEFAULT_CAMPAIGN_SUBJECT,
       templateBody: DEFAULT_CAMPAIGN_BODY,
+      selectedPresetId: null,
+      templateAttachment: null,
     }));
   }, [updateActivePayload]);
+
+  const setActiveCampaignOutreachLive = useCallback(
+    async (live: boolean): Promise<{ ok: boolean; error?: string }> => {
+      const activeId = store.activeCampaignId;
+      if (!activeId) {
+        return { ok: false, error: "No campaign selected." };
+      }
+      const nextStore: CampaignStore = {
+        ...store,
+        campaigns: store.campaigns.map((c) =>
+          c.id === activeId
+            ? {
+                ...c,
+                payload: { ...c.payload, outreachLive: live },
+                updatedAt: new Date().toISOString(),
+              }
+            : c,
+        ),
+      };
+      setStore(nextStore);
+
+      if (!userId) {
+        try {
+          lastPersistedJson.current = JSON.stringify(nextStore);
+          persistLocal(nextStore);
+        } catch {
+          /* noop */
+        }
+        return { ok: true };
+      }
+
+      try {
+        const putBody = {
+          campaigns: nextStore.campaigns.map((c) => ({
+            id: c.id,
+            name: c.name,
+            isActive: c.isActive,
+            payload: c.payload,
+            updatedAt: c.updatedAt,
+          })),
+          activeCampaignId: nextStore.activeCampaignId,
+        };
+        const r = await fetch("/api/me/campaign-outreach", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(putBody),
+        });
+        if (!r.ok) {
+          const err = await r.json().catch(() => ({}));
+          return {
+            ok: false,
+            error: typeof (err as { error?: unknown }).error === "string"
+              ? (err as { error: string }).error
+              : "Could not save campaign.",
+          };
+        }
+        lastPersistedJson.current = JSON.stringify(nextStore);
+        return { ok: true };
+      } catch {
+        return { ok: false, error: "Network error while saving." };
+      }
+    },
+    [store, userId],
+  );
 
   const activePayload = activeCampaign?.payload ?? defaultCampaignState();
 
@@ -422,6 +536,11 @@ export function CampaignOutreachProvider({ children }: { children: ReactNode }) 
       senderAccountId: activePayload.senderAccountId,
       templateSubject: activePayload.templateSubject,
       templateBody: activePayload.templateBody,
+      selectedPresetId: activePayload.selectedPresetId,
+      templateAttachment: activePayload.templateAttachment,
+      racingTeamName: activePayload.racingTeamName,
+      racingSeason: activePayload.racingSeason,
+      outreachLive: activePayload.outreachLive,
       ready,
       setActiveCampaignId,
       createCampaign,
@@ -432,7 +551,12 @@ export function CampaignOutreachProvider({ children }: { children: ReactNode }) 
       setSenderAccountId,
       setTemplateSubject,
       setTemplateBody,
+      setRacingTeamName,
+      setRacingSeason,
+      applyEmailTemplatePreset,
+      setTemplateAttachment,
       resetTemplateToDefaults,
+      setActiveCampaignOutreachLive,
     }),
     [
       store.campaigns,
@@ -449,7 +573,12 @@ export function CampaignOutreachProvider({ children }: { children: ReactNode }) 
       setSenderAccountId,
       setTemplateSubject,
       setTemplateBody,
+      setRacingTeamName,
+      setRacingSeason,
+      applyEmailTemplatePreset,
+      setTemplateAttachment,
       resetTemplateToDefaults,
+      setActiveCampaignOutreachLive,
     ],
   );
 

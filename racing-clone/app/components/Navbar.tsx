@@ -12,7 +12,7 @@ export default function Navbar() {
         <div className="flex md:flex-1">
           <Link href="/" className="flex items-center gap-1 shrink-0" title="Sponsorik hompage">
             <Image
-              src="/icon.png"
+              src="/logo.png"
               alt="Sponsorik logo"
               width={36}
               height={36}
@@ -77,7 +77,7 @@ export default function Navbar() {
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center gap-1 shrink-0" title="Sponsorik hompage">
               <Image
-                src="/icon.png"
+                src="/logo.png"
                 alt="Sponsorik logo"
                 width={36}
                 height={36}

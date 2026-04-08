@@ -31,20 +31,60 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push this repo to GitHub (or connect GitLab/Bitbucket).
+2. In [Vercel](https://vercel.com/new): **Add New Project** → import the repo. Framework: **Next.js**; root directory: this app folder if the repo is a monorepo (`racing-clone`).
+3. **Environment variables:** add everything in [`.env.example`](./.env.example) that your features need (see checklist below). Use **Production** for the live domain; add **Preview** too if you want full features on PR previews.
+4. **Deploy**, then open the production URL. If something fails, check **Deployments → Build Logs** and **Functions** logs.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Required for core app behavior
+
+| Variable | Notes |
+|----------|--------|
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | [Clerk Dashboard](https://dashboard.clerk.com) → API Keys. |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Same screen; **server only** — never expose to the client. |
+| `EMAIL_CONNECTIONS_ENCRYPTION_KEY` | 32 bytes base64; encrypts stored SMTP/IMAP passwords. |
+| `OUTREACH_UNSUBSCRIBE_SECRET` | 32 bytes base64; signs unsubscribe links (`GET /api/unsubscribe`). |
+| `KIE_API_KEY` | [kie.ai](https://kie.ai/api-key) — powers **Find Sponsors** (`POST /api/find-sponsors/search`). |
+
+### Strongly recommended for production
+
+| Variable | Notes |
+|----------|--------|
+| `NEXT_PUBLIC_APP_URL` | Canonical public URL, e.g. `https://yourdomain.com`. Used for absolute unsubscribe links. If omitted, `VERCEL_URL` is used (works on Vercel; set this when you attach a custom domain). |
+| `NEXT_PUBLIC_SITE_URL` | Marketing/metadata base URL (defaults in `app/config/site.ts` if unset). |
+| `OUTREACH_DISPATCH_SECRET` | Protects `POST /api/internal/outreach-dispatch` (cron/worker). Use a long random string. |
+
+### Optional
+
+| Variable | Notes |
+|----------|--------|
+| `DEBOUNCE_API_KEY` | Email verification on saved lists (`/api/me/email-lists/verify`). |
+| `STRIPE_*` | Billing webhooks: install `stripe` and replace the stub in `app/api/webhooks/stripe/route.ts` before going live. |
+| `FIND_SPONSORS_*` | See `.env.example` (timeouts, debug). `FIND_SPONSORS_DEV_SKIP_AUTH` is **ignored on Vercel** (`VERCEL=1`). |
+
+After changing env vars on Vercel, **Redeploy** so serverless functions pick them up.
+
+### Clerk (production)
+
+In the Clerk dashboard:
+
+- **Domains**: add your production hostname (and preview hostnames if you use Clerk on previews).
+- **Paths**: this app uses `signInUrl="/signin"` and `signUpUrl="/create-account"` (see `app/layout.tsx`).
+- Ensure **allowed redirect URLs** include your Vercel URL(s) and custom domain.
+
+### Smoke test after deploy
+
+1. **Home + auth:** Load `/`, open **Sign in** → complete Clerk flow; confirm `/dashboard` loads.
+2. **API + DB:** Open a dashboard screen that reads user data (e.g. connections or lists) — confirms Clerk + Supabase service role.
+3. **Find Sponsors:** Run a search from the UI; Network tab → `find-sponsors/search` should be **200** (not 401/503). Response headers may include `X-Find-Sponsors-Kie-Invoked`.
+4. **Unsubscribe:** Send a test campaign only after email is configured; click the unsubscribe link in the message and confirm it hits your **`NEXT_PUBLIC_APP_URL`** (or Vercel URL) and completes.
 
 ## Environment variables (production)
 
-**Pushing to GitHub does not upload `.env.local`** (it is ignored). Your hosting provider must define server secrets.
+**Pushing to GitHub does not upload `.env.local`** (it is ignored). Define secrets in the host dashboard (e.g. Vercel → **Settings → Environment Variables**).
 
-For **Find Sponsors** (`/api/find-sponsors/search`) to work in production:
-
-1. In **Vercel** (or your host): **Project → Settings → Environment Variables**
-2. Add **`KIE_API_KEY`** with your key from [kie.ai](https://kie.ai/api-key) (same name as in `.env.example`).
-3. Enable it for **Production** (and **Preview** if you need search on preview URLs).
-4. **Redeploy** the latest deployment so the variable is applied.
+For **Find Sponsors** (`/api/find-sponsors/search`) to work in production you need **`KIE_API_KEY`** on the deployment environment, then **redeploy**.
 
 Also set **Clerk**, **Supabase**, and any other vars from `.env.example` the same way. Never commit real keys in the repo.
 

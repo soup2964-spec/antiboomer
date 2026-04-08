@@ -22,12 +22,11 @@ export default function Hero() {
             >
               Find Emails, Contact businesses, Get sponsors, Get out on track.
               <Image
-                src="/api/hero-driver-image"
+                src="/maxblade.jpg"
                 alt="Sponsorik race driver"
                 width={32}
                 height={32}
                 className="inline-block h-[2.3em] w-[2.3em] ml-2 align-[-0.34em] rounded-sm object-cover"
-                unoptimized
               />
             </div>
           </div>

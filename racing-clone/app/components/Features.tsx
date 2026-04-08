@@ -7,12 +7,11 @@ function CrossPostingVisual() {
     <div className="flex-1 w-full flex items-center justify-center">
       <div className="relative rounded-3xl bg-gradient-to-br from-base-200/20 via-base-200/30 to-base-200/40 p-8 max-w-lg w-full border border-base-200/40">
         <Image
-          src="/api/find-emails-image"
+          src="/pb-screenshot-test.png"
           alt="Sponsorik outreach workspace"
           width={1024}
           height={1024}
           className="w-full h-auto rounded-2xl object-cover"
-          unoptimized
         />
       </div>
     </div>

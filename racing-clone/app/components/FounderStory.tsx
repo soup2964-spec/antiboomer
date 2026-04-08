@@ -9,12 +9,11 @@ export default function FounderStory() {
           <div className="flex flex-col items-center text-center">
             <div className="w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden border-4 border-primary/20 mb-4 bg-primary/10 flex items-center justify-center">
               <Image
-                src="/api/founder-image"
+                src="/jackBadge.jpg"
                 alt="Jack"
                 width={128}
                 height={128}
                 className="w-full h-full object-cover"
-                unoptimized
               />
             </div>
             <div className="max-w-2xl">

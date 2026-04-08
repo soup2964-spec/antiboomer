@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import ClerkAuthShell from "@/app/components/auth/ClerkAuthShell";
 import CustomSignInForm from "@/app/components/auth/CustomSignInForm";
+import { AUTH_SHELL_DESCRIPTION, AUTH_SHELL_TITLE } from "@/app/lib/auth/authShellCopy";
 
 export const metadata: Metadata = {
   title: "Sign in — Sponsorik",
@@ -19,10 +20,7 @@ function SignInFallback() {
 
 export default function SignInPage() {
   return (
-    <ClerkAuthShell
-      title="Sign in with email"
-      description="We’ll send a one-time code to your inbox—quick and password-free."
-    >
+    <ClerkAuthShell title={AUTH_SHELL_TITLE} description={AUTH_SHELL_DESCRIPTION}>
       <Suspense fallback={<SignInFallback />}>
         <CustomSignInForm />
       </Suspense>

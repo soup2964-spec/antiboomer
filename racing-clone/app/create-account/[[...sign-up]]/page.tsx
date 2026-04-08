@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SignUp } from "@clerk/nextjs";
 import ClerkAuthShell from "@/app/components/auth/ClerkAuthShell";
+import { AUTH_SHELL_DESCRIPTION, AUTH_SHELL_TITLE } from "@/app/lib/auth/authShellCopy";
 
 export const metadata: Metadata = {
   title: "Create account — Sponsorik",
@@ -11,10 +12,7 @@ const AFTER_SIGN_UP = "/onboarding";
 
 export default function CreateAccountPage() {
   return (
-    <ClerkAuthShell
-      title="Join in seconds…"
-      description="Then start finding sponsors and running outreach in minutes."
-    >
+    <ClerkAuthShell title={AUTH_SHELL_TITLE} description={AUTH_SHELL_DESCRIPTION}>
       <SignUp
         path="/create-account"
         routing="path"

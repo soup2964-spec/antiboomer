@@ -80,7 +80,7 @@ export async function POST(req: Request) {
         if (!clerkUserId) break;
         await upsertUserSubscription(clerkUserId, "free", {
           customerId: typeof subscription.customer === "string" ? subscription.customer : null,
-          subscriptionId: subscription.id,
+          subscriptionId: null,
         });
         break;
       }

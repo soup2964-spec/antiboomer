@@ -20,6 +20,19 @@ function parseBillingCycle(raw: string | undefined): StripeBillingCycle | null {
   return raw === "monthly" || raw === "yearly" ? raw : null;
 }
 
+function resolveAppUrl(req: Request): string {
+  try {
+    // Prefer the same origin that initiated checkout to preserve auth/session cookies on return.
+    return new URL(req.url).origin;
+  } catch {
+    return (
+      process.env.NEXT_PUBLIC_APP_URL ??
+      process.env.NEXT_PUBLIC_SITE_URL ??
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
+    );
+  }
+}
+
 export async function POST(req: Request) {
   const { userId } = await auth();
   if (!userId) {
@@ -58,10 +71,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL ??
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+  const appUrl = resolveAppUrl(req);
 
   try {
     const session = await stripe.checkout.sessions.create({

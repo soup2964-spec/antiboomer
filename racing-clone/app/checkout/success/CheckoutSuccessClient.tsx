@@ -1,25 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function CheckoutSuccessClient({ sessionId }: { sessionId: string }) {
   const router = useRouter();
+  const hasAutoAttemptedRef = useRef(false);
   const [message, setMessage] = useState("Finalizing your subscription...");
-  const [isVerifying, setIsVerifying] = useState(false);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const [errorBody, setErrorBody] = useState<string | null>(null);
 
   const finalize = useCallback(async () => {
-    if (isVerifying) return;
-    setIsVerifying(true);
     setErrorStatus(null);
     setErrorBody(null);
 
     if (!sessionId) {
       setMessage("Missing checkout session ID.");
       setErrorBody("Return URL did not include session_id.");
-      setIsVerifying(false);
       return;
     }
 
@@ -31,6 +28,7 @@ export default function CheckoutSuccessClient({ sessionId }: { sessionId: string
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId }),
+        cache: "no-store",
       });
 
       if (res.ok) {
@@ -57,17 +55,17 @@ export default function CheckoutSuccessClient({ sessionId }: { sessionId: string
       setMessage("We could not verify your checkout.");
       setErrorStatus(res.status);
       setErrorBody(parsedError || "Unknown API error from /api/stripe/checkout-success");
-      setIsVerifying(false);
       return;
     }
 
     setMessage("Checkout is still propagating. Please retry verification.");
     setErrorStatus(409);
     setErrorBody("Timed out waiting for checkout confirmation.");
-    setIsVerifying(false);
-  }, [isVerifying, router, sessionId]);
+  }, [router, sessionId]);
 
   useEffect(() => {
+    if (hasAutoAttemptedRef.current) return;
+    hasAutoAttemptedRef.current = true;
     void finalize();
   }, [finalize]);
 
@@ -104,6 +102,15 @@ export default function CheckoutSuccessClient({ sessionId }: { sessionId: string
               >
                 Retry verification
               </button>
+              {errorStatus === 401 ? (
+                <button
+                  type="button"
+                  className="btn btn-secondary flex-1"
+                  onClick={() => router.replace("/signin")}
+                >
+                  Sign in again
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="btn btn-ghost flex-1"

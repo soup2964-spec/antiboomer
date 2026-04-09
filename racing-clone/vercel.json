@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/internal/outreach-dispatch",
+      "schedule": "*/30 * * * *"
+    },
+    {
+      "path": "/api/cron/purge-unpaid-users",
+      "schedule": "*/10 * * * *"
+    }
+  ]
+}

@@ -1,10 +1,14 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { encryptAppPassword, hasEncryptionKeyConfigured } from "@/app/lib/emailConnections/crypto";
 import { coerceMailPort } from "@/app/lib/emailConnections/mailPort";
 import { resolveImapSmtpEndpoints } from "@/app/lib/emailConnections/presets";
 import { rowToConnectedAccount, type EmailConnectionRowPublic } from "@/app/lib/emailConnections/row";
-import { selectPublicEmailConnectionColumns } from "@/app/lib/emailConnections/dbColumns";
+import {
+  isMissingPhysicalAddressColumnError,
+  selectPublicEmailConnectionColumns,
+  selectPublicEmailConnectionColumnsBase,
+} from "@/app/lib/emailConnections/dbColumns";
 import { connectedAccountToWire } from "@/app/lib/emailConnections/publicWire";
 import { verifyImapAndSmtp } from "@/app/lib/emailConnections/verifyCredentials";
 import { getSupabaseAdmin } from "@/app/lib/supabase/admin";
@@ -24,13 +28,30 @@ export async function GET() {
     );
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("email_connections")
     .select(selectPublicEmailConnectionColumns())
     .eq("clerk_user_id", userId)
     .order("updated_at", { ascending: false });
 
+  if (error && isMissingPhysicalAddressColumnError(error)) {
+    ({ data, error } = await supabase
+      .from("email_connections")
+      .select(selectPublicEmailConnectionColumnsBase())
+      .eq("clerk_user_id", userId)
+      .order("updated_at", { ascending: false }));
+  }
+
   if (error) {
+    if (error.message?.includes("relation") && error.message?.includes("does not exist")) {
+      return NextResponse.json(
+        {
+          error:
+            "Database table email_connections is missing. Run supabase/migrations/003_email_connections.sql in your Supabase SQL editor.",
+        },
+        { status: 503 },
+      );
+    }
     console.error("[email-connections GET]", error.message);
     return NextResponse.json({ error: "Database error" }, { status: 500 });
   }
@@ -74,6 +95,22 @@ export async function POST(request: Request) {
   if (!emailRaw || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) {
     return NextResponse.json({ error: "Valid email is required" }, { status: 400 });
   }
+
+  const clerkUser = await currentUser();
+  const signInEmail =
+    typeof clerkUser?.primaryEmailAddress?.emailAddress === "string"
+      ? clerkUser.primaryEmailAddress.emailAddress.trim().toLowerCase()
+      : "";
+  if (signInEmail && emailRaw === signInEmail) {
+    return NextResponse.json(
+      {
+        error:
+          "Connect a different mailbox than your Sponsorik sign-in email. Use the address you send outreach from.",
+      },
+      { status: 400 },
+    );
+  }
+
   if (!appPassword) {
     return NextResponse.json({ error: "Password is required for IMAP and SMTP login" }, { status: 400 });
   }
@@ -177,11 +214,19 @@ export async function POST(request: Request) {
     insertRow.physical_address = pa ?? null;
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("email_connections")
     .upsert(insertRow, { onConflict: "clerk_user_id,email" })
     .select(selectPublicEmailConnectionColumns())
     .single();
+
+  if (error && isMissingPhysicalAddressColumnError(error)) {
+    ({ data, error } = await supabase
+      .from("email_connections")
+      .upsert(insertRow, { onConflict: "clerk_user_id,email" })
+      .select(selectPublicEmailConnectionColumnsBase())
+      .single());
+  }
 
   if (error) {
     if (error.message?.includes("relation") && error.message?.includes("does not exist")) {

@@ -8,6 +8,7 @@ import {
   type ConnectedAccount,
   type ConnectImapPayload,
 } from "@/app/contexts/ConnectedEmailsContext";
+import { clerkPrimaryEmail } from "@/app/lib/clerkUserDisplay";
 
 function providerLabel(_p: ConnectedAccount["provider"]) {
   return "IMAP / SMTP";
@@ -106,6 +107,13 @@ export default function ConnectedEmailsDashboard() {
         setFormError("Enter a valid email address.");
         return;
       }
+      const signInEmail = userLoaded ? clerkPrimaryEmail(user).trim().toLowerCase() : "";
+      if (signInEmail && trimmed === signInEmail) {
+        setFormError(
+          "Use a different address than your Sponsorik sign-in email. Connect the mailbox you send outreach from (not your login).",
+        );
+        return;
+      }
       if (!appPassword.trim()) {
         setFormError(
           "Enter the password your mail host expects (often an app-specific password, not your normal login).",
@@ -159,6 +167,8 @@ export default function ConnectedEmailsDashboard() {
       connectImapAccount,
       closeModal,
       openAddressDialog,
+      user,
+      userLoaded,
     ],
   );
 
@@ -193,14 +203,18 @@ export default function ConnectedEmailsDashboard() {
               Connected Emails
             </h1>
             <p className="text-sm text-base-content/60 mt-1 max-w-xl">
-              Connect your mailbox with IMAP and SMTP. We verify both before saving. Credentials are
-              stored encrypted and scoped to{" "}
+              Connect a <strong className="font-medium text-base-content/75">separate mailbox</strong> you use
+              for sponsor outreach (IMAP + SMTP). It must{" "}
+              <strong className="font-medium text-base-content/75">not</strong> be the same address as your
+              Sponsorik sign-in email — that login is only for your account; sending should use a dedicated
+              inbox. We verify both protocols before saving. Credentials are stored encrypted and scoped to{" "}
               <strong className="font-medium text-base-content/80">your signed-in account</strong>
-              — only you can load or remove them; other users never share your credentials.
+              — only you can load or remove them.
             </p>
             {userLoaded && user?.primaryEmailAddress?.emailAddress ? (
               <p className="text-xs text-base-content/45 mt-2">
-                Sponsorik account:{" "}
+                Your sign-in email (do <span className="font-medium text-base-content/55">not</span> connect this
+                one):{" "}
                 <span className="font-mono text-base-content/55">
                   {user.primaryEmailAddress.emailAddress}
                 </span>
@@ -234,8 +248,10 @@ export default function ConnectedEmailsDashboard() {
             </div>
             <p className="text-sm font-medium text-base-content">No emails connected yet</p>
             <p className="text-sm text-base-content/55 mt-1 max-w-sm mx-auto">
-              Use <strong className="font-medium text-base-content/70">Connect email</strong> with your
-              inbox&rsquo;s IMAP and SMTP settings and the credentials your provider supplies.
+              Use <strong className="font-medium text-base-content/70">Connect email</strong> with a{" "}
+              <strong className="font-medium text-base-content/70">different</strong> address than your Sponsorik
+              login — your outreach mailbox&rsquo;s IMAP and SMTP settings and the credentials your provider
+              supplies.
             </p>
           </div>
         ) : (
@@ -314,7 +330,9 @@ export default function ConnectedEmailsDashboard() {
             </button>
           </div>
           <p id={connectModalDescId} className="text-sm text-base-content/60 mt-1 mb-4">
-            Enter your mail server&rsquo;s IMAP and SMTP hostnames, ports, and TLS/SSL options (from your
+            Use the email address of the mailbox you send outreach from —{" "}
+            <strong className="font-medium text-base-content/75">not</strong> your Sponsorik sign-in email. Enter
+            your mail server&rsquo;s IMAP and SMTP hostnames, ports, and TLS/SSL options (from your
             provider&rsquo;s docs). Many hosts use the same hostname for both. We verify login on both
             protocols, then store the password encrypted for sending.
           </p>
@@ -338,6 +356,11 @@ export default function ConnectedEmailsDashboard() {
                 }}
                 disabled={submitting}
               />
+              <label className="label py-0">
+                <span className="label-text-alt text-base-content/50">
+                  Must differ from your Sponsorik login email — connect your outreach / sending mailbox only.
+                </span>
+              </label>
             </div>
 
             <div className="form-control w-full">

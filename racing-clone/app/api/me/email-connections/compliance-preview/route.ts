@@ -2,7 +2,11 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { assembleOutreachEmailBodies } from "@/app/lib/emailConnections/assembleOutreachEmail";
 import { getSupabaseAdmin } from "@/app/lib/supabase/admin";
-import { selectPublicEmailConnectionColumns } from "@/app/lib/emailConnections/dbColumns";
+import {
+  isMissingPhysicalAddressColumnError,
+  selectPublicEmailConnectionColumns,
+  selectPublicEmailConnectionColumnsBase,
+} from "@/app/lib/emailConnections/dbColumns";
 
 const SAMPLE_BODY = `Hi Alex,
 
@@ -31,14 +35,32 @@ export async function GET(request: Request) {
     );
   }
 
-  const { data: row, error } = await supabase
+  let { data: row, error } = await supabase
     .from("email_connections")
     .select(selectPublicEmailConnectionColumns())
     .eq("id", connectionId)
     .eq("clerk_user_id", userId)
     .maybeSingle();
 
+  if (error && isMissingPhysicalAddressColumnError(error)) {
+    ({ data: row, error } = await supabase
+      .from("email_connections")
+      .select(selectPublicEmailConnectionColumnsBase())
+      .eq("id", connectionId)
+      .eq("clerk_user_id", userId)
+      .maybeSingle());
+  }
+
   if (error) {
+    if (error.message?.includes("relation") && error.message?.includes("does not exist")) {
+      return NextResponse.json(
+        {
+          error:
+            "Database table email_connections is missing. Run supabase/migrations/003_email_connections.sql in your Supabase SQL editor.",
+        },
+        { status: 503 },
+      );
+    }
     console.error("[compliance-preview]", error.message);
     return NextResponse.json({ error: "Database error" }, { status: 500 });
   }

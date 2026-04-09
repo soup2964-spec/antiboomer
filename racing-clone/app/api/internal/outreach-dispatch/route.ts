@@ -13,17 +13,20 @@ type CampaignForDispatch = {
 };
 
 function isInternalDispatchAuthorized(request: Request): boolean {
-  const expected = process.env.OUTREACH_DISPATCH_SECRET?.trim();
-  if (!expected) return false;
+  const expectedDispatch = process.env.OUTREACH_DISPATCH_SECRET?.trim() || "";
+  const expectedCron = process.env.CRON_SECRET?.trim() || "";
+  if (!expectedDispatch && !expectedCron) return false;
   const incoming =
     request.headers.get("x-outreach-dispatch-secret")?.trim() ||
     request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim() ||
     "";
   if (!incoming) return false;
-  return timingSafeEqualUtf8(incoming, expected);
+  if (expectedDispatch && timingSafeEqualUtf8(incoming, expectedDispatch)) return true;
+  if (expectedCron && timingSafeEqualUtf8(incoming, expectedCron)) return true;
+  return false;
 }
 
-export async function POST(request: Request) {
+async function runDispatch(request: Request, body: unknown) {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     return NextResponse.json(
@@ -48,12 +51,6 @@ export async function POST(request: Request) {
     runForUserId = userId;
   }
 
-  let body: unknown = {};
-  try {
-    body = await request.json();
-  } catch {
-    body = {};
-  }
   const perCampaignLimitRaw =
     body && typeof body === "object" && "perCampaignLimit" in body
       ? (body as { perCampaignLimit?: unknown }).perCampaignLimit
@@ -61,7 +58,9 @@ export async function POST(request: Request) {
   const perCampaignLimit =
     typeof perCampaignLimitRaw === "number" && Number.isFinite(perCampaignLimitRaw)
       ? Math.max(1, Math.min(200, Math.trunc(perCampaignLimitRaw)))
-      : 10;
+      : mode === "internal"
+        ? 1
+        : 10;
   const maxCampaignsRaw =
     body && typeof body === "object" && "maxCampaigns" in body
       ? (body as { maxCampaigns?: unknown }).maxCampaigns
@@ -143,4 +142,19 @@ export async function POST(request: Request) {
     perCampaignLimit,
     results,
   });
+}
+
+/** Cron/server entrypoint. Body is optional; defaults to perCampaignLimit=1 in internal mode. */
+export async function GET(request: Request) {
+  return runDispatch(request, {});
+}
+
+export async function POST(request: Request) {
+  let body: unknown = {};
+  try {
+    body = await request.json();
+  } catch {
+    body = {};
+  }
+  return runDispatch(request, body);
 }

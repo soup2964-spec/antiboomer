@@ -3,7 +3,7 @@
  * Actual sends should call tryIncrementOutreachSends before SMTP; UI reads getOutreachQuotaState.
  */
 
-export const MAX_OUTREACH_SENDS_PER_DAY = 30;
+export const MAX_OUTREACH_SENDS_PER_DAY = 40;
 
 export function utcTodayDateString(d = new Date()): string {
   return d.toISOString().slice(0, 10);

@@ -109,7 +109,7 @@ export async function POST(req: Request) {
 
     if (!result.ok) {
       return NextResponse.json(
-        { error: "Failed to persist subscription state." },
+        { error: `Failed to persist subscription state: ${result.message}` },
         { status: 500 },
       );
     }

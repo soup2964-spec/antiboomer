@@ -8,7 +8,11 @@ export async function upsertUserSubscription(
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
-    return { ok: false, message: "Missing Supabase service role" };
+    return {
+      ok: false,
+      message:
+        "Missing Supabase service role. Set SUPABASE_SERVICE_ROLE_KEY and NEXT_PUBLIC_SUPABASE_URL.",
+    };
   }
 
   const { error } = await supabase.from("user_subscription").upsert(
@@ -23,8 +27,11 @@ export async function upsertUserSubscription(
   );
 
   if (error) {
-    console.error("[user_subscription upsert]", error.message);
-    return { ok: false, message: error.message };
+    const reason = [error.code, error.message, error.details, error.hint]
+      .filter((part): part is string => Boolean(part))
+      .join(" | ");
+    console.error("[user_subscription upsert]", reason);
+    return { ok: false, message: reason || "Unknown Supabase upsert error" };
   }
 
   return { ok: true };

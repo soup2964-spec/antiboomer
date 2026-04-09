@@ -1,8 +1,9 @@
 "use client";
 
+import { useClerk, useUser } from "@clerk/nextjs";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BookOpen,
@@ -35,6 +36,7 @@ import {
 } from "@/app/config/site";
 import { useFindEmailsSearch } from "@/app/contexts/FindEmailsSearchContext";
 import { useSubscriptionPlan } from "@/app/hooks/useSubscriptionPlan";
+import { clerkAvatarInitial, clerkPrimaryEmail } from "@/app/lib/clerkUserDisplay";
 
 function NavGroup({
   label,
@@ -230,7 +232,6 @@ export default function DashboardShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const isBulkToolsRoute = pathname === "/dashboard/bulk-tools";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
@@ -254,6 +255,14 @@ export default function DashboardShell({
     });
   }, [city, zipCode, businessType, requestSearch]);
   const { plan, label: planLabel } = useSubscriptionPlan();
+  const { user, isLoaded: userLoaded } = useUser();
+  const { signOut } = useClerk();
+
+  const primaryEmail = clerkPrimaryEmail(user);
+  /** Sidebar shows the same email used for Clerk sign-in. */
+  const sidebarEmailLine = !userLoaded ? "…" : primaryEmail || "—";
+  const planSubtitle = plan === "free" ? planLabel : `${planLabel} plan`;
+  const profileImageUrl = user?.imageUrl?.trim() || null;
 
   const closeMobile = () => setMobileOpen(false);
   const isCreate = pathname?.startsWith("/dashboard/create");
@@ -583,13 +592,24 @@ export default function DashboardShell({
             className="px-3 py-2.5 flex flex-row items-center gap-2 group hover:bg-base-200/30 cursor-pointer transition-colors"
           >
             <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-primary/20 flex items-center justify-center text-sm font-semibold text-primary">
-              U
+              {profileImageUrl ? (
+                <Image
+                  src={profileImageUrl}
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="w-8 h-8 object-cover"
+                  unoptimized
+                />
+              ) : (
+                <span aria-hidden>{userLoaded ? clerkAvatarInitial(user) : "…"}</span>
+              )}
             </div>
             <div className="flex flex-col items-start flex-1 min-w-0">
-              <span className="text-sm font-medium truncate w-full">User</span>
-              <span className="text-xs text-base-content/60">
-                {plan === "free" ? planLabel : `${planLabel} plan`}
+              <span className="text-sm font-medium truncate w-full" title={primaryEmail || undefined}>
+                {sidebarEmailLine}
               </span>
+              <span className="text-xs text-base-content/60 truncate w-full">{planSubtitle}</span>
             </div>
             <ChevronsUpDown className="size-4 opacity-50 group-hover:opacity-70 transition-opacity flex-shrink-0" />
           </div>
@@ -624,7 +644,10 @@ export default function DashboardShell({
             <li>
               <button
                 type="button"
-                onClick={closeMobile}
+                onClick={() => {
+                  closeMobile();
+                  void signOut({ redirectUrl: "/signin" });
+                }}
                 className="text-error hover:bg-error/20"
               >
                 <LogOut className="size-4" />

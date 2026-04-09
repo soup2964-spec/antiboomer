@@ -1,11 +1,25 @@
 import CheckoutSuccessClient from "@/app/checkout/success/CheckoutSuccessClient";
 
-export default function CheckoutSuccessPage({
+type CheckoutSuccessSearchParams = Promise<{
+  session_id?: string | string[];
+  sessionId?: string | string[];
+}>;
+
+function firstQueryValue(value: string | string[] | undefined): string {
+  if (Array.isArray(value)) return value[0] ?? "";
+  return value ?? "";
+}
+
+export default async function CheckoutSuccessPage({
   searchParams,
 }: {
-  searchParams: { session_id?: string };
+  searchParams: CheckoutSuccessSearchParams;
 }) {
+  const params = await searchParams;
+  const sessionId =
+    firstQueryValue(params.session_id) || firstQueryValue(params.sessionId);
+
   return (
-    <CheckoutSuccessClient sessionId={searchParams.session_id ?? ""} />
+    <CheckoutSuccessClient sessionId={sessionId} />
   );
 }

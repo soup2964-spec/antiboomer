@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { BadgeCheck, ChevronDown, List, Trash2, X } from "lucide-react";
+import { BadgeCheck, ChevronDown, List, ListPlus, Plus, Trash2, X } from "lucide-react";
+import type { AddListResult } from "@/app/contexts/SavedEmailListsContext";
 import { useSavedEmailLists } from "@/app/contexts/SavedEmailListsContext";
 import { isSavedEmailList } from "@/app/lib/validators/emailList";
-import type { EmailVerificationSnapshot, SavedEmailList } from "@/app/types/emailList";
+import type { EmailVerificationSnapshot, LeadRow, SavedEmailList } from "@/app/types/emailList";
 
 function formatDate(iso: string) {
   try {
@@ -54,6 +55,262 @@ function verificationBadge(snapshot: EmailVerificationSnapshot | undefined) {
     <span className={cls} title={title || label}>
       {label}
     </span>
+  );
+}
+
+type CustomListDraftRow = {
+  name: string;
+  title: string;
+  company: string;
+  domain: string;
+  email: string;
+};
+
+function emptyCustomRow(): CustomListDraftRow {
+  return { name: "", title: "", company: "", domain: "", email: "" };
+}
+
+function newLeadId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+  return `lead-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function MakeCustomListDialog({
+  dialogRef,
+  openVersion,
+  addList,
+}: {
+  dialogRef: RefObject<HTMLDialogElement | null>;
+  openVersion: number;
+  addList: (name: string, leads: LeadRow[]) => Promise<AddListResult>;
+}) {
+  const [name, setName] = useState("");
+  const [rows, setRows] = useState<CustomListDraftRow[]>(() => [emptyCustomRow()]);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setName("");
+    setRows([emptyCustomRow()]);
+    setError("");
+    setBusy(false);
+  }, [openVersion]);
+
+  const close = () => dialogRef.current?.close();
+
+  const setRow = useCallback((index: number, patch: Partial<CustomListDraftRow>) => {
+    setRows((prev) =>
+      prev.map((r, i) => (i === index ? { ...r, ...patch } : r)),
+    );
+  }, []);
+
+  const addRow = useCallback(() => {
+    setRows((prev) => [...prev, emptyCustomRow()]);
+  }, []);
+
+  const removeRow = useCallback((index: number) => {
+    setRows((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== index)));
+  }, []);
+
+  const handleSave = useCallback(async () => {
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      setError("Enter a name for this list.");
+      return;
+    }
+    const leads: LeadRow[] = rows
+      .map((r) => ({
+        id: newLeadId(),
+        name: r.name.trim(),
+        title: r.title.trim(),
+        company: r.company.trim(),
+        domain: r.domain.trim() || undefined,
+        email: r.email.trim(),
+      }))
+      .filter((l) => l.email.length > 0);
+
+    if (leads.length === 0) {
+      setError("Add at least one contact with an email address.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    const result = await addList(trimmedName, leads);
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    close();
+  }, [name, rows, addList]);
+
+  return (
+    <dialog ref={dialogRef} className="modal" onClose={() => setBusy(false)}>
+      <div className="modal-box max-w-4xl w-[min(100vw-2rem,56rem)] max-h-[90vh] overflow-y-auto">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <ListPlus className="size-5" aria-hidden />
+            </span>
+            <div>
+              <h2 className="font-semibold text-lg">Make custom list</h2>
+              <p className="text-xs text-base-content/55 mt-0.5">
+                Name your list and add contacts manually. You can verify emails after saving.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={close}
+            className="btn btn-sm btn-circle btn-ghost shrink-0 -mt-1 -mr-1"
+            aria-label="Close"
+            disabled={busy}
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <div className="mt-4 space-y-4">
+          <label className="form-control w-full">
+            <span className="label py-1">
+              <span className="label-text font-medium">List name</span>
+            </span>
+            <input
+              type="text"
+              className="input input-bordered w-full"
+              placeholder="e.g. Q2 outreach — Midwest tracks"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={busy}
+              autoComplete="off"
+            />
+          </label>
+
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="text-sm font-medium">Contacts</span>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm gap-1"
+                onClick={addRow}
+                disabled={busy}
+              >
+                <Plus className="size-4" aria-hidden />
+                Add row
+              </button>
+            </div>
+            <div className="overflow-x-auto rounded-lg border border-base-300">
+              <table className="table table-sm w-full min-w-[640px]">
+                <thead>
+                  <tr className="text-xs uppercase tracking-wide text-base-content/50">
+                    <th className="bg-base-200/50 w-8" />
+                    <th className="bg-base-200/50">Name</th>
+                    <th className="bg-base-200/50">Title</th>
+                    <th className="bg-base-200/50">Company</th>
+                    <th className="bg-base-200/50">Domain</th>
+                    <th className="bg-base-200/50">Email</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, i) => (
+                    <tr key={i} className="border-base-200">
+                      <td className="align-top w-8">
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-xs btn-square text-base-content/50"
+                          title="Remove row"
+                          disabled={busy || rows.length <= 1}
+                          onClick={() => removeRow(i)}
+                          aria-label="Remove row"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </td>
+                      <td className="align-top p-1">
+                        <input
+                          className="input input-bordered input-sm w-full min-w-[100px]"
+                          value={row.name}
+                          onChange={(e) => setRow(i, { name: e.target.value })}
+                          disabled={busy}
+                        />
+                      </td>
+                      <td className="align-top p-1">
+                        <input
+                          className="input input-bordered input-sm w-full min-w-[100px]"
+                          value={row.title}
+                          onChange={(e) => setRow(i, { title: e.target.value })}
+                          disabled={busy}
+                        />
+                      </td>
+                      <td className="align-top p-1">
+                        <input
+                          className="input input-bordered input-sm w-full min-w-[100px]"
+                          value={row.company}
+                          onChange={(e) => setRow(i, { company: e.target.value })}
+                          disabled={busy}
+                        />
+                      </td>
+                      <td className="align-top p-1">
+                        <input
+                          className="input input-bordered input-sm w-full min-w-[88px]"
+                          value={row.domain}
+                          onChange={(e) => setRow(i, { domain: e.target.value })}
+                          disabled={busy}
+                          placeholder="optional"
+                        />
+                      </td>
+                      <td className="align-top p-1">
+                        <input
+                          type="email"
+                          className="input input-bordered input-sm w-full min-w-[140px]"
+                          value={row.email}
+                          onChange={(e) => setRow(i, { email: e.target.value })}
+                          disabled={busy}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-base-content/50 mt-2">
+              Rows without an email are ignored. Add multiple rows, then save the list.
+            </p>
+          </div>
+
+          {error ? (
+            <div role="alert" className="text-sm text-error">
+              {error}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="modal-action">
+          <button type="button" className="btn btn-ghost" onClick={close} disabled={busy}>
+            Cancel
+          </button>
+          <button type="button" className="btn btn-primary gap-1.5" onClick={() => void handleSave()} disabled={busy}>
+            {busy ? (
+              <>
+                <span className="loading loading-spinner loading-sm" />
+                Saving…
+              </>
+            ) : (
+              <>
+                <ListPlus className="size-4 shrink-0" aria-hidden />
+                Save list
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+      <form method="dialog" className="modal-backdrop">
+        <button type="submit" aria-label="Close" disabled={busy} />
+      </form>
+    </dialog>
   );
 }
 
@@ -387,8 +644,23 @@ function ListCard({
 
 export default function SavedListsDashboard() {
   const { userId, isLoaded } = useAuth();
-  const { lists, ready, removeList, replaceList, syncError, clearSyncError } =
+  const { lists, ready, addList, removeList, replaceList, syncError, clearSyncError } =
     useSavedEmailLists();
+
+  const customListDialogRef = useRef<HTMLDialogElement>(null);
+  const [customListOpenVersion, setCustomListOpenVersion] = useState(0);
+
+  const openCustomListDialog = useCallback(() => {
+    setCustomListOpenVersion((v) => v + 1);
+  }, []);
+
+  useEffect(() => {
+    if (customListOpenVersion === 0) return;
+    const el = customListDialogRef.current;
+    if (!el?.open) {
+      el?.showModal();
+    }
+  }, [customListOpenVersion]);
 
   const signedIn = isLoaded && Boolean(userId);
   const storageLabel = signedIn ? "from your account" : "on this device only";
@@ -404,13 +676,25 @@ export default function SavedListsDashboard() {
   return (
     <div className="p-3 sm:p-4 md:p-6 w-full max-w-full min-w-0 pb-24 md:pb-6">
       <div className="w-full max-w-7xl flex flex-col gap-6">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-base-content">Lists</h1>
-          <p className="text-sm text-base-content/60 mt-2 max-w-3xl">
-            {introCopy}{" "}
-            Open <strong className="font-medium text-base-content/75">Find Sponsors</strong>, select contacts, then{" "}
-            <strong className="font-medium text-base-content/75">Add to list</strong> to name and save a list.
-          </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-base-content">Lists</h1>
+            <p className="text-sm text-base-content/60 mt-2 max-w-3xl">
+              {introCopy}{" "}
+              Open <strong className="font-medium text-base-content/75">Find Sponsors</strong>, select contacts, then{" "}
+              <strong className="font-medium text-base-content/75">Add to list</strong> to name and save a list, or{" "}
+              <strong className="font-medium text-base-content/75">make a custom list</strong> below.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary gap-2 shrink-0 self-start"
+            onClick={openCustomListDialog}
+            disabled={!ready}
+          >
+            <ListPlus className="size-5 shrink-0" aria-hidden />
+            Make custom list
+          </button>
         </div>
 
         {syncError ? (
@@ -434,8 +718,17 @@ export default function SavedListsDashboard() {
             <List className="size-12 mx-auto text-base-content/25 mb-3" aria-hidden />
             <p className="text-sm text-base-content/65 max-w-sm mx-auto">
               No saved lists yet. Go to <strong className="text-base-content/80">Find Sponsors</strong>, run a search,
-              select rows, and use <strong className="text-base-content/80">Add to list</strong> to save them here.
+              select rows, and use <strong className="text-base-content/80">Add to list</strong> to save them here—or
+              build one manually.
             </p>
+            <button
+              type="button"
+              className="btn btn-primary btn-outline gap-2 mt-5"
+              onClick={openCustomListDialog}
+            >
+              <ListPlus className="size-5 shrink-0" aria-hidden />
+              Make custom list
+            </button>
           </div>
         ) : (
           <div className="flex flex-col gap-3">
@@ -452,6 +745,11 @@ export default function SavedListsDashboard() {
           </div>
         )}
       </div>
+      <MakeCustomListDialog
+        dialogRef={customListDialogRef}
+        openVersion={customListOpenVersion}
+        addList={addList}
+      />
       <div className="h-16 md:h-20" aria-hidden />
     </div>
   );

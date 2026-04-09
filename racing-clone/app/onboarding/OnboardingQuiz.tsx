@@ -398,11 +398,6 @@ export default function OnboardingQuiz() {
                   {checkoutError}
                 </p>
               ) : null}
-              {checkingOut ? (
-                <p className="mt-3 text-xs text-base-content/60 text-center">
-                  Redirecting to Stripe checkout...
-                </p>
-              ) : null}
             </section>
           ) : (
             <div className="space-y-2 mb-8">

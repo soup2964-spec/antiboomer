@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const STATUS_MESSAGES = [
@@ -9,7 +10,7 @@ const STATUS_MESSAGES = [
   "Checking the mirrors for sponsors you already saved…",
   "Mapping streets to sponsor-friendly industries…",
   "Tightening the telemetry on lead quality…",
-  "Still on track — good results take a few seconds…",
+  "Still on track — thorough searches need a minute or two…",
   "Almost at the stripe — polishing contact details…",
   "Finding emails decision-makers actually read…",
   "Pit stop: filtering noise, keeping the good leads…",
@@ -46,6 +47,22 @@ export default function SponsorSearchLoading() {
           {status}
         </p>
       </div>
+
+      <aside
+        className="alert alert-info max-w-md border border-info/25 bg-info/10 text-left text-sm text-base-content shadow-none"
+        role="note"
+        aria-label="Search timing"
+      >
+        <Info className="size-5 shrink-0 text-info" strokeWidth={2} aria-hidden />
+        <div className="min-w-0">
+          <p className="font-semibold text-base-content">How long this usually takes</p>
+          <p className="mt-1 leading-relaxed text-base-content/80">
+            Results typically take about <span className="font-medium text-base-content">1–2 minutes</span>. We’re
+            finding and verifying local businesses with published emails—keep this tab open and we’ll show leads as soon
+            as they’re ready.
+          </p>
+        </div>
+      </aside>
     </div>
   );
 }

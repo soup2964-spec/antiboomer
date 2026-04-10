@@ -1,5 +1,8 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+
+/** Allow long KIE + web-search runs on Vercel (plan limits still apply). */
+export const maxDuration = 300;
 import { buildSponsorSearchPrompt } from "@/app/lib/findSponsors/buildPrompt";
 import { callKieChatCompletions } from "@/app/lib/findSponsors/kieChat";
 import { FIND_SPONSORS_RESPONSE_FORMAT } from "@/app/lib/findSponsors/kieStructuredOutput";
@@ -136,7 +139,7 @@ export async function POST(request: Request) {
     process.env.KIE_USE_JSON_SCHEMA !== "false";
   const timeoutMs = Math.min(
     Math.max(Number(process.env.KIE_TIMEOUT_MS) || 120_000, 10_000),
-    180_000,
+    300_000,
   );
 
   const prompt = buildSponsorSearchPrompt({

@@ -315,7 +315,7 @@ export default function ConnectedEmailsDashboard() {
       </div>
 
       <dialog ref={dialogRef} className="modal" onClose={closeModal} aria-labelledby={`${formId}-title`}>
-        <div className="modal-box max-w-lg max-h-[90vh] overflow-y-auto">
+        <div className="modal-box max-w-lg max-h-[90vh] min-w-0 overflow-y-auto overflow-x-hidden">
           <div className="flex items-start justify-between gap-4">
             <h2 id={`${formId}-title`} className="font-semibold text-lg text-base-content" aria-describedby={connectModalDescId}>
               Connect via IMAP &amp; SMTP
@@ -338,7 +338,7 @@ export default function ConnectedEmailsDashboard() {
           </p>
 
           <form id={formId} onSubmit={handleConnect} className="space-y-4">
-            <div className="form-control w-full">
+            <div className="form-control w-full min-w-0">
               <label className="label py-1" htmlFor={`${formId}-email`}>
                 <span className="label-text text-sm font-medium">Email address</span>
               </label>
@@ -348,7 +348,7 @@ export default function ConnectedEmailsDashboard() {
                 autoComplete="username"
                 required
                 placeholder="you@company.com"
-                className="input input-bordered w-full"
+                className="input input-bordered w-full min-w-0"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -356,14 +356,12 @@ export default function ConnectedEmailsDashboard() {
                 }}
                 disabled={submitting}
               />
-              <label className="label py-0">
-                <span className="label-text-alt text-base-content/50">
-                  Must differ from your Sponsorfi login email — connect your outreach / sending mailbox only.
-                </span>
-              </label>
+              <p className="mt-1 max-w-full break-words text-[0.6875rem] leading-snug text-base-content/50 sm:text-xs">
+                Must differ from your Sponsorfi login email — connect your outreach / sending mailbox only.
+              </p>
             </div>
 
-            <div className="form-control w-full">
+            <div className="form-control w-full min-w-0">
               <label className="label py-1" htmlFor={`${formId}-password`}>
                 <span className="label-text text-sm font-medium">Password</span>
               </label>
@@ -373,7 +371,7 @@ export default function ConnectedEmailsDashboard() {
                 autoComplete="new-password"
                 required
                 placeholder="••••••••••••••••"
-                className="input input-bordered w-full font-mono text-sm"
+                className="input input-bordered w-full min-w-0 font-mono text-sm"
                 value={appPassword}
                 onChange={(e) => {
                   setAppPassword(e.target.value);
@@ -381,12 +379,9 @@ export default function ConnectedEmailsDashboard() {
                 }}
                 disabled={submitting}
               />
-              <label className="label py-0">
-                <span className="label-text-alt text-base-content/50">
-                  Many hosts require an app-specific password; use the one your provider documents for
-                  IMAP/SMTP.
-                </span>
-              </label>
+              <p className="mt-1 max-w-full break-words text-[0.6875rem] leading-snug text-base-content/50 sm:text-xs">
+                Many hosts require an app-specific password; use the one your provider documents for IMAP/SMTP.
+              </p>
             </div>
 
             <div className="space-y-3 rounded-lg border border-base-300 bg-base-200/30 p-3">

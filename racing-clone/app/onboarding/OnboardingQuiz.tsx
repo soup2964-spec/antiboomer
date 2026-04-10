@@ -48,7 +48,7 @@ const STEPS: Step[] = [
   {
     id: "goal",
     kind: "options",
-    question: "What’s your main goal with Sponsorik?",
+    question: "What’s your main goal with Sponsorfi?",
     options: [
       { value: "sponsors", label: "Land and manage racing sponsors" },
       { value: "racing_teams", label: "Outreach to racing teams" },
@@ -163,7 +163,7 @@ export default function OnboardingQuiz() {
             return;
           }
 
-          const raw = localStorage.getItem("Sponsorik_onboarding_v1");
+          const raw = localStorage.getItem("Sponsorfi_onboarding_v1");
           if (raw) {
             const localPayload = JSON.parse(raw) as Record<string, unknown>;
             if (hasStoredAnswers(localPayload)) {
@@ -174,7 +174,7 @@ export default function OnboardingQuiz() {
               });
               if (put.ok) {
                 try {
-                  localStorage.removeItem("Sponsorik_onboarding_v1");
+                  localStorage.removeItem("Sponsorfi_onboarding_v1");
                 } catch {
                   /* ignore */
                 }
@@ -188,7 +188,7 @@ export default function OnboardingQuiz() {
           return;
         }
 
-        const raw = localStorage.getItem("Sponsorik_onboarding_v1");
+        const raw = localStorage.getItem("Sponsorfi_onboarding_v1");
         if (!raw) return;
         const localOnly = JSON.parse(raw) as Record<string, unknown>;
         if (!cancelled && hasStoredAnswers(localOnly)) {
@@ -238,7 +238,7 @@ export default function OnboardingQuiz() {
       return;
     }
     try {
-      localStorage.setItem("Sponsorik_onboarding_v1", JSON.stringify(payload));
+      localStorage.setItem("Sponsorfi_onboarding_v1", JSON.stringify(payload));
     } catch {
       /* ignore */
     }
@@ -293,16 +293,16 @@ export default function OnboardingQuiz() {
     <div className="min-h-screen bg-primary/5 flex flex-col">
       <header className="border-b border-base-300 bg-base-100/80 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-1 shrink-0 min-w-0" title="Sponsorik homepage">
+          <Link href="/" className="flex items-center gap-1 shrink-0 min-w-0" title="Sponsorfi homepage">
             <Image
               src="/logo.png"
-              alt="Sponsorik logo"
+              alt="Sponsorfi logo"
               width={36}
               height={36}
               className="w-9 h-9 object-contain"
               unoptimized
             />
-            <span className="font-semibold text-2xl text-base-content">Sponsorik</span>
+            <span className="font-semibold text-2xl text-base-content">Sponsorfi</span>
           </Link>
           <span className="text-xs text-base-content/60 shrink-0">Onboarding</span>
         </div>

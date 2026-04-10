@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Queue | Sponsorik",
+  title: "Queue | Sponsorfi",
   description: "Manage your posting queue.",
 };
 

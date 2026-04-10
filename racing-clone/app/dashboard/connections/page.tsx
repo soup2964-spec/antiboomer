@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ConnectedEmailsDashboard from "@/app/components/dashboard/ConnectedEmailsDashboard";
 
 export const metadata: Metadata = {
-  title: "Connected Emails | Sponsorik",
+  title: "Connected Emails | Sponsorfi",
   description: "Connect email accounts for outreach.",
 };
 

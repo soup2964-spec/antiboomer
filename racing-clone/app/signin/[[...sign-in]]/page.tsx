@@ -6,8 +6,8 @@ import CustomSignInForm from "@/app/components/auth/CustomSignInForm";
 import { AUTH_SHELL_DESCRIPTION, AUTH_SHELL_TITLE } from "@/app/lib/auth/authShellCopy";
 
 export const metadata: Metadata = {
-  title: "Sign in — Sponsorik",
-  description: "Sign in to Sponsorik with a one-time code sent to your email.",
+  title: "Sign in — Sponsorfi",
+  description: "Sign in to Sponsorfi with a one-time code sent to your email.",
 };
 
 function SignInFallback() {

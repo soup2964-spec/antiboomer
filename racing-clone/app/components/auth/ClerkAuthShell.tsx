@@ -8,7 +8,7 @@ type ClerkAuthShellProps = {
 
 /**
  * Auth layout inspired by a centered headline + card pattern (social first, email flow below),
- * using DaisyUI corporate tokens so it matches the rest of Sponsorik.
+ * using DaisyUI corporate tokens so it matches the rest of Sponsorfi.
  */
 export default function ClerkAuthShell({ children, title, description }: ClerkAuthShellProps) {
   return (
@@ -28,7 +28,7 @@ export default function ClerkAuthShell({ children, title, description }: ClerkAu
           href="/"
           className="text-lg font-bold tracking-tight text-base-content transition-opacity hover:opacity-80"
         >
-          Sponsorik
+          Sponsorfi
         </Link>
         <Link
           href="/"

@@ -105,7 +105,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Connect a different mailbox than your Sponsorik sign-in email. Use the address you send outreach from.",
+          "Connect a different mailbox than your Sponsorfi sign-in email. Use the address you send outreach from.",
       },
       { status: 400 },
     );

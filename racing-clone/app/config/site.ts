@@ -1,16 +1,16 @@
 /**
- * Public site / contact configuration (Sponsorik).
+ * Public site / contact configuration (Sponsorfi).
  * Override in `.env.local` with NEXT_PUBLIC_* vars.
  */
 
 export const CONTACT_EMAIL =
   process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ||
   process.env.NEXT_PUBLIC_FEEDBACK_EMAIL?.trim() ||
-  "hello@sponsorik.io";
+  "hello@sponsorfi.io";
 
 /** Canonical site URL (Open Graph, absolute links). */
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://sponsorik.io";
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://sponsorfi.io";
 
 /** Public API reference (e.g. Swagger). Empty hides “View API Docs” on marketing. */
 export const API_DOCS_URL = process.env.NEXT_PUBLIC_API_DOCS_URL?.trim() || "";
@@ -39,11 +39,11 @@ export const DOCS_URL =
 export const SOCIAL_X_URL = process.env.NEXT_PUBLIC_SOCIAL_X_URL?.trim() || "";
 
 export function feedbackMailtoHref(): string {
-  const subject = encodeURIComponent("Sponsorik — feedback");
+  const subject = encodeURIComponent("Sponsorfi — feedback");
   return `mailto:${CONTACT_EMAIL}?subject=${subject}`;
 }
 
 export function supportMailtoHref(): string {
-  const subject = encodeURIComponent("Sponsorik — support");
+  const subject = encodeURIComponent("Sponsorfi — support");
   return `mailto:${CONTACT_EMAIL}?subject=${subject}`;
 }

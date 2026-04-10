@@ -1,6 +1,6 @@
 /**
  * Plan tier: persisted on the server for signed-in users (`user_subscription` + Stripe webhook).
- * Unsigned users still use `Sponsorik_subscription_plan_v1` in localStorage as a cache/demo.
+ * Unsigned users still use `Sponsorfi_subscription_plan_v1` in localStorage as a cache/demo.
  */
 export type SubscriptionPlanTier = "free" | "amateur" | "pro";
 
@@ -8,7 +8,7 @@ export function isSubscriptionPlanTier(v: unknown): v is SubscriptionPlanTier {
   return v === "free" || v === "amateur" || v === "pro";
 }
 
-export const SUBSCRIPTION_PLAN_STORAGE_KEY = "Sponsorik_subscription_plan_v1";
+export const SUBSCRIPTION_PLAN_STORAGE_KEY = "Sponsorfi_subscription_plan_v1";
 
 export function subscriptionPlanLabel(tier: SubscriptionPlanTier): string {
   switch (tier) {

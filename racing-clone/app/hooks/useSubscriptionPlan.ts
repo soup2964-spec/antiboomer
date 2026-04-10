@@ -52,7 +52,7 @@ export function useSubscriptionPlan() {
       if (cancelled || serverPlan === null) return;
       writeSubscriptionPlan(serverPlan);
       setPlanState(serverPlan);
-      window.dispatchEvent(new Event("Sponsorik-plan-change"));
+      window.dispatchEvent(new Event("Sponsorfi-plan-change"));
     })();
 
     return () => {
@@ -74,7 +74,7 @@ export function useSubscriptionPlan() {
     if (serverPlan === null) return;
     writeSubscriptionPlan(serverPlan);
     setPlanState(serverPlan);
-    window.dispatchEvent(new Event("Sponsorik-plan-change"));
+    window.dispatchEvent(new Event("Sponsorfi-plan-change"));
   }, [userId]);
 
   const setPlan = useCallback(
@@ -84,7 +84,7 @@ export function useSubscriptionPlan() {
       }
       writeSubscriptionPlan(tier);
       setPlanState(tier);
-      window.dispatchEvent(new Event("Sponsorik-plan-change"));
+      window.dispatchEvent(new Event("Sponsorfi-plan-change"));
     },
     [userId],
   );
@@ -93,8 +93,8 @@ export function useSubscriptionPlan() {
     const onCustom = () => {
       setPlanState(readSubscriptionPlan() ?? DEFAULT_TIER);
     };
-    window.addEventListener("Sponsorik-plan-change", onCustom);
-    return () => window.removeEventListener("Sponsorik-plan-change", onCustom);
+    window.addEventListener("Sponsorfi-plan-change", onCustom);
+    return () => window.removeEventListener("Sponsorfi-plan-change", onCustom);
   }, []);
 
   return {

@@ -40,13 +40,13 @@ export default function Footer() {
             <Link href="/" aria-current="page" className="flex gap-1 justify-center md:justify-start items-center">
               <Image
                 src="/logo.png"
-                alt="Sponsorik logo"
+                alt="Sponsorfi logo"
                 width={32}
                 height={32}
                 className="w-8 h-8 object-contain"
                 unoptimized
               />
-              <strong className="font-extrabold tracking-tight text-lg md:text-xl">Sponsorik</strong>
+              <strong className="font-extrabold tracking-tight text-lg md:text-xl">Sponsorfi</strong>
             </Link>
             <p className="mt-3 text-sm text-base-content/80">
               Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.

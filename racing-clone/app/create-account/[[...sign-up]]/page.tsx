@@ -6,8 +6,8 @@ import CustomSignUpForm from "@/app/components/auth/CustomSignUpForm";
 import { AUTH_SHELL_DESCRIPTION, AUTH_SHELL_TITLE } from "@/app/lib/auth/authShellCopy";
 
 export const metadata: Metadata = {
-  title: "Create account — Sponsorik",
-  description: "Create your Sponsorik account with email and a one-time code.",
+  title: "Create account — Sponsorfi",
+  description: "Create your Sponsorfi account with email and a one-time code.",
 };
 
 function SignUpFallback() {

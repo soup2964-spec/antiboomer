@@ -12,7 +12,7 @@ export default function FounderStory() {
               </svg>
             </div>
             <div className="max-w-2xl">
-              <h2 className="text-2xl md:text-3xl font-bold mb-2">Hi from the Sponsorik team</h2>
+              <h2 className="text-2xl md:text-3xl font-bold mb-2">Hi from the Sponsorfi team</h2>
               <div className="space-y-4 text-lg md:text-xl leading-relaxed text-base-content/80 text-left">
                 <p>
                   we&apos;re a group of <span className="font-semibold text-base-content">passionate sim racers</span> who want to race in person for real.<br /><br />
@@ -20,7 +20,7 @@ export default function FounderStory() {
                   most agencies were either slow, unclear, or simply <span className="font-semibold text-base-content">too expensive</span> for independent drivers and small teams.<br /><br />
                   we kept hearing the same thing from other racers: “i know i can represent a brand well, i just don&apos;t know who to contact or how to reach them at scale.”<br /><br />
                   that&apos;s when we decided to stop waiting for a better option and build one ourselves.<br /><br />
-                  Sponsorik helps you find relevant business contacts, organize outreach, and move from “maybe someday” to a real sponsorship conversation faster.<br /><br />
+                  Sponsorfi helps you find relevant business contacts, organize outreach, and move from “maybe someday” to a real sponsorship conversation faster.<br /><br />
                   our mission is simple: make sponsorship outreach <span className="font-semibold text-base-content">accessible, affordable, and reliable</span> for every serious racer, not just drivers with big budgets.<br /><br />
                   we&apos;re building this for the community we come from, and we&apos;re improving it every week based on feedback from racers using it right now.<br /><br />
                   if you&apos;re trying to get on track and need sponsorship support, click the button below and <span className="font-bold text-primary">try it now</span>.

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SettingsPlansContent } from "./SettingsPlansContent";
 
 export const metadata: Metadata = {
-  title: "Plans | Sponsorik",
+  title: "Plans | Sponsorfi",
   description: "Choose or change your plan.",
 };
 

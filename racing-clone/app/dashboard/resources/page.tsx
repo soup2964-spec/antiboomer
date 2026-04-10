@@ -4,8 +4,8 @@ import { BookOpen, CircleHelp, ExternalLink, FileText } from "lucide-react";
 import { DOCS_URL } from "@/app/config/site";
 
 export const metadata: Metadata = {
-  title: "Resources | Sponsorik",
-  description: "Guides, documentation, and help for Sponsorik.",
+  title: "Resources | Sponsorfi",
+  description: "Guides, documentation, and help for Sponsorfi.",
 };
 
 function docsLinkProps() {

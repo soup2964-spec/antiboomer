@@ -3,29 +3,29 @@ import "./globals.css";
 import { Geist } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { SITE_URL } from "@/app/config/site";
-import { sponsorikClerkAppearance } from "@/app/lib/clerk/appearance";
+import { sponsorfiClerkAppearance } from "@/app/lib/clerk/appearance";
 
 const geist = Geist({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Sponsorik - social media scheduling for everyone",
+  title: "Sponsorfi - social media scheduling for everyone",
   description:
     "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
-  applicationName: "Sponsorik",
-  keywords: ["Sponsorik"],
+  applicationName: "Sponsorfi",
+  keywords: ["Sponsorfi"],
   openGraph: {
-    title: "Sponsorik",
+    title: "Sponsorfi",
     description:
       "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
     url: SITE_URL,
-    siteName: "Sponsorik",
+    siteName: "Sponsorfi",
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     creator: "@jackfriks",
-    title: "Sponsorik",
+    title: "Sponsorfi",
     description:
       "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
   },
@@ -42,7 +42,7 @@ export default async function RootLayout({
         <ClerkProvider
           signInUrl="/signin"
           signUpUrl="/create-account"
-          appearance={sponsorikClerkAppearance}
+          appearance={sponsorfiClerkAppearance}
         >
           {children}
         </ClerkProvider>

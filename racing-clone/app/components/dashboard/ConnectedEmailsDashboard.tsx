@@ -110,7 +110,7 @@ export default function ConnectedEmailsDashboard() {
       const signInEmail = userLoaded ? clerkPrimaryEmail(user).trim().toLowerCase() : "";
       if (signInEmail && trimmed === signInEmail) {
         setFormError(
-          "Use a different address than your Sponsorik sign-in email. Connect the mailbox you send outreach from (not your login).",
+          "Use a different address than your Sponsorfi sign-in email. Connect the mailbox you send outreach from (not your login).",
         );
         return;
       }
@@ -206,7 +206,7 @@ export default function ConnectedEmailsDashboard() {
               Connect a <strong className="font-medium text-base-content/75">separate mailbox</strong> you use
               for sponsor outreach (IMAP + SMTP). It must{" "}
               <strong className="font-medium text-base-content/75">not</strong> be the same address as your
-              Sponsorik sign-in email — that login is only for your account; sending should use a dedicated
+              Sponsorfi sign-in email — that login is only for your account; sending should use a dedicated
               inbox. We verify both protocols before saving. Credentials are stored encrypted and scoped to{" "}
               <strong className="font-medium text-base-content/80">your signed-in account</strong>
               — only you can load or remove them.
@@ -249,7 +249,7 @@ export default function ConnectedEmailsDashboard() {
             <p className="text-sm font-medium text-base-content">No emails connected yet</p>
             <p className="text-sm text-base-content/55 mt-1 max-w-sm mx-auto">
               Use <strong className="font-medium text-base-content/70">Connect email</strong> with a{" "}
-              <strong className="font-medium text-base-content/70">different</strong> address than your Sponsorik
+              <strong className="font-medium text-base-content/70">different</strong> address than your Sponsorfi
               login — your outreach mailbox&rsquo;s IMAP and SMTP settings and the credentials your provider
               supplies.
             </p>
@@ -331,7 +331,7 @@ export default function ConnectedEmailsDashboard() {
           </div>
           <p id={connectModalDescId} className="text-sm text-base-content/60 mt-1 mb-4">
             Use the email address of the mailbox you send outreach from —{" "}
-            <strong className="font-medium text-base-content/75">not</strong> your Sponsorik sign-in email. Enter
+            <strong className="font-medium text-base-content/75">not</strong> your Sponsorfi sign-in email. Enter
             your mail server&rsquo;s IMAP and SMTP hostnames, ports, and TLS/SSL options (from your
             provider&rsquo;s docs). Many hosts use the same hostname for both. We verify login on both
             protocols, then store the password encrypted for sending.
@@ -358,7 +358,7 @@ export default function ConnectedEmailsDashboard() {
               />
               <label className="label py-0">
                 <span className="label-text-alt text-base-content/50">
-                  Must differ from your Sponsorik login email — connect your outreach / sending mailbox only.
+                  Must differ from your Sponsorfi login email — connect your outreach / sending mailbox only.
                 </span>
               </label>
             </div>

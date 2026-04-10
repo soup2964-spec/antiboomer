@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SavedListsDashboard from "@/app/components/dashboard/SavedListsDashboard";
 
 export const metadata: Metadata = {
-  title: "Lists | Sponsorik",
+  title: "Lists | Sponsorfi",
   description: "Saved email lists from Find Sponsors.",
 };
 

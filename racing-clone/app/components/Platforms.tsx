@@ -19,7 +19,7 @@ export default function Platforms() {
       <div className="container px-4 mx-auto">
         <div className="text-center mb-12 lg:mb-16">
           <h2 className="text-3xl lg:text-4xl font-bold mb-3">Supported Platforms</h2>
-          <p className="text-lg text-base-content/70 max-w-2xl mx-auto">These are all the platforms you can post to from within Sponsorik.</p>
+          <p className="text-lg text-base-content/70 max-w-2xl mx-auto">These are all the platforms you can post to from within Sponsorfi.</p>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-6 max-w-6xl mx-auto">
           {platforms.map((p) => (

@@ -13,7 +13,7 @@ import {
 import type { LeadRow, SavedEmailList } from "@/app/types/emailList";
 import { isSavedEmailList } from "@/app/lib/validators/emailList";
 
-const STORAGE_KEY = "Sponsorik_saved_email_lists_v1";
+const STORAGE_KEY = "Sponsorfi_saved_email_lists_v1";
 
 function loadFromStorage(): SavedEmailList[] {
   if (typeof window === "undefined") return [];

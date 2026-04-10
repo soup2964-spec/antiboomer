@@ -337,13 +337,13 @@ export default function DashboardShell({
             >
               <Image
                 src="/logo.png"
-                alt="Sponsorik logo"
+                alt="Sponsorfi logo"
                 width={32}
                 height={32}
                 className="w-8 h-8 shrink-0 object-contain"
                 unoptimized
               />
-              <span className="text-md font-bold truncate">Sponsorik</span>
+              <span className="text-md font-bold truncate">Sponsorfi</span>
             </Link>
           </div>
 

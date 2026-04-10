@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import OnboardingQuiz from "./OnboardingQuiz";
 
 export const metadata: Metadata = {
-  title: "Onboarding — Sponsorik",
+  title: "Onboarding — Sponsorfi",
   description: "Tell us about your racing and outreach goals.",
 };
 

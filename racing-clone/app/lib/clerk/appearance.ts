@@ -2,7 +2,7 @@
  * Clerk UI tokens aligned with DaisyUI `corporate` theme (`data-theme="corporate"`).
  * @see node_modules/daisyui/theme/corporate.css
  */
-export const sponsorikClerkAppearance = {
+export const sponsorfiClerkAppearance = {
   variables: {
     colorPrimary: "oklch(58% 0.158 241.966)",
     colorDanger: "oklch(70% 0.191 22.216)",

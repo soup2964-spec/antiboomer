@@ -34,7 +34,7 @@ export {
   type OutreachCampaignRow,
 } from "@/app/types/campaignOutreach";
 
-const STORAGE_KEY = "Sponsorik_campaign_outreach_v2";
+const STORAGE_KEY = "Sponsorfi_campaign_outreach_v2";
 
 type CampaignStore = {
   campaigns: OutreachCampaignRow[];

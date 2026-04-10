@@ -31,12 +31,22 @@ export type ConnectedAccount = {
 export type ConnectImapPayload = {
   email: string;
   appPassword: string;
+  providerHint?: "google" | "microsoft" | "other";
   imapHost: string;
   imapPort: number;
   imapSecure: boolean;
   smtpHost: string;
   smtpPort: number;
   smtpSecure: boolean;
+};
+
+export type DiscoveredEmailConfig = {
+  provider: "google" | "microsoft" | "other";
+  confidence: "high" | "medium" | "low";
+  imap: { host: string; port: number; tls: boolean };
+  smtp: { host: string; port: number; implicitSsl: boolean; starttls: boolean };
+  authMode: "app_password" | "password";
+  helpCta?: { label: string; url: string };
 };
 
 type ConnectedEmailsContextValue = {
@@ -48,6 +58,9 @@ type ConnectedEmailsContextValue = {
   connectImapAccount: (
     payload: ConnectImapPayload,
   ) => Promise<{ ok: true; connection: ConnectedAccount } | { ok: false; error: string }>;
+  discoverEmailConfig: (
+    email: string,
+  ) => Promise<{ ok: true; config: DiscoveredEmailConfig } | { ok: false; error: string }>;
   updatePhysicalAddress: (
     id: string,
     physicalAddress: string | null,
@@ -213,6 +226,86 @@ export function ConnectedEmailsProvider({ children }: { children: ReactNode }) {
     [isSignedIn, userId, refresh],
   );
 
+  const discoverEmailConfig = useCallback(
+    async (
+      email: string,
+    ): Promise<{ ok: true; config: DiscoveredEmailConfig } | { ok: false; error: string }> => {
+      if (!isSignedIn || !userId) {
+        return { ok: false, error: "Sign in to connect an inbox." };
+      }
+      try {
+        const res = await fetch("/api/me/email-connections/discover", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data: unknown = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg =
+            typeof data === "object" && data && "error" in data && typeof (data as { error: unknown }).error === "string"
+              ? (data as { error: string }).error
+              : "Could not detect provider settings";
+          return { ok: false, error: msg };
+        }
+        if (!data || typeof data !== "object") {
+          return { ok: false, error: "Invalid provider discovery response" };
+        }
+        const d = data as Record<string, unknown>;
+        const provider = d.provider;
+        const confidence = d.confidence;
+        const imap = d.imap;
+        const smtp = d.smtp;
+        const authMode = d.authMode;
+        if (
+          (provider !== "google" && provider !== "microsoft" && provider !== "other") ||
+          (confidence !== "high" && confidence !== "medium" && confidence !== "low") ||
+          authMode !== "app_password" && authMode !== "password" ||
+          !imap || typeof imap !== "object" ||
+          !smtp || typeof smtp !== "object"
+        ) {
+          return { ok: false, error: "Invalid provider discovery response" };
+        }
+        const i = imap as Record<string, unknown>;
+        const s = smtp as Record<string, unknown>;
+        if (
+          typeof i.host !== "string" ||
+          typeof i.port !== "number" ||
+          typeof i.tls !== "boolean" ||
+          typeof s.host !== "string" ||
+          typeof s.port !== "number" ||
+          typeof s.implicitSsl !== "boolean" ||
+          typeof s.starttls !== "boolean"
+        ) {
+          return { ok: false, error: "Invalid provider discovery response" };
+        }
+        const config: DiscoveredEmailConfig = {
+          provider,
+          confidence,
+          imap: { host: i.host, port: i.port, tls: i.tls },
+          smtp: { host: s.host, port: s.port, implicitSsl: s.implicitSsl, starttls: s.starttls },
+          authMode,
+          ...(d.helpCta && typeof d.helpCta === "object"
+            ? {
+                helpCta:
+                  typeof (d.helpCta as Record<string, unknown>).label === "string" &&
+                  typeof (d.helpCta as Record<string, unknown>).url === "string"
+                    ? {
+                        label: (d.helpCta as Record<string, string>).label,
+                        url: (d.helpCta as Record<string, string>).url,
+                      }
+                    : undefined,
+              }
+            : {}),
+        };
+        return { ok: true, config };
+      } catch {
+        return { ok: false, error: "Network error" };
+      }
+    },
+    [isSignedIn, userId],
+  );
+
   const updatePhysicalAddress = useCallback(
     async (
       id: string,
@@ -291,10 +384,11 @@ export function ConnectedEmailsProvider({ children }: { children: ReactNode }) {
       error,
       refresh,
       connectImapAccount,
+      discoverEmailConfig,
       updatePhysicalAddress,
       removeAccount,
     }),
-    [accounts, ready, loading, error, refresh, connectImapAccount, updatePhysicalAddress, removeAccount],
+    [accounts, ready, loading, error, refresh, connectImapAccount, discoverEmailConfig, updatePhysicalAddress, removeAccount],
   );
 
   return (

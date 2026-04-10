@@ -114,6 +114,11 @@ export async function POST(request: Request) {
   if (!appPassword) {
     return NextResponse.json({ error: "Password is required for IMAP and SMTP login" }, { status: 400 });
   }
+  const providerHintRaw = typeof b.providerHint === "string" ? b.providerHint.trim().toLowerCase() : "";
+  const providerHint =
+    providerHintRaw === "google" || providerHintRaw === "microsoft" || providerHintRaw === "other"
+      ? providerHintRaw
+      : "other";
   const imapHost = typeof b.imapHost === "string" ? b.imapHost.trim() : "";
   const smtpHost = typeof b.smtpHost === "string" ? b.smtpHost.trim() : "";
   const imapPort = coerceMailPort(b.imapPort);
@@ -193,7 +198,7 @@ export async function POST(request: Request) {
   } = {
     clerk_user_id: userId,
     email: emailRaw,
-    provider: "imap",
+    provider: providerHint === "google" ? "google" : providerHint === "microsoft" ? "microsoft" : "imap",
     imap_host: endpoints.imap.host,
     imap_port: endpoints.imap.port,
     imap_secure: endpoints.imap.secure,

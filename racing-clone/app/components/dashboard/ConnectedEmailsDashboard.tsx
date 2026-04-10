@@ -7,6 +7,7 @@ import {
   useConnectedEmails,
   type ConnectedAccount,
   type ConnectImapPayload,
+  type DiscoveredEmailConfig,
 } from "@/app/contexts/ConnectedEmailsContext";
 import { clerkPrimaryEmail } from "@/app/lib/clerkUserDisplay";
 
@@ -38,6 +39,7 @@ export default function ConnectedEmailsDashboard() {
   const {
     accounts,
     connectImapAccount,
+    discoverEmailConfig,
     updatePhysicalAddress,
     removeAccount,
     loading,
@@ -57,6 +59,10 @@ export default function ConnectedEmailsDashboard() {
   const [smtpHost, setSmtpHost] = useState("");
   const [smtpPort, setSmtpPort] = useState("587");
   const [smtpSecure, setSmtpSecure] = useState(false);
+  const [providerHint, setProviderHint] = useState<"google" | "microsoft" | "other">("other");
+  const [discoveredConfig, setDiscoveredConfig] = useState<DiscoveredEmailConfig | null>(null);
+  const [detecting, setDetecting] = useState(false);
+  const [connectStep, setConnectStep] = useState<1 | 2>(1);
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -95,9 +101,46 @@ export default function ConnectedEmailsDashboard() {
     setSmtpHost("");
     setSmtpPort("587");
     setSmtpSecure(false);
+    setProviderHint("other");
+    setDiscoveredConfig(null);
+    setDetecting(false);
+    setConnectStep(1);
     setFormError("");
     setSubmitting(false);
   }, []);
+
+  const handleDetectProvider = useCallback(async () => {
+    const trimmed = email.trim().toLowerCase();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setFormError("Enter a valid email address.");
+      return;
+    }
+    const signInEmail = userLoaded ? clerkPrimaryEmail(user).trim().toLowerCase() : "";
+    if (signInEmail && trimmed === signInEmail) {
+      setFormError(
+        "Use a different address than your Sponsorfi sign-in email. Connect the mailbox you send outreach from (not your login).",
+      );
+      return;
+    }
+    setDetecting(true);
+    setFormError("");
+    const discovered = await discoverEmailConfig(trimmed);
+    setDetecting(false);
+    if (!discovered.ok) {
+      setFormError(discovered.error);
+      return;
+    }
+    const cfg = discovered.config;
+    setProviderHint(cfg.provider);
+    setDiscoveredConfig(cfg);
+    setImapHost(cfg.imap.host);
+    setImapPort(String(cfg.imap.port));
+    setImapSecure(cfg.imap.tls);
+    setSmtpHost(cfg.smtp.host);
+    setSmtpPort(String(cfg.smtp.port));
+    setSmtpSecure(cfg.smtp.implicitSsl);
+    setConnectStep(2);
+  }, [email, userLoaded, user, discoverEmailConfig]);
 
   const handleConnect = useCallback(
     async (e: React.FormEvent) => {
@@ -135,6 +178,7 @@ export default function ConnectedEmailsDashboard() {
       const payload: ConnectImapPayload = {
         email: trimmed,
         appPassword: appPassword.trim(),
+        providerHint,
         imapHost: imapHost.trim(),
         imapPort: imapP,
         imapSecure,
@@ -164,6 +208,7 @@ export default function ConnectedEmailsDashboard() {
       smtpHost,
       smtpPort,
       smtpSecure,
+      providerHint,
       connectImapAccount,
       closeModal,
       openAddressDialog,
@@ -330,11 +375,8 @@ export default function ConnectedEmailsDashboard() {
             </button>
           </div>
           <p id={connectModalDescId} className="text-sm text-base-content/60 mt-1 mb-4">
-            Use the email address of the mailbox you send outreach from —{" "}
-            <strong className="font-medium text-base-content/75">not</strong> your Sponsorfi sign-in email. Enter
-            your mail server&rsquo;s IMAP and SMTP hostnames, ports, and TLS/SSL options (from your
-            provider&rsquo;s docs). Many hosts use the same hostname for both. We verify login on both
-            protocols, then store the password encrypted for sending.
+            Enter the outreach mailbox email first. We auto-detect your provider and prefill IMAP/SMTP
+            settings in the background, then you only add the password and verify.
           </p>
 
           <form id={formId} onSubmit={handleConnect} className="space-y-4">
@@ -352,14 +394,41 @@ export default function ConnectedEmailsDashboard() {
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
+                  if (connectStep !== 1) {
+                    setConnectStep(1);
+                    setDiscoveredConfig(null);
+                  }
                   setFormError("");
                 }}
-                disabled={submitting}
+                disabled={submitting || detecting}
               />
               <p className="mt-1 max-w-full break-words text-[0.6875rem] leading-snug text-base-content/50 sm:text-xs">
                 Must differ from your Sponsorfi login email — connect your outreach / sending mailbox only.
               </p>
             </div>
+
+            {connectStep === 1 ? (
+              <div className="rounded-lg border border-base-300 bg-base-200/40 p-3">
+                <p className="text-xs text-base-content/65 mb-2">
+                  We detect your email provider from MX records and auto-fill technical settings.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm gap-2"
+                  onClick={() => void handleDetectProvider()}
+                  disabled={detecting || submitting}
+                >
+                  {detecting ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" aria-hidden />
+                      Detecting…
+                    </>
+                  ) : (
+                    "Next: Auto-fill settings"
+                  )}
+                </button>
+              </div>
+            ) : null}
 
             <div className="form-control w-full min-w-0">
               <label className="label py-1" htmlFor={`${formId}-password`}>
@@ -377,12 +446,29 @@ export default function ConnectedEmailsDashboard() {
                   setAppPassword(e.target.value);
                   setFormError("");
                 }}
-                disabled={submitting}
+                disabled={submitting || connectStep !== 2}
               />
               <p className="mt-1 max-w-full break-words text-[0.6875rem] leading-snug text-base-content/50 sm:text-xs">
                 Many hosts require an app-specific password; use the one your provider documents for IMAP/SMTP.
               </p>
             </div>
+
+            {connectStep === 2 && discoveredConfig?.helpCta ? (
+              <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
+                <p className="text-xs text-base-content/70 mb-2">
+                  Provider detected:{" "}
+                  <span className="font-medium text-base-content capitalize">{discoveredConfig.provider}</span>.
+                </p>
+                <a
+                  href={discoveredConfig.helpCta.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="btn btn-outline btn-sm w-full sm:w-auto"
+                >
+                  {discoveredConfig.helpCta.label}
+                </a>
+              </div>
+            ) : null}
 
             <div className="space-y-3 rounded-lg border border-base-300 bg-base-200/30 p-3">
               <p className="text-xs font-medium text-base-content/70">Mail servers</p>
@@ -405,7 +491,7 @@ export default function ConnectedEmailsDashboard() {
                           setSmtpHost(h);
                         }
                       }}
-                      disabled={submitting}
+                      disabled={submitting || connectStep !== 2}
                       placeholder="mail.example.com"
                       autoComplete="off"
                     />
@@ -423,7 +509,7 @@ export default function ConnectedEmailsDashboard() {
                         setImapPort(e.target.value);
                         setFormError("");
                       }}
-                      disabled={submitting}
+                      disabled={submitting || connectStep !== 2}
                       min={PORT_MIN}
                       max={PORT_MAX}
                     />
@@ -435,7 +521,7 @@ export default function ConnectedEmailsDashboard() {
                     className="checkbox checkbox-sm"
                     checked={imapSecure}
                     onChange={(e) => setImapSecure(e.target.checked)}
-                    disabled={submitting}
+                    disabled={submitting || connectStep !== 2}
                   />
                   <span className="label-text text-xs">IMAP SSL/TLS (typical)</span>
                 </label>
@@ -452,7 +538,7 @@ export default function ConnectedEmailsDashboard() {
                         setSmtpHost(e.target.value);
                         setFormError("");
                       }}
-                      disabled={submitting}
+                      disabled={submitting || connectStep !== 2}
                       placeholder="Often same as IMAP host"
                       autoComplete="off"
                     />
@@ -470,7 +556,7 @@ export default function ConnectedEmailsDashboard() {
                         setSmtpPort(e.target.value);
                         setFormError("");
                       }}
-                      disabled={submitting}
+                      disabled={submitting || connectStep !== 2}
                       min={PORT_MIN}
                       max={PORT_MAX}
                     />
@@ -482,7 +568,7 @@ export default function ConnectedEmailsDashboard() {
                     className="checkbox checkbox-sm"
                     checked={smtpSecure}
                     onChange={(e) => setSmtpSecure(e.target.checked)}
-                    disabled={submitting}
+                    disabled={submitting || connectStep !== 2}
                   />
                   <span className="label-text text-xs">SMTP implicit SSL (e.g. port 465)</span>
                 </label>
@@ -499,7 +585,12 @@ export default function ConnectedEmailsDashboard() {
             <button type="button" className="btn btn-ghost" onClick={closeModal} disabled={submitting}>
               Cancel
             </button>
-            <button type="submit" form={formId} className="btn btn-primary gap-2" disabled={submitting}>
+            <button
+              type="submit"
+              form={formId}
+              className="btn btn-primary gap-2"
+              disabled={submitting || connectStep !== 2}
+            >
               {submitting ? (
                 <>
                   <Loader2 className="size-4 animate-spin" aria-hidden />

@@ -8,16 +8,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import {
-  ChevronDown,
-  Download,
-  ListPlus,
-  MoreHorizontal,
-  Save,
-  Search,
-  X,
-} from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Save, X } from "lucide-react";
 import { useFindEmailsSearch } from "@/app/contexts/FindEmailsSearchContext";
 import { useSavedEmailLists } from "@/app/contexts/SavedEmailListsContext";
 import SponsorSearchLoading from "@/app/components/dashboard/SponsorSearchLoading";
@@ -73,13 +64,11 @@ function savedListsExcludeEmails(lists: SavedEmailList[]): string[] {
 }
 
 export default function CreatePostDashboard() {
-  const router = useRouter();
   const {
     searchNonce,
     lastSearchParams,
     searching,
     setSearching,
-    resetFindSponsorsSession,
     resultsResetTick,
   } = useFindEmailsSearch();
   const { addList, lists } = useSavedEmailLists();
@@ -309,54 +298,19 @@ export default function CreatePostDashboard() {
                     aria-label="Select all rows"
                   />
                 </label>
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1 text-sm font-medium text-base-content/80 hover:text-base-content"
-                >
+                <span className="text-sm font-medium text-base-content/80">
                   {selectionLabel}
-                  <ChevronDown className="size-4 opacity-60" aria-hidden />
-                </button>
+                </span>
               </div>
               <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
-                <button
-                  type="button"
-                  className={toolbarBtn}
-                  disabled={searching}
-                  onClick={() => {
-                    resetFindSponsorsSession();
-                    router.push("/dashboard/create");
-                  }}
-                >
-                  <Search className="size-4 opacity-70" aria-hidden />
-                  New search
-                </button>
                 <button
                   type="button"
                   className={toolbarBtn}
                   disabled={!someSelected}
                   onClick={openSaveDialog}
                 >
-                  <ListPlus className="size-4 opacity-70" aria-hidden />
-                  Add to list
-                </button>
-                <button type="button" className={toolbarBtn}>
-                  Push to…
-                  <ChevronDown className="size-3.5 opacity-60" aria-hidden />
-                </button>
-                <button type="button" className={toolbarBtn}>
-                  <Download className="size-4 opacity-70" aria-hidden />
-                  Export
-                </button>
-                <button type="button" className={toolbarBtn}>
                   <Save className="size-4 opacity-70" aria-hidden />
-                  Saved searches
-                </button>
-                <button
-                  type="button"
-                  className={`${toolbarBtn} px-2.5`}
-                  aria-label="More actions"
-                >
-                  <MoreHorizontal className="size-4 opacity-70" />
+                  Save to list
                 </button>
               </div>
             </div>

@@ -28,12 +28,8 @@ import {
   Library,
   Activity,
 } from "lucide-react";
-import {
-  DOCS_URL,
-  feedbackMailtoHref,
-  SOCIAL_X_URL,
-  supportMailtoHref,
-} from "@/app/config/site";
+import { DOCS_URL, SOCIAL_X_URL, supportMailtoHref } from "@/app/config/site";
+import { ShareFeedbackDialog } from "@/app/components/dashboard/ShareFeedbackDialog";
 import { useFindEmailsSearch } from "@/app/contexts/FindEmailsSearchContext";
 import { useSubscriptionPlan } from "@/app/hooks/useSubscriptionPlan";
 import { clerkAvatarInitial, clerkPrimaryEmail } from "@/app/lib/clerkUserDisplay";
@@ -236,6 +232,7 @@ export default function DashboardShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
   const workspaceMenuRef = useRef<HTMLDivElement>(null);
+  const feedbackDialogRef = useRef<HTMLDialogElement>(null);
   const [city, setCity] = useState("");
   const [zipCode, setZipCode] = useState("");
   const [businessType, setBusinessType] = useState("");
@@ -528,14 +525,17 @@ export default function DashboardShell({
           </NavGroup>
 
           <NavGroup label="Support">
-            <a
-              href={feedbackMailtoHref()}
-              onClick={closeMobile}
+            <button
+              type="button"
+              onClick={() => {
+                closeMobile();
+                feedbackDialogRef.current?.showModal();
+              }}
               className="group flex items-center gap-2 px-2 h-8 rounded text-sm font-medium transition-colors hover:bg-base-200/50 text-base-content hover:text-base-content w-full text-left"
             >
               <Mail className="size-4 flex-shrink-0" />
               <span className="truncate">Share feedback</span>
-            </a>
+            </button>
             {SOCIAL_X_URL ? (
               <Link
                 href={SOCIAL_X_URL}
@@ -738,6 +738,8 @@ export default function DashboardShell({
           </Link>
         </div>
       </nav>
+
+      <ShareFeedbackDialog dialogRef={feedbackDialogRef} />
     </div>
   );
 }

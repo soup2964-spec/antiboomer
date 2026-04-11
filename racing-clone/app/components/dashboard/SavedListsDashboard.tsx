@@ -2,18 +2,22 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useAuth } from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
 import {
   BadgeCheck,
   ChevronDown,
   List,
   ListPlus,
   Plus,
+  Send,
   Trash2,
   UserPlus,
   X,
 } from "lucide-react";
+import { useCampaignOutreach } from "@/app/contexts/CampaignOutreachContext";
 import type { AddListResult } from "@/app/contexts/SavedEmailListsContext";
 import { useSavedEmailLists } from "@/app/contexts/SavedEmailListsContext";
+import { countVerifiedSafeLeads } from "@/app/lib/emailList/campaignVerifiedLeads";
 import { isSavedEmailList } from "@/app/lib/validators/emailList";
 import type { EmailVerificationSnapshot, LeadRow, SavedEmailList } from "@/app/types/emailList";
 
@@ -602,6 +606,8 @@ function ListCard({
   const addContactsDialogRef = useRef<HTMLDialogElement>(null);
   const [addContactsOpenVersion, setAddContactsOpenVersion] = useState(0);
   const selectAllRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const { includedListIds, setIncludedListIds, ready: campaignReady } = useCampaignOutreach();
 
   const openAddContactsDialog = useCallback(() => {
     setAddContactsOpenVersion((v) => v + 1);
@@ -619,6 +625,8 @@ function ListCard({
     () => list.leads.filter((l) => l.email.trim().length > 0).map((l) => l.id),
     [list.leads],
   );
+
+  const verifiedSafeCount = useMemo(() => countVerifiedSafeLeads(list.leads), [list.leads]);
 
   const allSelectableSelected =
     leadIdsWithEmail.length > 0 && leadIdsWithEmail.every((id) => selected.has(id));
@@ -688,6 +696,22 @@ function ListCard({
     }
   }, [signedIn, selected, list.id, onListUpdated]);
 
+  const handleSendToCampaign = useCallback(() => {
+    if (!signedIn || !campaignReady || verifiedSafeCount === 0) return;
+    if (!includedListIds.includes(list.id)) {
+      setIncludedListIds([...includedListIds, list.id]);
+    }
+    router.push("/dashboard/bulk-tools");
+  }, [
+    signedIn,
+    campaignReady,
+    verifiedSafeCount,
+    list.id,
+    includedListIds,
+    setIncludedListIds,
+    router,
+  ]);
+
   const openRemove = () => removeDialogRef.current?.showModal();
   const closeRemove = () => removeDialogRef.current?.close();
 
@@ -725,25 +749,39 @@ function ListCard({
                 <span className="max-w-[100px] truncate text-[11px] text-base-content/55 sm:max-w-none sm:text-xs">
                   {selected.size > 0 ? `${selected.size} selected` : "Select rows"}
                 </span>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm gap-1.5"
-                  disabled={verifyBusy || selected.size === 0 || leadIdsWithEmail.length === 0}
-                  title="Select contacts in the table (or click a row), then run DeBounce verification."
-                  onClick={() => void handleVerify()}
-                >
-                  {verifyBusy ? (
-                    <>
-                      <span className="loading loading-spinner loading-xs" />
-                      Verifying…
-                    </>
-                  ) : (
-                    <>
-                      <BadgeCheck className="size-4 shrink-0" aria-hidden />
-                      Verify
-                    </>
-                  )}
-                </button>
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm gap-1.5"
+                    disabled={verifyBusy || selected.size === 0 || leadIdsWithEmail.length === 0}
+                    title="Select contacts in the table (or click a row), then run DeBounce verification."
+                    onClick={() => void handleVerify()}
+                  >
+                    {verifyBusy ? (
+                      <>
+                        <span className="loading loading-spinner loading-xs" />
+                        Verifying…
+                      </>
+                    ) : (
+                      <>
+                        <BadgeCheck className="size-4 shrink-0" aria-hidden />
+                        Verify
+                      </>
+                    )}
+                  </button>
+                  {verifiedSafeCount > 0 ? (
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-primary btn-sm gap-1.5"
+                      disabled={!campaignReady}
+                      title="Attach this list to your active campaign and open Campaign setup. Only contacts marked Valid (safe to send) are counted for outreach."
+                      onClick={() => handleSendToCampaign()}
+                    >
+                      <Send className="size-4 shrink-0" aria-hidden />
+                      Send to campaign
+                    </button>
+                  ) : null}
+                </div>
               </>
             )}
           </div>
@@ -754,7 +792,8 @@ function ListCard({
         <div className="border-t border-base-200 px-4 py-3 bg-base-200/20">
           <p className="text-xs text-base-content/55 mb-2">
             Click a row or use checkboxes to select contacts. Verify runs DeBounce on your selection (max 40 per run).
-            Status appears in the table when complete.
+            Status appears in the table when complete. Send to campaign appears in the header once at least one contact
+            is marked Valid (safe to send).
           </p>
           {verifyError ? (
             <div role="alert" className="text-sm text-error mb-2">

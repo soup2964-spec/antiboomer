@@ -40,10 +40,13 @@ export async function POST(request: Request, ctx: RouteParams) {
   }
 
   const user = await currentUser();
+  const emailLocalPart =
+    user?.primaryEmailAddress?.emailAddress?.trim()?.split("@")[0]?.trim() || "";
   const senderDisplayName =
     user?.fullName?.trim() ||
     [user?.firstName?.trim(), user?.lastName?.trim()].filter(Boolean).join(" ").trim() ||
-    "Your name";
+    emailLocalPart ||
+    "there";
 
   const result = await sendCampaignNow({
     supabase,

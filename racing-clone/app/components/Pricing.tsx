@@ -26,7 +26,7 @@ function InfoIcon({ tip, compact }: { tip: string; compact?: boolean }) {
 
 /** Shared feature list for Amateur and Pro pricing cards. */
 const planFeatures: { text: ReactNode; tip?: string }[] = [
-  { text: <><span className="font-bold">50 business emails</span></> },
+  { text: <><span className="font-bold">200 business email lookups</span></> },
   { text: "Automated email outreach" },
   { text: "Custom location ZIP code and niche search" },
   { text: "Inbox protection" },

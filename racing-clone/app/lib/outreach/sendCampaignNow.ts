@@ -90,7 +90,7 @@ export async function sendCampaignNow(params: {
     typeof params.limit === "number" && Number.isFinite(params.limit)
       ? Math.max(1, Math.min(200, Math.trunc(params.limit)))
       : 30;
-  const senderDisplayName = params.senderDisplayName?.trim() || "Your name";
+  const senderDisplayName = params.senderDisplayName?.trim() || "there";
 
   const { data: campaign, error: campaignErr } = await supabase
     .from("user_outreach_campaigns")
@@ -165,9 +165,31 @@ export async function sendCampaignNow(params: {
       error: "No verified-safe recipients were found in the selected lists. Run verification first.",
     };
   }
-
   const quota = await getOutreachQuotaForUser(supabase, clerkUserId).catch(() => null);
   if (!quota) return { ok: false, status: 500, error: "Could not read daily send quota." };
+
+  const sentRecipientEmails = new Set(
+    payload.sentRecipientEmails.map((e) => e.trim().toLowerCase()).filter(Boolean),
+  );
+  const unsentCandidates = candidates.filter((lead) => {
+    const email = lead.email.trim().toLowerCase();
+    return Boolean(email) && !sentRecipientEmails.has(email);
+  });
+  if (unsentCandidates.length === 0) {
+    return {
+      ok: true,
+      campaignId,
+      sender: connection.email,
+      attemptedCap: 0,
+      candidates: candidates.length,
+      sent: 0,
+      skippedSuppressed: 0,
+      skippedNoEmail: 0,
+      failed: 0,
+      failures: [],
+      quota,
+    };
+  }
   if (quota.remainingToday <= 0) {
     return {
       ok: false,
@@ -177,7 +199,7 @@ export async function sendCampaignNow(params: {
     };
   }
 
-  const maxForThisRun = Math.min(requestedLimit, quota.remainingToday, candidates.length);
+  const maxForThisRun = Math.min(requestedLimit, quota.remainingToday, unsentCandidates.length);
   const transport = createSmtpTransportFromSecrets(connection.email, connection.password_ciphertext, {
     host: connection.smtp_host,
     port: connection.smtp_port,
@@ -191,7 +213,7 @@ export async function sendCampaignNow(params: {
   const failures: Array<{ email: string; reason: string }> = [];
   const attachments = normalizeAttachmentForAssemble(payload.templateAttachment);
 
-  for (const lead of candidates) {
+  for (const lead of unsentCandidates) {
     if (sent >= maxForThisRun) break;
     const recipientEmail = lead.email.trim().toLowerCase();
     if (!recipientEmail) {
@@ -240,6 +262,7 @@ export async function sendCampaignNow(params: {
         attachments: assembled.attachments,
       });
       sent += 1;
+      sentRecipientEmails.add(recipientEmail);
     } catch (e) {
       failures.push({
         email: recipientEmail,
@@ -255,6 +278,23 @@ export async function sendCampaignNow(params: {
   }
 
   const quotaRefund = reserved - sent;
+  if (sent > 0) {
+    const nextPayload: CampaignOutreachState = {
+      ...payload,
+      sentRecipientEmails: [...sentRecipientEmails],
+    };
+    const { error: persistProgressErr } = await supabase
+      .from("user_outreach_campaigns")
+      .update({
+        payload: nextPayload,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", campaignId)
+      .eq("clerk_user_id", clerkUserId);
+    if (persistProgressErr) {
+      console.error("[sendCampaignNow] persist sentRecipientEmails failed", persistProgressErr.message);
+    }
+  }
   if (quotaRefund > 0) {
     const qNow = await getOutreachQuotaForUser(supabase, clerkUserId).catch(() => null);
     if (qNow && qNow.sentToday >= quotaRefund) {

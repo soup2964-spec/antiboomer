@@ -35,6 +35,7 @@ export function normalizeCampaignPayload(raw: unknown): CampaignOutreachState {
   const subject = o.templateSubject;
   const body = o.templateBody;
   const sender = o.senderAccountId;
+  const sentRecipientEmails = o.sentRecipientEmails;
   const presetRaw = o.selectedPresetId;
   const selectedPresetId =
     typeof presetRaw === "string" && isEmailTemplatePresetId(presetRaw) ? presetRaw : null;
@@ -45,6 +46,14 @@ export function normalizeCampaignPayload(raw: unknown): CampaignOutreachState {
   return {
     includedListIds: Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string") : [],
     senderAccountId: sender === null || typeof sender === "string" ? sender : null,
+    sentRecipientEmails: Array.isArray(sentRecipientEmails)
+      ? [...new Set(
+          sentRecipientEmails
+            .filter((x): x is string => typeof x === "string")
+            .map((x) => x.trim().toLowerCase())
+            .filter(Boolean),
+        )]
+      : [],
     templateSubject:
       typeof subject === "string" && subject.trim() ? subject : base.templateSubject,
     templateBody: typeof body === "string" && body.trim() ? body : base.templateBody,

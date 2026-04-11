@@ -1,4 +1,4 @@
-import { currentUser, auth } from "@clerk/nextjs/server";
+import { currentUser, auth, clerkClient } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/app/lib/supabase/admin";
 import { sendCampaignNow } from "@/app/lib/outreach/sendCampaignNow";
@@ -91,11 +91,15 @@ async function runDispatch(request: Request, body: unknown) {
     return payload.outreachLive === true;
   });
   const actorUser = mode === "user" ? await currentUser() : null;
+  const actorEmailLocal =
+    actorUser?.primaryEmailAddress?.emailAddress?.trim()?.split("@")[0]?.trim() || "";
   const actorName =
     actorUser?.fullName?.trim() ||
     [actorUser?.firstName?.trim(), actorUser?.lastName?.trim()].filter(Boolean).join(" ").trim() ||
-    "Your name";
+    actorEmailLocal ||
+    "there";
 
+  const senderNameCache = new Map<string, string>();
   const results: Array<{
     campaignId: string;
     clerkUserId: string;
@@ -108,12 +112,33 @@ async function runDispatch(request: Request, body: unknown) {
   }> = [];
 
   for (const campaign of campaigns) {
+    let senderDisplayName = mode === "user" ? actorName : "there";
+    if (mode === "internal") {
+      const cached = senderNameCache.get(campaign.clerk_user_id);
+      if (cached) {
+        senderDisplayName = cached;
+      } else {
+        try {
+          const client = await clerkClient();
+          const owner = await client.users.getUser(campaign.clerk_user_id);
+          const ownerEmail = owner.primaryEmailAddress?.emailAddress?.trim() || "";
+          senderDisplayName =
+            owner.fullName?.trim() ||
+            [owner.firstName?.trim(), owner.lastName?.trim()].filter(Boolean).join(" ").trim() ||
+            ownerEmail.split("@")[0]?.trim() ||
+            "there";
+          senderNameCache.set(campaign.clerk_user_id, senderDisplayName);
+        } catch {
+          senderDisplayName = "there";
+        }
+      }
+    }
     const res = await sendCampaignNow({
       supabase,
       clerkUserId: campaign.clerk_user_id,
       campaignId: campaign.id,
       limit: perCampaignLimit,
-      senderDisplayName: mode === "user" ? actorName : "Your name",
+      senderDisplayName,
     });
     if (res.ok) {
       results.push({

@@ -125,7 +125,7 @@ export default function CampaignsDashboard() {
       const r = await fetch(`/api/me/campaigns/${activeCampaignId}/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ limit: 30 }),
+        body: JSON.stringify({ limit: 1 }),
       });
       const data: unknown = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -192,22 +192,30 @@ export default function CampaignsDashboard() {
           <section className="rounded-xl border border-base-300 bg-base-100 shadow-sm p-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm font-medium text-base-content">
-                  Final step: make this campaign live
+                <p className="text-sm font-medium text-base-content flex items-center gap-2">
+                  {outreachLive ? (
+                    <>
+                      <CheckCircle2 className="size-4 text-success" aria-hidden />
+                      Campaign is live
+                    </>
+                  ) : (
+                    "Final step: make this campaign live"
+                  )}
                 </p>
                 <p className="text-xs text-base-content/60 mt-1">
-                  This marks the campaign as live for automated dispatch and runs an immediate first
-                  send batch.
+                  {outreachLive
+                    ? "Automated dispatch is active every 30 minutes. You can also trigger the next send now."
+                    : "This marks the campaign as live, sends the first email immediately, then automated dispatch continues every 30 minutes."}
                 </p>
               </div>
               <button
                 type="button"
-                className="btn btn-primary gap-2 shrink-0"
+                className={`btn gap-2 shrink-0 ${outreachLive ? "btn-success" : "btn-primary"}`}
                 onClick={goLiveAndSendNow}
                 disabled={!canGoLive || launching}
               >
                 {launching ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Rocket className="size-4" aria-hidden />}
-                {outreachLive ? "Send now" : "Go live & send now"}
+                {outreachLive ? "Send next email now" : "Go live & send first email"}
               </button>
             </div>
             {!canGoLive ? (

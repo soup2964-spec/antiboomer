@@ -21,6 +21,8 @@ export type CampaignEmailAttachment = {
 export type CampaignOutreachState = {
   includedListIds: string[];
   senderAccountId: string | null;
+  /** Lowercased recipient emails already sent for this campaign. */
+  sentRecipientEmails: string[];
   templateSubject: string;
   templateBody: string;
   /** Which built-in preset was last applied; cleared when the user edits the template manually. */
@@ -51,6 +53,7 @@ export function defaultCampaignState(): CampaignOutreachState {
   return {
     includedListIds: [],
     senderAccountId: null,
+    sentRecipientEmails: [],
     templateSubject: DEFAULT_CAMPAIGN_SUBJECT,
     templateBody: DEFAULT_CAMPAIGN_BODY,
     selectedPresetId: null,

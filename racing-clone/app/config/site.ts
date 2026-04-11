@@ -3,14 +3,15 @@
  * Override in `.env.local` with NEXT_PUBLIC_* vars.
  */
 
+import { resolvePublicSiteUrl } from "@/app/lib/publicSiteUrl";
+
 export const CONTACT_EMAIL =
   process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ||
   process.env.NEXT_PUBLIC_FEEDBACK_EMAIL?.trim() ||
   "hello@sponsorfi.io";
 
 /** Canonical site URL (Open Graph, absolute links). */
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://sponsorfi.io";
+export const SITE_URL = resolvePublicSiteUrl();
 
 /** Public API reference (e.g. Swagger). Empty hides “View API Docs” on marketing. */
 export const API_DOCS_URL = process.env.NEXT_PUBLIC_API_DOCS_URL?.trim() || "";

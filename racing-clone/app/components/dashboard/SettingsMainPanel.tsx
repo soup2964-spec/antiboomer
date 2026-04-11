@@ -60,20 +60,17 @@ export default function SettingsMainPanel() {
               <label className="text-xs text-base-content/60" htmlFor="settings-display-name">
                 Display Name
               </label>
-              <div className="mt-1 flex max-w-xs flex-wrap items-center gap-2">
+              <div className="mt-1 max-w-xs">
                 <input
                   id="settings-display-name"
                   type="text"
                   maxLength={50}
-                  className="input input-bordered input-sm flex-1 min-w-[12rem]"
+                  className="input input-bordered input-sm w-full"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder={isLoaded ? "Your name" : "Loading…"}
                   disabled={!isLoaded}
                 />
-                <button type="button" className="btn btn-sm btn-ghost" disabled>
-                  Save
-                </button>
               </div>
               <p className="mt-1 text-xs text-base-content/40">
                 Name and photo come from your Clerk account. Use{" "}

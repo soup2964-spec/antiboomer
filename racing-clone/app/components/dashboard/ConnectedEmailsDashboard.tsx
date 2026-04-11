@@ -459,14 +459,46 @@ export default function ConnectedEmailsDashboard() {
                   Provider detected:{" "}
                   <span className="font-medium text-base-content capitalize">{discoveredConfig.provider}</span>.
                 </p>
-                <a
-                  href={discoveredConfig.helpCta.url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="btn btn-outline btn-sm w-full sm:w-auto"
-                >
-                  {discoveredConfig.helpCta.label}
-                </a>
+                {discoveredConfig.provider === "google" ? (
+                  <p className="text-[0.6875rem] text-base-content/55 mb-2 leading-snug">
+                    Google only lets you create an app password after{" "}
+                    <strong className="font-medium text-base-content/70">2-Step Verification</strong> is turned on.
+                    If the app-password page says the setting isn&rsquo;t available, enable 2-Step first, wait a minute,
+                    then try again.
+                  </p>
+                ) : null}
+                <div className="flex flex-col gap-2">
+                  {discoveredConfig.provider === "google" ? (
+                    <a
+                      href="https://myaccount.google.com/signinoptions/two-step-verification"
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="btn btn-outline btn-sm w-full sm:w-auto"
+                    >
+                      Enable 2-Step Verification (Google)
+                    </a>
+                  ) : null}
+                  {discoveredConfig.provider === "microsoft" ? (
+                    <a
+                      href="https://account.microsoft.com/security"
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="btn btn-outline btn-sm w-full sm:w-auto"
+                    >
+                      Security &amp; two-step verification (Microsoft)
+                    </a>
+                  ) : null}
+                  <a
+                    href={discoveredConfig.helpCta.url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="btn btn-outline btn-sm w-full sm:w-auto"
+                  >
+                    {discoveredConfig.provider === "google"
+                      ? "Generate Google App Password"
+                      : discoveredConfig.helpCta.label}
+                  </a>
+                </div>
               </div>
             ) : null}
 

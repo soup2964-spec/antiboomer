@@ -48,6 +48,8 @@ type SavedEmailListsContextValue = {
   removeList: (id: string) => Promise<boolean>;
   /** Merge a list returned from the server (e.g. after email verification). */
   replaceList: (list: SavedEmailList) => void;
+  /** Persist an updated list (same id) — e.g. after adding contacts. */
+  updateList: (list: SavedEmailList) => Promise<AddListResult>;
   clearSyncError: () => void;
 };
 
@@ -237,6 +239,48 @@ export function SavedEmailListsProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const updateList = useCallback(
+    async (list: SavedEmailList): Promise<AddListResult> => {
+      if (!isSavedEmailList(list)) {
+        return { ok: false, error: "Invalid list data." };
+      }
+      if (list.leads.length === 0) {
+        return { ok: false, error: "List must have at least one contact." };
+      }
+
+      if (!userId) {
+        replaceList(list);
+        setSyncError(null);
+        return { ok: true };
+      }
+
+      setSyncError(null);
+      try {
+        const r = await fetch("/api/me/email-lists", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ list }),
+        });
+        if (r.ok) {
+          const body = (await r.json()) as { list?: unknown };
+          if (body.list && isSavedEmailList(body.list)) {
+            replaceList(body.list);
+            return { ok: true };
+          }
+        }
+        const errBody = (await r.json().catch(() => ({}))) as { error?: string };
+        const msg = errBody.error ?? "Could not update list.";
+        setSyncError(msg);
+        return { ok: false, error: msg };
+      } catch {
+        const msg = "Network error while updating the list.";
+        setSyncError(msg);
+        return { ok: false, error: msg };
+      }
+    },
+    [userId, replaceList],
+  );
+
   const value = useMemo(
     () => ({
       lists,
@@ -245,9 +289,10 @@ export function SavedEmailListsProvider({ children }: { children: ReactNode }) {
       addList,
       removeList,
       replaceList,
+      updateList,
       clearSyncError,
     }),
-    [lists, ready, syncError, addList, removeList, replaceList, clearSyncError],
+    [lists, ready, syncError, addList, removeList, replaceList, updateList, clearSyncError],
   );
 
   return (

@@ -2,7 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { BadgeCheck, ChevronDown, List, ListPlus, Plus, Trash2, X } from "lucide-react";
+import {
+  BadgeCheck,
+  ChevronDown,
+  List,
+  ListPlus,
+  Plus,
+  Trash2,
+  UserPlus,
+  X,
+} from "lucide-react";
 import type { AddListResult } from "@/app/contexts/SavedEmailListsContext";
 import { useSavedEmailLists } from "@/app/contexts/SavedEmailListsContext";
 import { isSavedEmailList } from "@/app/lib/validators/emailList";
@@ -75,6 +84,41 @@ function newLeadId(): string {
     return crypto.randomUUID();
   }
   return `lead-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function mergeLeadsIntoList(
+  existing: SavedEmailList,
+  incoming: LeadRow[],
+): { next: SavedEmailList; added: number; skippedDuplicates: number } {
+  const emailSet = new Set(
+    existing.leads.map((l) => l.email.trim().toLowerCase()).filter(Boolean),
+  );
+  const merged = [...existing.leads];
+  let skippedDuplicates = 0;
+  for (const nl of incoming) {
+    const e = nl.email.trim().toLowerCase();
+    if (!e) continue;
+    if (emailSet.has(e)) {
+      skippedDuplicates++;
+      continue;
+    }
+    emailSet.add(e);
+    merged.push({
+      ...nl,
+      id: newLeadId(),
+      email: nl.email.trim(),
+      name: nl.name.trim(),
+      title: nl.title.trim(),
+      company: nl.company.trim(),
+      domain: nl.domain?.trim() || undefined,
+    });
+  }
+  const added = merged.length - existing.leads.length;
+  return {
+    next: { ...existing, leads: merged },
+    added,
+    skippedDuplicates,
+  };
 }
 
 function MakeCustomListDialog({
@@ -314,18 +358,240 @@ function MakeCustomListDialog({
   );
 }
 
+function AddContactsToListDialog({
+  dialogRef,
+  openVersion,
+  list,
+  updateList,
+}: {
+  dialogRef: RefObject<HTMLDialogElement | null>;
+  openVersion: number;
+  list: SavedEmailList;
+  updateList: (next: SavedEmailList) => Promise<AddListResult>;
+}) {
+  const [rows, setRows] = useState<CustomListDraftRow[]>(() => [emptyCustomRow()]);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setRows([emptyCustomRow()]);
+    setError("");
+    setBusy(false);
+  }, [openVersion, list.id]);
+
+  const close = () => dialogRef.current?.close();
+
+  const setRow = useCallback((index: number, patch: Partial<CustomListDraftRow>) => {
+    setRows((prev) => prev.map((r, i) => (i === index ? { ...r, ...patch } : r)));
+  }, []);
+
+  const addRow = useCallback(() => {
+    setRows((prev) => [...prev, emptyCustomRow()]);
+  }, []);
+
+  const removeRow = useCallback((index: number) => {
+    setRows((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== index)));
+  }, []);
+
+  const handleSave = useCallback(async () => {
+    const draftLeads: LeadRow[] = rows
+      .map((r) => ({
+        id: newLeadId(),
+        name: r.name.trim(),
+        title: r.title.trim(),
+        company: r.company.trim(),
+        domain: r.domain.trim() || undefined,
+        email: r.email.trim(),
+      }))
+      .filter((l) => l.email.length > 0);
+
+    if (draftLeads.length === 0) {
+      setError("Add at least one contact with an email address.");
+      return;
+    }
+
+    const { next, added, skippedDuplicates } = mergeLeadsIntoList(list, draftLeads);
+    if (added === 0) {
+      setError(
+        skippedDuplicates > 0
+          ? "Every email you entered is already on this list."
+          : "No new contacts to add.",
+      );
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    const result = await updateList(next);
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    close();
+  }, [rows, list, updateList]);
+
+  return (
+    <dialog ref={dialogRef} className="modal" onClose={() => setBusy(false)}>
+      <div className="modal-box max-w-4xl w-[min(100vw-2rem,56rem)] max-h-[90vh] overflow-y-auto">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <UserPlus className="size-5" aria-hidden />
+            </span>
+            <div>
+              <h2 className="font-semibold text-lg">Add contacts</h2>
+              <p className="text-xs text-base-content/55 mt-0.5">
+                Append to &ldquo;{list.name}&rdquo;. Duplicate emails are skipped.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={close}
+            className="btn btn-sm btn-circle btn-ghost shrink-0 -mt-1 -mr-1"
+            aria-label="Close"
+            disabled={busy}
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+
+        <div className="mt-4 space-y-4">
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="text-sm font-medium">New contacts</span>
+              <button type="button" className="btn btn-ghost btn-sm gap-1" onClick={addRow} disabled={busy}>
+                <Plus className="size-4" aria-hidden />
+                Add row
+              </button>
+            </div>
+            <div className="overflow-x-auto rounded-lg border border-base-300">
+              <table className="table table-sm w-full min-w-[640px]">
+                <thead>
+                  <tr className="text-xs uppercase tracking-wide text-base-content/50">
+                    <th className="bg-base-200/50 w-8" />
+                    <th className="bg-base-200/50">Name</th>
+                    <th className="bg-base-200/50">Title</th>
+                    <th className="bg-base-200/50">Company</th>
+                    <th className="bg-base-200/50">Domain</th>
+                    <th className="bg-base-200/50">Email</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, i) => (
+                    <tr key={i} className="border-base-200">
+                      <td className="align-top w-8">
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-xs btn-square text-base-content/50"
+                          title="Remove row"
+                          disabled={busy || rows.length <= 1}
+                          onClick={() => removeRow(i)}
+                          aria-label="Remove row"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </td>
+                      <td className="align-top p-1">
+                        <input
+                          className="input input-bordered input-sm w-full min-w-[100px]"
+                          value={row.name}
+                          onChange={(e) => setRow(i, { name: e.target.value })}
+                          disabled={busy}
+                        />
+                      </td>
+                      <td className="align-top p-1">
+                        <input
+                          className="input input-bordered input-sm w-full min-w-[100px]"
+                          value={row.title}
+                          onChange={(e) => setRow(i, { title: e.target.value })}
+                          disabled={busy}
+                        />
+                      </td>
+                      <td className="align-top p-1">
+                        <input
+                          className="input input-bordered input-sm w-full min-w-[100px]"
+                          value={row.company}
+                          onChange={(e) => setRow(i, { company: e.target.value })}
+                          disabled={busy}
+                        />
+                      </td>
+                      <td className="align-top p-1">
+                        <input
+                          className="input input-bordered input-sm w-full min-w-[88px]"
+                          value={row.domain}
+                          onChange={(e) => setRow(i, { domain: e.target.value })}
+                          disabled={busy}
+                          placeholder="optional"
+                        />
+                      </td>
+                      <td className="align-top p-1">
+                        <input
+                          type="email"
+                          className="input input-bordered input-sm w-full min-w-[140px]"
+                          value={row.email}
+                          onChange={(e) => setRow(i, { email: e.target.value })}
+                          disabled={busy}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-base-content/50 mt-2">
+              Rows without an email are ignored.
+            </p>
+          </div>
+
+          {error ? (
+            <div role="alert" className="text-sm text-error">
+              {error}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="modal-action">
+          <button type="button" className="btn btn-ghost" onClick={close} disabled={busy}>
+            Cancel
+          </button>
+          <button type="button" className="btn btn-primary gap-1.5" onClick={() => void handleSave()} disabled={busy}>
+            {busy ? (
+              <>
+                <span className="loading loading-spinner loading-sm" />
+                Saving…
+              </>
+            ) : (
+              <>
+                <UserPlus className="size-4 shrink-0" aria-hidden />
+                Add to list
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+      <form method="dialog" className="modal-backdrop">
+        <button type="submit" aria-label="Close" disabled={busy} />
+      </form>
+    </dialog>
+  );
+}
+
 function ListCard({
   list,
   onRemove,
   storageLabel,
   signedIn,
   onListUpdated,
+  updateList,
 }: {
   list: SavedEmailList;
   onRemove: (id: string) => Promise<boolean>;
   storageLabel: string;
   signedIn: boolean;
   onListUpdated: (list: SavedEmailList) => void;
+  updateList: (next: SavedEmailList) => Promise<AddListResult>;
 }) {
   const [open, setOpen] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -333,7 +599,21 @@ function ListCard({
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [verifyError, setVerifyError] = useState("");
   const removeDialogRef = useRef<HTMLDialogElement>(null);
+  const addContactsDialogRef = useRef<HTMLDialogElement>(null);
+  const [addContactsOpenVersion, setAddContactsOpenVersion] = useState(0);
   const selectAllRef = useRef<HTMLInputElement>(null);
+
+  const openAddContactsDialog = useCallback(() => {
+    setAddContactsOpenVersion((v) => v + 1);
+  }, []);
+
+  useEffect(() => {
+    if (addContactsOpenVersion === 0) return;
+    const el = addContactsDialogRef.current;
+    if (!el?.open) {
+      el?.showModal();
+    }
+  }, [addContactsOpenVersion]);
 
   const leadIdsWithEmail = useMemo(
     () => list.leads.filter((l) => l.email.trim().length > 0).map((l) => l.id),
@@ -583,14 +863,29 @@ function ListCard({
               </tbody>
             </table>
           </div>
-          <div className="mt-3 flex justify-end">
-            <button type="button" className="btn btn-outline btn-sm btn-error gap-1.5" onClick={openRemove}>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm btn-primary gap-1.5 self-start"
+              onClick={openAddContactsDialog}
+            >
+              <UserPlus className="size-4" aria-hidden />
+              Add contacts
+            </button>
+            <button type="button" className="btn btn-outline btn-sm btn-error gap-1.5 sm:ml-auto" onClick={openRemove}>
               <Trash2 className="size-4" aria-hidden />
               Delete list
             </button>
           </div>
         </div>
       )}
+
+      <AddContactsToListDialog
+        dialogRef={addContactsDialogRef}
+        openVersion={addContactsOpenVersion}
+        list={list}
+        updateList={updateList}
+      />
 
       <dialog ref={removeDialogRef} className="modal" onClose={closeRemove}>
         <div className="modal-box max-w-md">
@@ -644,7 +939,7 @@ function ListCard({
 
 export default function SavedListsDashboard() {
   const { userId, isLoaded } = useAuth();
-  const { lists, ready, addList, removeList, replaceList, syncError, clearSyncError } =
+  const { lists, ready, addList, removeList, replaceList, updateList, syncError, clearSyncError } =
     useSavedEmailLists();
 
   const customListDialogRef = useRef<HTMLDialogElement>(null);
@@ -740,6 +1035,7 @@ export default function SavedListsDashboard() {
                 storageLabel={storageLabel}
                 signedIn={signedIn}
                 onListUpdated={replaceList}
+                updateList={updateList}
               />
             ))}
           </div>

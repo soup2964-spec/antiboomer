@@ -13,6 +13,10 @@ export const metadata: Metadata = {
     "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
   applicationName: "Sponsorfi",
   keywords: ["Sponsorfi"],
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
   openGraph: {
     title: "Sponsorfi",
     description:

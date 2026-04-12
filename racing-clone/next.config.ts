@@ -6,11 +6,21 @@ import { fileURLToPath } from "node:url";
 const appDir = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     unoptimized: true,
   },
   turbopack: {
     root: appDir,
+  },
+  // Tree-shake barrel imports (smaller bundles, faster dev + cold start)
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
+  async redirects() {
+    return [
+      { source: "/favicon.ico", destination: "/logo.png", permanent: true },
+    ];
   },
   async headers() {
     return [

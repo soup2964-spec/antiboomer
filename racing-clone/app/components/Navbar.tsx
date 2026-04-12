@@ -40,7 +40,6 @@ export default function Navbar() {
           <Link href="/#pricing" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Pricing">Pricing</Link>
           <Link href="/#features" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Features">Features</Link>
           <Link href="/#faq" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="FAQ">FAQ</Link>
-          <Link href="/#api" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="API">API</Link>
         </div>
 
         <div className="hidden md:flex md:flex-1" />
@@ -73,7 +72,6 @@ export default function Navbar() {
                 <Link href="/#pricing" className="text-base font-medium text-base-content hover:text-primary transition-colors duration-200" title="Pricing" onClick={() => setMobileOpen(false)}>Pricing</Link>
                 <Link href="/#features" className="text-base font-medium text-base-content hover:text-primary transition-colors duration-200" title="Features" onClick={() => setMobileOpen(false)}>Features</Link>
                 <Link href="/#faq" className="text-base font-medium text-base-content hover:text-primary transition-colors duration-200" title="FAQ" onClick={() => setMobileOpen(false)}>FAQ</Link>
-                <Link href="/#api" className="text-base font-medium text-base-content hover:text-primary transition-colors duration-200" title="API" onClick={() => setMobileOpen(false)}>API</Link>
               </div>
             </div>
             <div className="divider"></div>

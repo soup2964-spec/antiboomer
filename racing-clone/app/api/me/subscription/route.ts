@@ -12,11 +12,6 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const user = await currentUser();
-  const primaryEmail = clerkPrimaryEmail(user);
-
-  await ensureUnpaidTrialStarted(userId);
-
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     return NextResponse.json(
@@ -24,6 +19,9 @@ export async function GET() {
       { status: 503 },
     );
   }
+
+  const [user] = await Promise.all([currentUser(), ensureUnpaidTrialStarted(userId)]);
+  const primaryEmail = clerkPrimaryEmail(user);
 
   const { data, error } = await supabase
     .from("user_subscription")

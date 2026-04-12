@@ -17,20 +17,27 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect("/signin");
   }
 
-  const user = await currentUser();
-  const primaryEmail = clerkPrimaryEmail(user);
-
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     // Deny by default if we cannot verify subscription state.
     redirect("/onboarding?checkout=required");
   }
 
-  const { data } = await supabase
-    .from("user_subscription")
-    .select("plan_tier")
-    .eq("clerk_user_id", userId)
-    .maybeSingle();
+  const [user, subscriptionRes] = await Promise.all([
+    currentUser(),
+    supabase
+      .from("user_subscription")
+      .select("plan_tier")
+      .eq("clerk_user_id", userId)
+      .maybeSingle(),
+  ]);
+
+  if (subscriptionRes.error) {
+    redirect("/onboarding?checkout=required");
+  }
+
+  const { data } = subscriptionRes;
+  const primaryEmail = clerkPrimaryEmail(user);
 
   const dbTier = isSubscriptionPlanTier(data?.plan_tier) ? data.plan_tier : "free";
   const tier = effectiveSubscriptionTier(dbTier, primaryEmail);

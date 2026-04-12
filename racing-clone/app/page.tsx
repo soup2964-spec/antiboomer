@@ -7,6 +7,9 @@ import FAQ from "./components/FAQ";
 import CTA from "./components/CTA";
 import Footer from "./components/Footer";
 
+/** Fully static marketing page — fast CDN delivery, no per-request data work. */
+export const dynamic = "force-static";
+
 export default function Home() {
   return (
     <>

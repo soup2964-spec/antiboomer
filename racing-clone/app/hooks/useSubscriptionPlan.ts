@@ -19,8 +19,8 @@ function initialTier(): SubscriptionPlanTier {
   return readSubscriptionPlan() ?? DEFAULT_TIER;
 }
 
-async function fetchServerPlan(): Promise<SubscriptionPlanTier | null> {
-  const res = await fetch("/api/me/subscription", { credentials: "include" });
+async function fetchServerPlan(signal?: AbortSignal): Promise<SubscriptionPlanTier | null> {
+  const res = await fetch("/api/me/subscription", { credentials: "include", signal });
   if (!res.ok) return null;
   const data: unknown = await res.json();
   if (data && typeof data === "object" && "plan" in data && isSubscriptionPlanTier((data as { plan: unknown }).plan)) {
@@ -46,17 +46,23 @@ export function useSubscriptionPlan() {
   useEffect(() => {
     if (!isLoaded || !userId) return;
 
+    const ac = new AbortController();
     let cancelled = false;
     (async () => {
-      const serverPlan = await fetchServerPlan();
-      if (cancelled || serverPlan === null) return;
-      writeSubscriptionPlan(serverPlan);
-      setPlanState(serverPlan);
-      window.dispatchEvent(new Event("Sponsorfi-plan-change"));
+      try {
+        const serverPlan = await fetchServerPlan(ac.signal);
+        if (cancelled || serverPlan === null) return;
+        writeSubscriptionPlan(serverPlan);
+        setPlanState(serverPlan);
+        window.dispatchEvent(new Event("Sponsorfi-plan-change"));
+      } catch {
+        // Aborted navigation / strict mode remount
+      }
     })();
 
     return () => {
       cancelled = true;
+      ac.abort();
     };
   }, [isLoaded, userId]);
 
@@ -70,7 +76,7 @@ export function useSubscriptionPlan() {
       setPlanState(readSubscriptionPlan() ?? DEFAULT_TIER);
       return;
     }
-    const serverPlan = await fetchServerPlan();
+    const serverPlan = await fetchServerPlan(undefined);
     if (serverPlan === null) return;
     writeSubscriptionPlan(serverPlan);
     setPlanState(serverPlan);

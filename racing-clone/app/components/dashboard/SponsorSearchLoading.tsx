@@ -55,11 +55,8 @@ export default function SponsorSearchLoading() {
       >
         <Info className="size-5 shrink-0 text-info" strokeWidth={2} aria-hidden />
         <div className="min-w-0">
-          <p className="font-semibold text-base-content">How long this usually takes</p>
-          <p className="mt-1 leading-relaxed text-base-content/80">
-            Results typically take about <span className="font-medium text-base-content">1–2 minutes</span>. We’re
-            finding and verifying local businesses with published emails—keep this tab open and we’ll show leads as soon
-            as they’re ready.
+          <p className="leading-relaxed text-base-content/80">
+            Give us a moment! Searches typically take 1-2 minutes.
           </p>
         </div>
       </aside>

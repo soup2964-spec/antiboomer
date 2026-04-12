@@ -114,7 +114,7 @@ export default function Features() {
           title={<>Find business emails <span className="text-primary">instantly</span></>}
           description="Enter your city and ZIP code and get an instant list of local businesses you can reach out to for racing sponsorship. Stop guessing about which companies to contact and start real conversations that will get you out on track."
           cta1={{ label: "Find Emails", href: "/signin" }}
-          cta2={{ label: "View platforms", href: "#platforms" }}
+          cta2={{ label: "View platforms", href: "/create-account" }}
           visual={<CrossPostingVisual />}
         />
 
@@ -129,7 +129,7 @@ export default function Features() {
           title={<>Schedule sponsorship proposals <span className="text-primary">effortlessly</span></>}
           description="Plan your Sponsorship strategy ahead of time. Schedule emails and customize your outreach perfectly per business. Queue up your emails and let Sponsorfi handle the rest."
           cta1={{ label: "Start scheduling", href: "/signin" }}
-          cta2={{ label: "View demo", href: "#demo" }}
+          cta2={{ label: "View demo", href: "/create-account" }}
           visual={<DemoVisual />}
         />
 
@@ -143,7 +143,7 @@ export default function Features() {
           title={<>Manage sponsors <span className="text-primary">efficiently</span></>}
           description="See every outreach campaign in one place and sort by active sends, follow-ups, and results. Track progress and stay organized without juggling spreadsheets or inboxes."
           cta1={{ label: "Get started", href: "/signin" }}
-          cta2={{ label: "See pricing", href: "#pricing" }}
+          cta2={{ label: "See pricing", href: "/create-account" }}
           visual={<DemoVisual />}
         />
 
@@ -158,7 +158,7 @@ export default function Features() {
           title={<>Create sponsor proposals <span className="text-primary">easily</span></>}
           description="Proven email templates to quickly create high-converting outreach for your sponsorship campaigns. Sponsorfi automatically pulls each business name and drops your name into the email so every send reads personal."
           cta1={{ label: "Try templates", href: "/signin" }}
-          cta2={{ label: "View Examples", href: "#" }}
+          cta2={{ label: "View Examples", href: "/create-account" }}
           visual={<DemoVisual />}
         />
       </div>

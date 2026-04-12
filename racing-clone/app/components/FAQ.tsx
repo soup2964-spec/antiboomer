@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+
 import { CONTACT_EMAIL } from "@/app/config/site";
 
 interface FAQItemProps {
@@ -40,70 +40,66 @@ function FAQItem({ question, answer }: FAQItemProps) {
 
 const faqs: FAQItemProps[] = [
   {
-    question: "Why switch from Buffer or Hootsuite?",
+    question: "What exactly does Sponsorfi do?",
     answer: (
       <div className="space-y-2 leading-relaxed">
-        <p><b>Same core features, 1/10th the price, actually simple to use.</b></p>
-        <p>Tools like Buffer and Hootsuite charge $75-$200/month for features most people never use. Sponsorfi focuses on what matters: posting to all your platforms quickly and reliably.</p>
-        <p>No bloated dashboards, no enterprise features you don&apos;t need. Just connect your accounts, create your post, and publish everywhere in 30 seconds.</p>
-        <p>Plus you get human support from jack (the founder) instead of waiting days for ticket responses.</p>
+        <p>Sponsorfi helps racers find local businesses to sponsor them, then reach out with professional emails at scale. You enter your city and ZIP code, and we generate a list of real business contacts with verified emails. From there you can send personalized outreach using our proven email templates. Think of it as your sponsorship outreach assistant that handles the tedious work so you can focus on racing.</p>
       </div>
     ),
   },
   {
-    question: "What social platforms do you support?",
+    question: "How does Sponsorfi find businesses for me?",
     answer: (
       <div className="space-y-2 leading-relaxed">
-        Currently we support Twitter/X, Instagram, LinkedIn, Facebook, TikTok, YouTube, Bluesky, Threads, Pinterest for scheduled posting and instant posting. To see all platforms we offer and that are coming soon <Link href="/#platforms" className="text-primary hover:underline">click here</Link>. If you have a request please feel free to email us.
+        <p>When you enter your city and ZIP code, Sponsorfi searches for local businesses in your area that are a good fit for racing sponsorship. We look for companies with published contact emails so you can start reaching out right away. The results are tailored to businesses that are likely to be interested in sponsoring motorsports or community events.</p>
       </div>
     ),
   },
   {
-    question: "How many social accounts can I connect?",
+    question: "How does the email personalization work?",
     answer: (
       <div className="space-y-2 leading-relaxed">
-        Depends on your plan, see the pricing section for more details... You will not find a more fair price anywhere else.
+        <p>When you send emails through Sponsorfi, the tool automatically pulls each business name and inserts your name into the email template. Every email reads like you wrote it by hand even though you are sending to dozens of businesses at once. No manual copy and paste and no embarrassing &ldquo;Dear [Company Name]&rdquo; mistakes.</p>
       </div>
     ),
   },
   {
-    question: "What is a social account?",
+    question: "Do I need experience writing sponsorship emails?",
     answer: (
       <div className="space-y-2 leading-relaxed">
-        Social accounts are accounts of supported social media platforms. For example: Connecting your instagram account = connecting 1 social account.
+        <p>Not at all. Sponsorfi comes with proven email templates designed specifically for racing sponsorship outreach. These templates have been tested and refined to get responses from businesses. You can use them as they are or customize them to match your voice. Either way, the heavy lifting is already done for you.</p>
       </div>
     ),
   },
   {
-    question: "Can I connect 2 accounts to the same platform?",
+    question: "How many emails can I send per month?",
     answer: (
       <div className="space-y-2 leading-relaxed">
-        Yes. Example: Starter plan can connect 5 total accounts, all of them can be tiktok accounts, or 3 of them could be tiktok and 2 instagram accounts for their cap of 5.
+        <p>It depends on your plan. Check the pricing section above for full details on send limits for each tier. We have designed every plan to give you enough volume to run real outreach campaigns without breaking the bank.</p>
       </div>
     ),
   },
   {
-    question: "How many posts can I make and schedule per month?",
+    question: "Will businesses know I am using a tool to contact them?",
     answer: (
       <div className="space-y-2 leading-relaxed">
-        Unlimited for paying users. 5 for free users. 1 post to 4 platforms = 4 posts total.
+        <p>No. Emails sent through Sponsorfi look like regular emails sent from your own address. The business name and your name are filled in automatically, so each message reads like a personal, one to one email. There are no Sponsorfi logos or footers in the messages you send.</p>
       </div>
     ),
   },
   {
-    question: "What types of content can I post?",
+    question: "Can I track which businesses have responded?",
     answer: (
       <div className="space-y-2 leading-relaxed">
-        You can create and schedule various types of posts including: videos, images, text posts, carousels (multiple images), and reels. This gives you the flexibility to share all types of content across your social media platforms.
+        <p>Yes. The Sponsorfi dashboard lets you see every outreach campaign in one place. You can sort by active sends, follow ups, and results so you always know where each conversation stands. No more digging through your inbox or spreadsheets to figure out who you have already contacted.</p>
       </div>
     ),
   },
   {
-    question: "Will my posts get less reach using this app?",
+    question: "Is Sponsorfi only for car racing?",
     answer: (
-      <div className="space-y-4 leading-relaxed">
-        <div><b>No, you will have the same reach as if you posted manually</b>. We understand you may be wary that the algorithm favors manual posting, we were too! However, under our own testing we have found no difference in reach between manual posting and posting from Sponsorfi.</div>
-        <div>Also checkout our blog post <Link href="/blog/social-media-best-practices" className="text-primary hover:underline">here</Link> to make sure you are using a warm account with best practices for getting your content to go viral.</div>
+      <div className="space-y-2 leading-relaxed">
+        <p>Sponsorfi was built by racers for racers, but the outreach tools work for any motorsport. Whether you race cars, karts, dirt bikes, or anything else on a track, you can use Sponsorfi to find and contact potential sponsors in your area.</p>
       </div>
     ),
   },
@@ -111,21 +107,15 @@ const faqs: FAQItemProps[] = [
     question: "Can I cancel anytime?",
     answer: (
       <div className="space-y-2 leading-relaxed">
-        Yes, there&apos;s no lock-in and you can cancel your subscription at anytime of the month. When cancelling it will cancel at the end of your current billing period; you can still use the pro features until the end of your billing period.
+        <p>Yes. There is no lock in and you can cancel your subscription at any time. When you cancel it takes effect at the end of your current billing period, so you keep access to all features until then.</p>
       </div>
     ),
   },
   {
     question: "Can I get a refund?",
     answer: (
-      <p>Yes! You can request a refund within 7 days of being charged. Just reach out by email in this time frame.</p>
-    ),
-  },
-  {
-    question: "Do I need to share my social media passwords with you?",
-    answer: (
       <div className="space-y-2 leading-relaxed">
-        No, we never ask for or store your passwords directly. We use official authentication methods provided by each social platform, which means you log in securely through their official login pages. This is the same secure method used by all legitimate social media management tools.
+        <p>Yes. You can request a full refund within 7 days of being charged. Just send us an email within that window and we will take care of it.</p>
       </div>
     ),
   },
@@ -133,11 +123,10 @@ const faqs: FAQItemProps[] = [
     question: "I have another question",
     answer: (
       <div className="space-y-2 leading-relaxed">
-        Cool, contact us by email:{" "}
+        No problem! Reach out to us by email:{" "}
         <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary font-medium">
           {CONTACT_EMAIL}
-        </a>{" "}
-        👋
+        </a>
       </div>
     ),
   },

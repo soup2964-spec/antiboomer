@@ -127,7 +127,7 @@ export default function Features() {
             </svg>
           }
           title={<>Schedule sponsorship proposals <span className="text-primary">effortlessly</span></>}
-          description="Plan your content strategy ahead of time. Schedule posts across all platforms. Customize your posts perfectly per platform. Queue up your posts and let Sponsorfi handle the rest."
+          description="Plan your Sponsorship strategy ahead of time. Schedule emails and customize your outreach perfectly per business. Queue up your emails and let Sponsorfi handle the rest."
           cta1={{ label: "Start scheduling", href: "/signin" }}
           cta2={{ label: "View demo", href: "#demo" }}
           visual={<DemoVisual />}

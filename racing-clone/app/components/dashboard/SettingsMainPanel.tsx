@@ -73,7 +73,7 @@ export default function SettingsMainPanel() {
                 />
               </div>
               <p className="mt-1 text-xs text-base-content/40">
-                Name and photo come from your Clerk account. Use{" "}
+                Use{" "}
                 <button
                   type="button"
                   className="link link-primary align-baseline"
@@ -81,7 +81,7 @@ export default function SettingsMainPanel() {
                 >
                   Manage account
                 </button>{" "}
-                to update them.
+                to update your name.
               </p>
             </div>
             <div>

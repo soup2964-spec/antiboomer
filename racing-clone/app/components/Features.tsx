@@ -113,7 +113,7 @@ export default function Features() {
           }
           title={<>Find business emails <span className="text-primary">instantly</span></>}
           description="Enter your city and ZIP code and get an instant list of local businesses you can reach out to for racing sponsorship. Stop guessing about which companies to contact and start real conversations that will get you out on track."
-          cta1={{ label: "Start posting", href: "/signin" }}
+          cta1={{ label: "Find Emails", href: "/signin" }}
           cta2={{ label: "View platforms", href: "#platforms" }}
           visual={<CrossPostingVisual />}
         />

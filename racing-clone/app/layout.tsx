@@ -8,9 +8,9 @@ import { sponsorfiClerkAppearance } from "@/app/lib/clerk/appearance";
 const geist = Geist({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Sponsorfi - social media scheduling for everyone",
+  title: "Sponsorfi - Get motorsports sponsorship",
   description:
-    "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
+    "Find sponsors, manage outreach, and send proposals for your racing program—all in one place.",
   applicationName: "Sponsorfi",
   keywords: ["Sponsorfi"],
   icons: {
@@ -18,9 +18,9 @@ export const metadata: Metadata = {
     apple: "/logo.png",
   },
   openGraph: {
-    title: "Sponsorfi",
+    title: "Sponsorfi - Get motorsports sponsorship",
     description:
-      "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
+      "Find sponsors, manage outreach, and send proposals for your racing program—all in one place.",
     url: SITE_URL,
     siteName: "Sponsorfi",
     locale: "en_US",
@@ -29,9 +29,9 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     creator: "@jackfriks",
-    title: "Sponsorfi",
+    title: "Sponsorfi - Get motorsports sponsorship",
     description:
-      "Post content to multiple social media platforms at the same time, all-in one place. Cross posting made easy.",
+      "Find sponsors, manage outreach, and send proposals for your racing program—all in one place.",
   },
 };
 

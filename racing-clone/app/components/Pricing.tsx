@@ -58,6 +58,8 @@ export type PricingCardsProps = {
   checkoutEnabled?: boolean;
   /** Handler for checkout button clicks. */
   onCheckout?: (args: { tier: "amateur" | "pro"; billingCycle: "monthly" | "yearly" }) => Promise<void> | void;
+  /** Shows helper copy under the primary plan CTA button. */
+  showFootnote?: boolean;
 };
 
 function PlanCardFooter({
@@ -68,6 +70,7 @@ function PlanCardFooter({
   onCtaClick,
   checkoutEnabled,
   onCheckout,
+  showFootnote,
 }: {
   tier: "amateur" | "pro";
   yearly: boolean;
@@ -76,6 +79,7 @@ function PlanCardFooter({
   onCtaClick?: () => void;
   checkoutEnabled?: boolean;
   onCheckout?: (args: { tier: "amateur" | "pro"; billingCycle: "monthly" | "yearly" }) => Promise<void> | void;
+  showFootnote?: boolean;
 }) {
   const billingHref = "/dashboard/settings/billing";
   const btnPrimary = `btn btn-primary btn-block rounded-full group border-none font-medium ${
@@ -104,26 +108,30 @@ function PlanCardFooter({
           >
             <div className="flex items-center justify-center gap-2">Subscribe →</div>
           </button>
-          <p className={footnoteClass}>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={shieldClass}>
-              <path fillRule="evenodd" d="M12.516 2.17a.75.75 0 00-1.032 0 11.209 11.209 0 01-7.877 3.08.75.75 0 00-.722.515A12.74 12.74 0 002.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.75.75 0 00.374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 00-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08zm3.094 8.016a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clipRule="evenodd" />
-            </svg>
-            Secure checkout with Stripe
-          </p>
+          {showFootnote !== false && (
+            <p className={footnoteClass}>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={shieldClass}>
+                <path fillRule="evenodd" d="M12.516 2.17a.75.75 0 00-1.032 0 11.209 11.209 0 01-7.877 3.08.75.75 0 00-.722.515A12.74 12.74 0 002.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.75.75 0 00.374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 00-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08zm3.094 8.016a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clipRule="evenodd" />
+              </svg>
+              Secure checkout with Stripe
+            </p>
+          )}
         </div>
       );
     }
     return (
       <div className={compact ? "space-y-1.5" : "space-y-2"}>
         <Link href="/signin" className={btnPrimary} onClick={() => onCtaClick?.()}>
-          <div className="flex items-center justify-center gap-2">Start 7 day free trial →</div>
+          <div className="flex items-center justify-center gap-2">Try it now</div>
         </Link>
-        <p className={footnoteClass}>
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={shieldClass}>
-            <path fillRule="evenodd" d="M12.516 2.17a.75.75 0 00-1.032 0 11.209 11.209 0 01-7.877 3.08.75.75 0 00-.722.515A12.74 12.74 0 002.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.75.75 0 00.374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 00-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08zm3.094 8.016a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clipRule="evenodd" />
-          </svg>
-          $0.00 due today, cancel anytime
-        </p>
+        {showFootnote !== false && (
+          <p className={footnoteClass}>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={shieldClass}>
+              <path fillRule="evenodd" d="M12.516 2.17a.75.75 0 00-1.032 0 11.209 11.209 0 01-7.877 3.08.75.75 0 00-.722.515A12.74 12.74 0 002.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.75.75 0 00.374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 00-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08zm3.094 8.016a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clipRule="evenodd" />
+            </svg>
+            $0.00 due today, cancel anytime
+          </p>
+        )}
       </div>
     );
   }
@@ -186,6 +194,7 @@ export function PricingCards({
   onPlanCtaClick,
   checkoutEnabled = false,
   onCheckout,
+  showFootnote = true,
 }: PricingCardsProps) {
   const [yearly, setYearly] = useState(false);
   const accountMode = activePlan !== undefined;
@@ -325,6 +334,7 @@ export function PricingCards({
                 onCtaClick={onPlanCtaClick}
                 checkoutEnabled={checkoutEnabled}
                 onCheckout={onCheckout}
+                showFootnote={showFootnote}
               />
             </div>
           </div>
@@ -396,6 +406,7 @@ export function PricingCards({
                 onCtaClick={onPlanCtaClick}
                 checkoutEnabled={checkoutEnabled}
                 onCheckout={onCheckout}
+                showFootnote={showFootnote}
               />
             </div>
           </div>
@@ -408,7 +419,7 @@ export function PricingCards({
 export default function Pricing() {
   return (
     <section className="bg-base-200/30 overflow-hidden" id="pricing">
-      <PricingCards />
+      <PricingCards showFootnote={false} />
     </section>
   );
 }

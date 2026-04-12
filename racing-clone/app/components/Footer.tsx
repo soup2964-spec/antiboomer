@@ -21,7 +21,7 @@ export default function Footer() {
               <strong className="font-extrabold tracking-tight text-lg md:text-xl">Sponsorfi</strong>
             </Link>
             <p className="mt-3 text-sm text-base-content/80">
-              Find sponsors, send personalized outreach, and stay organized from one dashboard.
+              Sponsorfi helps racers find local businesses to sponsor them: search by city and ZIP, email leads with templates that drop in each business name and yours, and track campaigns in one place instead of spreadsheets.
             </p>
             <p className="mt-3 text-sm text-base-content/60">
               Copyright © 2026 - All rights reserved

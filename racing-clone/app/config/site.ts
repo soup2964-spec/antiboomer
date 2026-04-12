@@ -42,9 +42,9 @@ export const PRODUCT_HUNT_URL =
   process.env.NEXT_PUBLIC_PRODUCT_HUNT_URL?.trim() ||
   "https://www.producthunt.com";
 
-/** In-app help / docs link (sidebar + footer). Default: home FAQ section */
+/** In-app docs route; override with NEXT_PUBLIC_DOCS_URL for external docs. */
 export const DOCS_URL =
-  process.env.NEXT_PUBLIC_DOCS_URL?.trim() || "/#faq";
+  process.env.NEXT_PUBLIC_DOCS_URL?.trim() || "/dashboard/docs";
 
 /** X profile URL for “Stay updated”. Leave unset to hide that nav item. */
 export const SOCIAL_X_URL = process.env.NEXT_PUBLIC_SOCIAL_X_URL?.trim() || "";

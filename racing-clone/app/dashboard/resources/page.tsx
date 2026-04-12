@@ -1,24 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, CircleHelp, ExternalLink, FileText } from "lucide-react";
-import { DOCS_URL } from "@/app/config/site";
+import { BookOpen, CircleHelp, FileText } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Resources | Sponsorfi",
   description: "Guides, documentation, and help for Sponsorfi.",
 };
 
-function docsLinkProps() {
-  const external = /^https?:\/\//i.test(DOCS_URL);
-  if (external) {
-    return { href: DOCS_URL, external: true as const };
-  }
-  return { href: DOCS_URL, external: false as const };
-}
-
 export default function DashboardResourcesPage() {
-  const docs = docsLinkProps();
-
   return (
     <div className="p-3 sm:p-4 md:p-6 w-full max-w-full min-w-0 pb-24 md:pb-6">
       <div className="w-full max-w-3xl flex flex-col gap-8">
@@ -34,7 +23,7 @@ export default function DashboardResourcesPage() {
         <ul className="flex flex-col gap-2">
           <li>
             <Link
-              href="/growth-guide/content"
+              href="/dashboard/growth-guide"
               className="flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-4 py-3 shadow-sm transition-colors hover:border-primary/30 hover:bg-primary/5"
             >
               <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -47,38 +36,18 @@ export default function DashboardResourcesPage() {
             </Link>
           </li>
           <li>
-            {docs.external ? (
-              <a
-                href={docs.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-4 py-3 shadow-sm transition-colors hover:border-primary/30 hover:bg-primary/5"
-              >
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <FileText className="size-5" aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="font-medium text-base-content flex items-center gap-1.5">
-                    Docs
-                    <ExternalLink className="size-3.5 opacity-50 shrink-0" aria-hidden />
-                  </span>
-                  <span className="text-xs text-base-content/55">Product documentation</span>
-                </span>
-              </a>
-            ) : (
-              <Link
-                href={docs.href}
-                className="flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-4 py-3 shadow-sm transition-colors hover:border-primary/30 hover:bg-primary/5"
-              >
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <FileText className="size-5" aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="font-medium text-base-content block">Docs</span>
-                  <span className="text-xs text-base-content/55">Product documentation</span>
-                </span>
-              </Link>
-            )}
+            <Link
+              href="/dashboard/docs"
+              className="flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-4 py-3 shadow-sm transition-colors hover:border-primary/30 hover:bg-primary/5"
+            >
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <FileText className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="font-medium text-base-content block">Docs</span>
+                <span className="text-xs text-base-content/55">Product documentation</span>
+              </span>
+            </Link>
           </li>
           <li>
             <Link

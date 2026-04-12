@@ -28,7 +28,7 @@ import {
   Library,
   Activity,
 } from "lucide-react";
-import { DOCS_URL, SOCIAL_X_URL, supportMailtoHref } from "@/app/config/site";
+import { SOCIAL_X_URL, supportMailtoHref } from "@/app/config/site";
 import { CustomerSupportDialog } from "@/app/components/dashboard/CustomerSupportDialog";
 import { useFindEmailsSearch } from "@/app/contexts/FindEmailsSearchContext";
 import { useSubscriptionPlan } from "@/app/hooks/useSubscriptionPlan";
@@ -283,10 +283,6 @@ export default function DashboardShell({
     onSearch: handleFindSponsorsSearch,
     searching,
   };
-
-  const docsNavClass =
-    "group flex items-center gap-2 px-2 h-8 rounded text-sm font-medium transition-colors hover:bg-base-200/50 text-base-content hover:text-base-content w-full";
-  const docsIsExternal = /^https?:\/\//i.test(DOCS_URL);
 
   useEffect(() => {
     if (findSponsorsMobileNavBump === 0) return;
@@ -557,31 +553,22 @@ export default function DashboardShell({
                 <span className="truncate">Stay updated</span>
               </Link>
             ) : null}
-            <Link
-              href="/growth-guide/content"
-              onClick={closeMobile}
-              className="group flex items-center gap-2 px-2 h-8 rounded text-sm font-medium transition-colors hover:bg-base-200/50 text-base-content hover:text-base-content w-full"
+            <NavLink
+              href="/dashboard/growth-guide"
+              icon={BookOpen}
+              active={pathname === "/dashboard/growth-guide"}
+              onNavigate={closeMobile}
             >
-              <BookOpen className="size-4 flex-shrink-0" />
-              <span className="truncate">Growth guide</span>
-            </Link>
-            {docsIsExternal ? (
-              <a
-                href={DOCS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={closeMobile}
-                className={docsNavClass}
-              >
-                <FileText className="size-4 flex-shrink-0" />
-                <span className="truncate">Docs</span>
-              </a>
-            ) : (
-              <Link href={DOCS_URL} onClick={closeMobile} className={docsNavClass}>
-                <FileText className="size-4 flex-shrink-0" />
-                <span className="truncate">Docs</span>
-              </Link>
-            )}
+              Growth guide
+            </NavLink>
+            <NavLink
+              href="/dashboard/docs"
+              icon={FileText}
+              active={pathname === "/dashboard/docs"}
+              onNavigate={closeMobile}
+            >
+              Docs
+            </NavLink>
           </NavGroup>
         </nav>
 

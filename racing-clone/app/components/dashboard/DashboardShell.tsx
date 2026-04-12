@@ -32,7 +32,11 @@ import { SOCIAL_X_URL, supportMailtoHref } from "@/app/config/site";
 import { CustomerSupportDialog } from "@/app/components/dashboard/CustomerSupportDialog";
 import { useFindEmailsSearch } from "@/app/contexts/FindEmailsSearchContext";
 import { useSubscriptionPlan } from "@/app/hooks/useSubscriptionPlan";
-import { clerkAvatarInitial, clerkPrimaryEmail } from "@/app/lib/clerkUserDisplay";
+import {
+  clerkAvatarInitial,
+  clerkDisplayName,
+  clerkPrimaryEmail,
+} from "@/app/lib/clerkUserDisplay";
 
 function NavGroup({
   label,
@@ -256,8 +260,10 @@ export default function DashboardShell({
   const { signOut } = useClerk();
 
   const primaryEmail = clerkPrimaryEmail(user);
-  /** Sidebar shows the same email used for Clerk sign-in. */
-  const sidebarEmailLine = !userLoaded ? "…" : primaryEmail || "—";
+  /** Account chip: show display name from Clerk (updates after Manage account); fall back to email. */
+  const sidebarAccountTitleLine = !userLoaded
+    ? "…"
+    : clerkDisplayName(user) || primaryEmail || "—";
   const planSubtitle = plan === "free" ? planLabel : `${planLabel} plan`;
   const profileImageUrl = user?.imageUrl?.trim() || null;
 
@@ -593,8 +599,15 @@ export default function DashboardShell({
               )}
             </div>
             <div className="flex flex-col items-start flex-1 min-w-0">
-              <span className="text-sm font-medium truncate w-full" title={primaryEmail || undefined}>
-                {sidebarEmailLine}
+              <span
+                className="text-sm font-medium truncate w-full"
+                title={
+                  userLoaded && primaryEmail
+                    ? [sidebarAccountTitleLine, primaryEmail].filter(Boolean).join(" · ")
+                    : undefined
+                }
+              >
+                {sidebarAccountTitleLine}
               </span>
               <span className="text-xs text-base-content/60 truncate w-full">{planSubtitle}</span>
             </div>

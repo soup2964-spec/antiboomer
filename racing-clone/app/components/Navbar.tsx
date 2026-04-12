@@ -38,35 +38,9 @@ export default function Navbar() {
 
         <div className="hidden md:flex md:justify-center md:gap-6 md:items-center">
           <Link href="/#pricing" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Pricing">Pricing</Link>
-          <Link href="/#testimonials" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Reviews">Reviews</Link>
           <Link href="/#features" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Features">Features</Link>
-          <Link href="/#platforms" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Platforms">Platforms</Link>
           <Link href="/#faq" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="FAQ">FAQ</Link>
-          <Link href="/blog" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Blog">Blog</Link>
-          <div className="dropdown dropdown-hover">
-            <div tabIndex={0} role="button" className="text-sm text-base-content/70 hover:text-base-content transition-colors cursor-pointer">
-              Tools
-              <svg className="w-3 h-3 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m19 9-7 7-7-7" />
-              </svg>
-            </div>
-            <ul tabIndex={0} className="dropdown-content menu bg-base-100 rounded-box z-[1] w-60 p-2 shadow-lg border border-base-200">
-              <li>
-                <Link href="/tools" className="flex flex-col items-start py-2">
-                  <span className="font-medium text-base-content">Free Tools</span>
-                  <span className="text-xs text-base-content/70">All free social media tools</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/growth-guide" className="flex flex-col items-start py-2">
-                  <span className="font-medium text-base-content">Growth Guide</span>
-                  <span className="text-xs text-base-content/70">Free organic growth system</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
           <Link href="/#api" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="API">API</Link>
-          <Link href="https://billing.stripe.com/p/login/00g28WfgQ9GnfL2288" className="text-sm text-base-content/70 hover:text-base-content transition-colors" title="Billing">Billing</Link>
         </div>
 
         <div className="hidden md:flex md:flex-1" />
@@ -97,20 +71,9 @@ export default function Navbar() {
             <div className="py-4">
               <div className="flex flex-col gap-y-3 items-start">
                 <Link href="/#pricing" className="text-base font-medium text-base-content hover:text-primary transition-colors duration-200" title="Pricing" onClick={() => setMobileOpen(false)}>Pricing</Link>
-                <Link href="/#testimonials" className="text-base font-medium text-base-content hover:text-primary transition-colors duration-200" title="Reviews" onClick={() => setMobileOpen(false)}>Reviews</Link>
                 <Link href="/#features" className="text-base font-medium text-base-content hover:text-primary transition-colors duration-200" title="Features" onClick={() => setMobileOpen(false)}>Features</Link>
-                <Link href="/#platforms" className="text-base font-medium text-base-content hover:text-primary transition-colors duration-200" title="Platforms" onClick={() => setMobileOpen(false)}>Platforms</Link>
                 <Link href="/#faq" className="text-base font-medium text-base-content hover:text-primary transition-colors duration-200" title="FAQ" onClick={() => setMobileOpen(false)}>FAQ</Link>
-                <Link href="/blog" className="text-base font-medium text-base-content hover:text-primary transition-colors duration-200" title="Blog" onClick={() => setMobileOpen(false)}>Blog</Link>
-                <div className="w-full">
-                  <div className="text-base font-medium text-base-content mb-2">Tools</div>
-                  <div className="ml-4 flex flex-col gap-y-2">
-                    <Link href="/tools" className="text-sm text-base-content/80 hover:text-base-content transition-colors duration-200" onClick={() => setMobileOpen(false)}>Free Tools</Link>
-                    <Link href="/growth-guide" className="text-sm text-base-content/80 hover:text-base-content transition-colors duration-200" onClick={() => setMobileOpen(false)}>Growth Guide</Link>
-                  </div>
-                </div>
                 <Link href="/#api" className="text-base font-medium text-base-content hover:text-primary transition-colors duration-200" title="API" onClick={() => setMobileOpen(false)}>API</Link>
-                <Link href="https://billing.stripe.com/p/login/00g28WfgQ9GnfL2288" className="text-base font-medium text-base-content hover:text-primary transition-colors duration-200" title="Billing" onClick={() => setMobileOpen(false)}>Billing</Link>
               </div>
             </div>
             <div className="divider"></div>

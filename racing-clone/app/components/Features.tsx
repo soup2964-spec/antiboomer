@@ -141,7 +141,7 @@ export default function Features() {
             </svg>
           }
           title={<>Manage sponsors <span className="text-primary">efficiently</span></>}
-          description="See every outreach campaign in one place—active sends, follow-ups, and results—so you can track progress and stay organized without juggling spreadsheets or inboxes."
+          description="See every outreach campaign in one place and sort by active sends, follow-ups, and results. Track progress and stay organized without juggling spreadsheets or inboxes."
           cta1={{ label: "Get started", href: "/signin" }}
           cta2={{ label: "See pricing", href: "#pricing" }}
           visual={<DemoVisual />}

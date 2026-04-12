@@ -324,7 +324,7 @@ export default function CustomSignInForm() {
             />
           </div>
           <p className="text-sm text-base-content/60">
-            We&apos;ll email you a one-time code. No password needed. Delivery is from Clerk’s mail servers—often instant, but some inboxes delay a minute or hide it under Promotions or spam.
+            We&apos;ll email you a one-time code. No password needed.
           </p>
           <button
             type="submit"

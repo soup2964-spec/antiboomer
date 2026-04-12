@@ -112,7 +112,7 @@ export default function Features() {
             </svg>
           }
           title={<>Find business emails <span className="text-primary">instantly</span></>}
-          description="Publish everywhere in 30 seconds, not 30 minutes. Manage all your personal and brand accounts without switching back and forth. Connect your social media accounts and publish your content across all platforms with a single click - no learning curve required."
+          description="Enter your city and ZIP code and get an instant list of local businesses you can reach out to for racing sponsorship. No more guessing who to contact—see nearby companies with the context you need to start real conversations from the track to the inbox."
           cta1={{ label: "Start posting", href: "/signin" }}
           cta2={{ label: "View platforms", href: "#platforms" }}
           visual={<CrossPostingVisual />}

@@ -341,7 +341,7 @@ export default function CustomSignUpForm() {
             />
           </div>
           <p className="text-sm text-base-content/60">
-            We&apos;ll email you a one-time code to confirm your address. No password needed. Messages come from Clerk’s infrastructure; some providers take a minute or filter into Promotions/spam.
+            We&apos;ll email you a one-time code to confirm your address. No password needed.
           </p>
           <button
             type="submit"

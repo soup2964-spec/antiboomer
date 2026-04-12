@@ -15,15 +15,28 @@ export default function FounderStory() {
               <h2 className="text-2xl md:text-3xl font-bold mb-2">Hi from the Sponsorfi team</h2>
               <div className="space-y-4 text-lg md:text-xl leading-relaxed text-base-content/80 text-left">
                 <p>
-                  we&apos;re a group of <span className="font-semibold text-base-content">passionate sim racers</span> who want to race in person for real.<br /><br />
-                  but when we started chasing sponsors, we saw there was <span className="font-semibold text-base-content">no reliable way</span> to consistently find and contact the right businesses.<br /><br />
-                  most agencies were either slow, unclear, or simply <span className="font-semibold text-base-content">too expensive</span> for independent drivers and small teams.<br /><br />
-                  we kept hearing the same thing from other racers: “i know i can represent a brand well, i just don&apos;t know who to contact or how to reach them at scale.”<br /><br />
-                  that&apos;s when we decided to stop waiting for a better option and build one ourselves.<br /><br />
-                  Sponsorfi helps you find relevant business contacts, organize outreach, and move from “maybe someday” to a real sponsorship conversation faster.<br /><br />
-                  our mission is simple: make sponsorship outreach <span className="font-semibold text-base-content">accessible, affordable, and reliable</span> for every serious racer, not just drivers with big budgets.<br /><br />
-                  we&apos;re building this for the community we come from, and we&apos;re improving it every week based on feedback from racers using it right now.<br /><br />
-                  if you&apos;re trying to get on track and need sponsorship support, click the button below and <span className="font-bold text-primary">try it now</span>.
+                  We&apos;re a group of passionate racers who love motorsports but lack the funding to go racing in real life.
+                </p>
+                <p>
+                  When we started chasing sponsors, we saw there was no reliable way to consistently find and contact the right businesses.
+                </p>
+                <p>
+                  We kept hearing the same thing from other racers: &ldquo;Raising sponsorship is impossible just give up and focus on sim racing&rdquo;
+                </p>
+                <p>
+                  That&apos;s when we decided to stop waiting for a better option and build one ourselves.
+                </p>
+                <p>
+                  Sponsorfi helps you find relevant business contacts, organize outreach, and move from &ldquo;maybe someday&rdquo; to a real sponsorship conversation faster.
+                </p>
+                <p>
+                  Our mission is simple: make sponsorship outreach accessible, affordable, and reliable for every serious racer, not just drivers with big budgets.
+                </p>
+                <p>
+                  We&apos;re building this for the community we come from, and we&apos;re improving it every week based on feedback from racers using it right now.
+                </p>
+                <p>
+                  If you&apos;re trying to get on track and need sponsorship support, click the button below and try it now.
                 </p>
                 <div className="flex justify-center">
                   <Link href="/signin" className="btn btn-primary btn-lg rounded-full px-8 mt-4">

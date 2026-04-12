@@ -1,19 +1,24 @@
 import { Suspense } from "react";
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import DashboardShell from "@/app/components/dashboard/DashboardShell";
 import { CampaignOutreachProvider } from "@/app/contexts/CampaignOutreachContext";
 import { ConnectedEmailsProvider } from "@/app/contexts/ConnectedEmailsContext";
 import { FindEmailsSearchProvider } from "@/app/contexts/FindEmailsSearchContext";
 import { SavedEmailListsProvider } from "@/app/contexts/SavedEmailListsContext";
+import { clerkPrimaryEmail } from "@/app/lib/clerkUserDisplay";
 import { getSupabaseAdmin } from "@/app/lib/supabase/admin";
 import { isSubscriptionPlanTier } from "@/app/lib/subscriptionPlan";
+import { effectiveSubscriptionTier } from "@/app/lib/subscriptionFullAccess";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { userId } = await auth();
   if (!userId) {
     redirect("/signin");
   }
+
+  const user = await currentUser();
+  const primaryEmail = clerkPrimaryEmail(user);
 
   const supabase = getSupabaseAdmin();
   if (!supabase) {
@@ -27,7 +32,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     .eq("clerk_user_id", userId)
     .maybeSingle();
 
-  const tier = isSubscriptionPlanTier(data?.plan_tier) ? data.plan_tier : "free";
+  const dbTier = isSubscriptionPlanTier(data?.plan_tier) ? data.plan_tier : "free";
+  const tier = effectiveSubscriptionTier(dbTier, primaryEmail);
   if (tier === "free") {
     redirect("/onboarding?checkout=required");
   }

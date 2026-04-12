@@ -24,15 +24,24 @@ function InfoIcon({ tip, compact }: { tip: string; compact?: boolean }) {
   );
 }
 
-/** Shared feature list for Amateur and Pro pricing cards. */
-const planFeatures: { text: ReactNode; tip?: string }[] = [
-  { text: <><span className="font-bold">200 business email lookups</span></> },
+/** Shared bullets below the lookup count (Amateur vs Pro differ on first line only). */
+const planFeaturesShared: { text: ReactNode; tip?: string }[] = [
   { text: "Automated email outreach" },
   { text: "Custom location ZIP code and niche search" },
   { text: "Inbox protection" },
   { text: "Live analytics tracking" },
   { text: "Custom Sponsor templates" },
   { text: "Human support" },
+];
+
+const amateurPlanFeatures: { text: ReactNode; tip?: string }[] = [
+  { text: <><span className="font-bold">200 business email lookups</span></> },
+  ...planFeaturesShared,
+];
+
+const proPlanFeatures: { text: ReactNode; tip?: string }[] = [
+  { text: <><span className="font-bold">400 business email lookups</span></> },
+  ...planFeaturesShared,
 ];
 
 export type PricingCardsProps = {
@@ -300,7 +309,7 @@ export function PricingCards({
               <ul
                 className={`leading-relaxed flex-1 ${compact ? "space-y-1 text-xs" : "space-y-2.5 text-base"}`}
               >
-                {planFeatures.map((f, i) => (
+                {amateurPlanFeatures.map((f, i) => (
                   <li key={i} className={`flex ${compact ? "items-start gap-1.5" : "items-center gap-2"}`}>
                     <CheckIcon compact={compact} />
                     <span>{f.text}</span>
@@ -371,7 +380,7 @@ export function PricingCards({
               <ul
                 className={`leading-relaxed flex-1 ${compact ? "space-y-1 text-xs" : "space-y-2.5 text-base"}`}
               >
-                {planFeatures.map((f, i) => (
+                {proPlanFeatures.map((f, i) => (
                   <li key={i} className={`flex ${compact ? "items-start gap-1.5" : "items-center gap-2"}`}>
                     <CheckIcon compact={compact} />
                     <span>{f.text}</span>

@@ -1,6 +1,8 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { clerkPrimaryEmail } from "@/app/lib/clerkUserDisplay";
 import { isSubscriptionPlanTier } from "@/app/lib/subscriptionPlan";
+import { effectiveSubscriptionTier } from "@/app/lib/subscriptionFullAccess";
 import { getSupabaseAdmin } from "@/app/lib/supabase/admin";
 import { ensureUnpaidTrialStarted } from "@/app/lib/userTrial";
 
@@ -9,6 +11,9 @@ export async function GET() {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const user = await currentUser();
+  const primaryEmail = clerkPrimaryEmail(user);
 
   await ensureUnpaidTrialStarted(userId);
 
@@ -32,7 +37,8 @@ export async function GET() {
   }
 
   const plan = data?.plan_tier;
-  const tier = isSubscriptionPlanTier(plan) ? plan : "free";
+  const dbTier = isSubscriptionPlanTier(plan) ? plan : "free";
+  const tier = effectiveSubscriptionTier(dbTier, primaryEmail);
   const hasStripeSubscription =
     typeof data?.stripe_subscription_id === "string" && data.stripe_subscription_id.length > 0;
 

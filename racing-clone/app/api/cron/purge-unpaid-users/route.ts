@@ -8,6 +8,7 @@ import {
   unpaidPurgeGraceMinutes,
   type UserSubscriptionPurgeRow,
 } from "@/app/lib/purgeUnpaidUser";
+import { emailHasSubscriptionFullAccess } from "@/app/lib/subscriptionFullAccess";
 import { clerkClient } from "@clerk/nextjs/server";
 
 function authorizeCron(req: Request): boolean {
@@ -91,6 +92,7 @@ async function runPurge(req: Request) {
     if (!fr.trial_started_at || fr.trial_started_at >= cutoffIso) continue;
 
     const email = await fetchPrimaryEmail(row.clerk_user_id);
+    if (emailHasSubscriptionFullAccess(email)) continue;
 
     try {
       await appendUnpaidPurgeLog({

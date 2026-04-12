@@ -156,7 +156,7 @@ export default function Features() {
             </svg>
           }
           title={<>Create sponsor proposals <span className="text-primary">easily</span></>}
-          description="Proven email templates to quickly create high-converting outreach for your sponsorship campaigns. The tool automatically pulls each business name and drops your name into the email so every send reads personal—without manual mail merge."
+          description="Proven email templates to quickly create high-converting outreach for your sponsorship campaigns. Sponsorfi automatically pulls each business name and drops your name into the email so every send reads personal."
           cta1={{ label: "Try templates", href: "/signin" }}
           cta2={{ label: "View Examples", href: "#" }}
           visual={<DemoVisual />}

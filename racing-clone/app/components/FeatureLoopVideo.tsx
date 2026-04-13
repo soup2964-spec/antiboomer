@@ -45,7 +45,7 @@ export default function FeatureLoopVideo({
   if (failed) {
     return (
       <div className="flex-1 w-full flex items-center justify-center">
-        <div className="relative rounded-3xl bg-gradient-to-br from-primary/5 via-base-200/40 to-base-200/60 p-10 max-w-lg w-full border border-base-200/40 min-h-[220px] flex flex-col items-center justify-center text-center">
+        <div className="relative rounded-3xl bg-gradient-to-br from-primary/5 via-base-200/40 to-base-200/60 max-w-lg w-full aspect-video min-h-[200px] border border-base-200/40 flex flex-col items-center justify-center text-center px-4">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -72,21 +72,19 @@ export default function FeatureLoopVideo({
 
   return (
     <div ref={containerRef} className="flex-1 w-full flex items-center justify-center">
-      <div className="relative rounded-3xl bg-gradient-to-br from-base-200/20 via-base-200/30 to-base-200/40 p-8 max-w-lg w-full border border-base-200/40">
-        <div className="rounded-2xl overflow-hidden border-2 border-base-300 bg-base-100">
-          <video
-            ref={videoRef}
-            src={src}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-            className="w-full aspect-video object-cover"
-            aria-label={placeholderLabel}
-            onError={() => setFailed(true)}
-          />
-        </div>
+      <div className="relative w-full max-w-lg aspect-video min-h-[200px] rounded-3xl overflow-hidden border border-base-200/40 bg-base-200/30 shadow-sm">
+        <video
+          ref={videoRef}
+          src={src}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          className="absolute inset-0 h-full w-full object-cover"
+          aria-label={placeholderLabel}
+          onError={() => setFailed(true)}
+        />
       </div>
     </div>
   );

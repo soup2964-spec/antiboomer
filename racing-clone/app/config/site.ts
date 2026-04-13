@@ -26,9 +26,33 @@ export const SITE_URL = resolvePublicSiteUrl();
 /** Public API reference (e.g. Swagger). Empty hides “View API Docs” on marketing. */
 export const API_DOCS_URL = process.env.NEXT_PUBLIC_API_DOCS_URL?.trim() || "";
 
-/** Optional marketing video for feature rows (webm/mp4 URL). Empty uses on-page placeholder. */
-export const FEATURE_DEMO_VIDEO_URL =
-  process.env.NEXT_PUBLIC_FEATURE_DEMO_VIDEO_URL?.trim() || "";
+/**
+ * Feature row loop videos (local `/videos/*.mp4` or absolute CDN URLs).
+ * Add files under `public/videos/` with these default names, or override via env.
+ */
+export type FeatureVideoSlot =
+  | "emailOutreach"
+  | "scheduling"
+  | "sponsorManagement"
+  | "emailTemplates";
+
+const FEATURE_VIDEO_DEFAULTS: Record<FeatureVideoSlot, string> = {
+  emailOutreach: "/videos/email-outreach.mp4",
+  scheduling: "/videos/scheduling.mp4",
+  sponsorManagement: "/videos/sponsor-management.mp4",
+  emailTemplates: "/videos/email-templates.mp4",
+};
+
+const FEATURE_VIDEO_ENV: Record<FeatureVideoSlot, string | undefined> = {
+  emailOutreach: process.env.NEXT_PUBLIC_FEATURE_VIDEO_EMAIL_OUTREACH?.trim(),
+  scheduling: process.env.NEXT_PUBLIC_FEATURE_VIDEO_SCHEDULING?.trim(),
+  sponsorManagement: process.env.NEXT_PUBLIC_FEATURE_VIDEO_SPONSOR_MANAGEMENT?.trim(),
+  emailTemplates: process.env.NEXT_PUBLIC_FEATURE_VIDEO_TEMPLATES?.trim(),
+};
+
+export function featureVideoUrl(slot: FeatureVideoSlot): string {
+  return FEATURE_VIDEO_ENV[slot] || FEATURE_VIDEO_DEFAULTS[slot];
+}
 
 /** Footer “Affiliates” — omit link when unset */
 export const AFFILIATES_URL = process.env.NEXT_PUBLIC_AFFILIATES_URL?.trim() || "";

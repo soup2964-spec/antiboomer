@@ -1,18 +1,6 @@
 import Link from "next/link";
-import { FEATURE_DEMO_VIDEO_URL } from "@/app/config/site";
-
-function CrossPostingVisual() {
-  return (
-    <div className="flex-1 w-full flex items-center justify-center">
-      <div className="relative rounded-3xl bg-gradient-to-br from-primary/5 via-base-200/40 to-base-200/60 p-10 max-w-lg w-full border border-base-200/40 min-h-[220px] flex flex-col items-center justify-center text-center">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-14 h-14 text-primary/40 mb-3" aria-hidden>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-        </svg>
-        <p className="text-sm font-medium text-base-content/60">Email outreach workspace</p>
-      </div>
-    </div>
-  );
-}
+import FeatureLoopVideo from "@/app/components/FeatureLoopVideo";
+import { featureVideoUrl } from "@/app/config/site";
 
 interface FeatureProps {
   badge: string;
@@ -58,48 +46,6 @@ function FeatureSection({ badge, icon, title, description, cta1, cta2, visual, r
   );
 }
 
-function VideoVisual({ src }: { src: string }) {
-  return (
-    <div className="flex-1 w-full flex items-center justify-center">
-      <div className="relative rounded-3xl bg-gradient-to-br from-base-200/20 via-base-200/30 to-base-200/40 p-8 max-w-lg w-full border border-base-200/40">
-        <div className="rounded-2xl overflow-hidden border-2 border-base-300 bg-base-100">
-          <video
-            src={src}
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full aspect-video object-cover"
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Shown when no hosted demo video URL is configured (avoids third-party assets). */
-function FeatureDemoPlaceholder() {
-  return (
-    <div className="flex-1 w-full flex items-center justify-center">
-      <div className="relative rounded-3xl bg-gradient-to-br from-primary/5 via-base-200/40 to-base-200/60 p-10 max-w-lg w-full border border-base-200/40 min-h-[220px] flex flex-col items-center justify-center text-center">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-14 h-14 text-primary/40 mb-3" aria-hidden>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-        </svg>
-        <p className="text-sm font-medium text-base-content/60">Scheduling &amp; content</p>
-        <p className="text-xs text-base-content/40 mt-1 max-w-[240px]">Add NEXT_PUBLIC_FEATURE_DEMO_VIDEO_URL to show your product demo here.</p>
-      </div>
-    </div>
-  );
-}
-
-function DemoVisual() {
-  return FEATURE_DEMO_VIDEO_URL ? (
-    <VideoVisual src={FEATURE_DEMO_VIDEO_URL} />
-  ) : (
-    <FeatureDemoPlaceholder />
-  );
-}
-
 export default function Features() {
   return (
     <section className="bg-base-100" id="features">
@@ -115,7 +61,13 @@ export default function Features() {
           description="Enter your city and ZIP code and get an instant list of local businesses you can reach out to for racing sponsorship. Stop guessing about which companies to contact and start real conversations that will get you out on track."
           cta1={{ label: "Find Emails", href: "/signin" }}
           cta2={{ label: "View platforms", href: "/create-account" }}
-          visual={<CrossPostingVisual />}
+          visual={
+            <FeatureLoopVideo
+              src={featureVideoUrl("emailOutreach")}
+              placeholderLabel="Email outreach workspace"
+              placeholderHint='Add public/videos/email-outreach.mp4 or set NEXT_PUBLIC_FEATURE_VIDEO_EMAIL_OUTREACH.'
+            />
+          }
         />
 
         <FeatureSection
@@ -130,7 +82,13 @@ export default function Features() {
           description="Plan your Sponsorship strategy ahead of time. Schedule emails and customize your outreach perfectly per business. Queue up your emails and let Sponsorfi handle the rest."
           cta1={{ label: "Start scheduling", href: "/signin" }}
           cta2={{ label: "View demo", href: "/create-account" }}
-          visual={<DemoVisual />}
+          visual={
+            <FeatureLoopVideo
+              src={featureVideoUrl("scheduling")}
+              placeholderLabel="Scheduling & content"
+              placeholderHint='Add public/videos/scheduling.mp4 or set NEXT_PUBLIC_FEATURE_VIDEO_SCHEDULING.'
+            />
+          }
         />
 
         <FeatureSection
@@ -144,7 +102,13 @@ export default function Features() {
           description="See every outreach campaign in one place and sort by active sends, follow-ups, and results. Track progress and stay organized without juggling spreadsheets or inboxes."
           cta1={{ label: "Get started", href: "/signin" }}
           cta2={{ label: "See pricing", href: "/create-account" }}
-          visual={<DemoVisual />}
+          visual={
+            <FeatureLoopVideo
+              src={featureVideoUrl("sponsorManagement")}
+              placeholderLabel="Sponsor & campaign overview"
+              placeholderHint='Add public/videos/sponsor-management.mp4 or set NEXT_PUBLIC_FEATURE_VIDEO_SPONSOR_MANAGEMENT.'
+            />
+          }
         />
 
         <FeatureSection
@@ -159,7 +123,13 @@ export default function Features() {
           description="Proven email templates to quickly create high-converting outreach for your sponsorship campaigns. Sponsorfi automatically pulls each business name and drops your name into the email so every send reads personal."
           cta1={{ label: "Try templates", href: "/signin" }}
           cta2={{ label: "View Examples", href: "/create-account" }}
-          visual={<DemoVisual />}
+          visual={
+            <FeatureLoopVideo
+              src={featureVideoUrl("emailTemplates")}
+              placeholderLabel="Templates & personalization"
+              placeholderHint='Add public/videos/email-templates.mp4 or set NEXT_PUBLIC_FEATURE_VIDEO_TEMPLATES.'
+            />
+          }
         />
       </div>
     </section>

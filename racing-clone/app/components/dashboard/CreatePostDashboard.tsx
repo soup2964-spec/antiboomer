@@ -70,6 +70,10 @@ export default function CreatePostDashboard() {
     searching,
     setSearching,
     resultsResetTick,
+    lastFetchedSearchNonce,
+    setLastFetchedSearchNonce,
+    findSponsorsCachedLeads,
+    setFindSponsorsCachedLeads,
   } = useFindEmailsSearch();
   const { addList, lists } = useSavedEmailLists();
   const excludeEmails = useMemo(
@@ -100,10 +104,23 @@ export default function CreatePostDashboard() {
     setSearchError("");
   }, [resultsResetTick]);
 
+  /** Restore table after navigating back to this page (rows are local state; cache lives in context). */
+  useEffect(() => {
+    if (searchNonce === 0) return;
+    if (searchNonce !== lastFetchedSearchNonce) return;
+    if (findSponsorsCachedLeads.length === 0) return;
+    setRows((prev) => (prev.length === 0 ? findSponsorsCachedLeads : prev));
+  }, [searchNonce, lastFetchedSearchNonce, findSponsorsCachedLeads]);
+
   useEffect(() => {
     if (searchNonce === 0) return;
     const params = lastSearchParams;
     if (!params) return;
+
+    /** Same search already finished — avoids re-fetch when this component remounts (e.g. Lists → Find Sponsors). */
+    if (searchNonce === lastFetchedSearchNonce) {
+      return;
+    }
 
     setSearching(true);
     setSelected(new Set());
@@ -111,8 +128,10 @@ export default function CreatePostDashboard() {
 
     if (!params.city.trim() || !params.zipCode.trim()) {
       setRows([]);
+      setFindSponsorsCachedLeads([]);
       setSearchError("Enter both city and ZIP in the Find Sponsors panel.");
       setSearching(false);
+      setLastFetchedSearchNonce(searchNonce);
       return;
     }
 
@@ -146,6 +165,7 @@ export default function CreatePostDashboard() {
         if (!res.ok) {
           if (!cancelled) {
             setRows([]);
+            setFindSponsorsCachedLeads([]);
             setSearchError(errMsg);
           }
           return;
@@ -162,6 +182,7 @@ export default function CreatePostDashboard() {
 
         if (!cancelled) {
           setRows(leads);
+          setFindSponsorsCachedLeads(leads);
           if (leads.length === 0) {
             setSearchError(
               apiMessage ||
@@ -173,11 +194,13 @@ export default function CreatePostDashboard() {
         if (e instanceof Error && e.name === "AbortError") return;
         if (!cancelled) {
           setRows([]);
+          setFindSponsorsCachedLeads([]);
           setSearchError("Network error. Check your connection and try again.");
         }
       } finally {
         if (!cancelled) {
           setSearching(false);
+          setLastFetchedSearchNonce(searchNonce);
         }
       }
     })();
@@ -186,7 +209,14 @@ export default function CreatePostDashboard() {
       cancelled = true;
       controller.abort();
     };
-  }, [searchNonce, lastSearchParams, setSearching]);
+  }, [
+    searchNonce,
+    lastSearchParams,
+    lastFetchedSearchNonce,
+    setSearching,
+    setLastFetchedSearchNonce,
+    setFindSponsorsCachedLeads,
+  ]);
 
   const toggleOne = useCallback((id: string) => {
     setSelected((prev) => {

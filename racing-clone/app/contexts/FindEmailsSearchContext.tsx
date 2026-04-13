@@ -10,6 +10,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
+import type { LeadRow } from "@/app/types/emailList";
 
 export type FindSponsorsSearchParams = {
   city: string;
@@ -38,6 +39,15 @@ type FindEmailsSearchContextValue = {
    * the Find Sponsors filters (inside the nav) are reachable.
    */
   findSponsorsMobileNavBump: number;
+  /**
+   * Nonce for which Find Sponsors has already finished its client fetch (success or error).
+   * Prevents re-running the search when `CreatePostDashboard` remounts after navigation (e.g. Lists → back).
+   */
+  lastFetchedSearchNonce: number;
+  setLastFetchedSearchNonce: (n: number) => void;
+  /** Last completed Find Sponsors result rows (survives `CreatePostDashboard` unmount when navigating away). */
+  findSponsorsCachedLeads: LeadRow[];
+  setFindSponsorsCachedLeads: Dispatch<SetStateAction<LeadRow[]>>;
 };
 
 const FindEmailsSearchContext =
@@ -51,6 +61,8 @@ export function FindEmailsSearchProvider({ children }: { children: ReactNode }) 
   const [findSponsorsPanelOpen, setFindSponsorsPanelOpen] = useState(false);
   const [resultsResetTick, setResultsResetTick] = useState(0);
   const [findSponsorsMobileNavBump, setFindSponsorsMobileNavBump] = useState(0);
+  const [lastFetchedSearchNonce, setLastFetchedSearchNonce] = useState(0);
+  const [findSponsorsCachedLeads, setFindSponsorsCachedLeads] = useState<LeadRow[]>([]);
 
   const requestSearch = useCallback((params: FindSponsorsSearchParams) => {
     setLastSearchParams(params);
@@ -61,6 +73,8 @@ export function FindEmailsSearchProvider({ children }: { children: ReactNode }) 
     setLastSearchParams(null);
     setSearchNonce(0);
     setSearching(false);
+    setLastFetchedSearchNonce(0);
+    setFindSponsorsCachedLeads([]);
     setResultsResetTick((t) => t + 1);
     setFindSponsorsMobileNavBump((t) => t + 1);
     setFindSponsorsPanelOpen(true);
@@ -78,6 +92,10 @@ export function FindEmailsSearchProvider({ children }: { children: ReactNode }) 
       resetFindSponsorsSession,
       resultsResetTick,
       findSponsorsMobileNavBump,
+      lastFetchedSearchNonce,
+      setLastFetchedSearchNonce,
+      findSponsorsCachedLeads,
+      setFindSponsorsCachedLeads,
     }),
     [
       searchNonce,
@@ -88,6 +106,8 @@ export function FindEmailsSearchProvider({ children }: { children: ReactNode }) 
       resetFindSponsorsSession,
       resultsResetTick,
       findSponsorsMobileNavBump,
+      lastFetchedSearchNonce,
+      findSponsorsCachedLeads,
     ],
   );
 

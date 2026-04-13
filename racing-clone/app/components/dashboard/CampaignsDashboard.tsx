@@ -56,12 +56,6 @@ export default function CampaignsDashboard() {
   const [draftName, setDraftName] = useState("");
   const [launching, setLaunching] = useState(false);
   const [launchError, setLaunchError] = useState<string | null>(null);
-  const [launchResult, setLaunchResult] = useState<{
-    sent: number;
-    failed: number;
-    skippedSuppressed: number;
-    attemptedCap: number;
-  } | null>(null);
 
   const startRename = () => {
     setDraftName(activeCampaignName);
@@ -111,7 +105,6 @@ export default function CampaignsDashboard() {
   const goLiveAndSendNow = async () => {
     if (!activeCampaignId || launching) return;
     setLaunchError(null);
-    setLaunchResult(null);
     setLaunching(true);
 
     const live = await setActiveCampaignOutreachLive(true);
@@ -134,20 +127,6 @@ export default function CampaignsDashboard() {
             ? (data as { error: string }).error
             : "Campaign is live, but first send could not start.";
         setLaunchError(errorMsg);
-      } else {
-        const payload = data as {
-          sent?: unknown;
-          failed?: unknown;
-          skippedSuppressed?: unknown;
-          attemptedCap?: unknown;
-        };
-        setLaunchResult({
-          sent: typeof payload.sent === "number" ? payload.sent : 0,
-          failed: typeof payload.failed === "number" ? payload.failed : 0,
-          skippedSuppressed:
-            typeof payload.skippedSuppressed === "number" ? payload.skippedSuppressed : 0,
-          attemptedCap: typeof payload.attemptedCap === "number" ? payload.attemptedCap : 0,
-        });
       }
     } catch {
       setLaunchError("Campaign is live, but first send could not start due to a network error.");
@@ -208,15 +187,30 @@ export default function CampaignsDashboard() {
                     : "This marks the campaign as live, sends the first email immediately, then automated dispatch continues every 30 minutes."}
                 </p>
               </div>
-              <button
-                type="button"
-                className={`btn gap-2 shrink-0 ${outreachLive ? "btn-success" : "btn-primary"}`}
-                onClick={goLiveAndSendNow}
-                disabled={!canGoLive || launching}
-              >
-                {launching ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Rocket className="size-4" aria-hidden />}
-                {outreachLive ? "Send next email now" : "Go live & send first email"}
-              </button>
+              {launching ? (
+                <button type="button" className="btn btn-primary gap-2 shrink-0" disabled>
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                  Going live…
+                </button>
+              ) : outreachLive ? (
+                <span
+                  className="inline-flex items-center justify-center gap-2 shrink-0 rounded-btn border border-transparent bg-success px-4 min-h-10 text-sm font-medium text-success-content"
+                  aria-label="Campaign is live"
+                >
+                  <CheckCircle2 className="size-4 shrink-0" aria-hidden />
+                  Live
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary gap-2 shrink-0"
+                  onClick={goLiveAndSendNow}
+                  disabled={!canGoLive}
+                >
+                  <Rocket className="size-4" aria-hidden />
+                  Go live & send first email
+                </button>
+              )}
             </div>
             {!canGoLive ? (
               <p className="mt-3 text-xs text-base-content/65">
@@ -225,13 +219,6 @@ export default function CampaignsDashboard() {
             ) : null}
             {launchError ? (
               <p className="mt-3 text-sm text-error">{launchError}</p>
-            ) : null}
-            {launchResult ? (
-              <p className="mt-3 text-sm text-success flex items-center gap-2">
-                <CheckCircle2 className="size-4 shrink-0" aria-hidden />
-                Live. Sent {launchResult.sent}, failed {launchResult.failed}, suppressed{" "}
-                {launchResult.skippedSuppressed} (attempted cap {launchResult.attemptedCap}).
-              </p>
             ) : null}
           </section>
         </div>

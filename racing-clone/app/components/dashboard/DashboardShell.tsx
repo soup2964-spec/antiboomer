@@ -240,13 +240,8 @@ export default function DashboardShell({
   const [city, setCity] = useState("");
   const [zipCode, setZipCode] = useState("");
   const [businessType, setBusinessType] = useState("");
-  const {
-    requestSearch,
-    searching,
-    findSponsorsPanelOpen,
-    setFindSponsorsPanelOpen,
-    findSponsorsMobileNavBump,
-  } = useFindEmailsSearch();
+  const { requestSearch, searching, findSponsorsMobileNavBump } =
+    useFindEmailsSearch();
 
   const handleFindSponsorsSearch = useCallback(() => {
     requestSearch({
@@ -271,13 +266,10 @@ export default function DashboardShell({
   const isCreate = pathname?.startsWith("/dashboard/create");
   const isLists = pathname === "/dashboard/lists";
 
-  const toggleFindEmailsMenu = () => {
-    setFindSponsorsPanelOpen((prev) => {
-      const next = !prev;
-      if (next) router.push("/dashboard/create");
-      return next;
-    });
-  };
+  const goToFindSponsors = useCallback(() => {
+    router.push("/dashboard/create");
+    setMobileOpen(false);
+  }, [router]);
 
   const filterPanelProps = {
     city,
@@ -421,9 +413,9 @@ export default function DashboardShell({
         <nav className="flex-1 flex flex-col gap-0.5 overflow-y-auto px-2 pt-2 pb-4">
           <button
             type="button"
-            onClick={toggleFindEmailsMenu}
+            onClick={goToFindSponsors}
             className={`w-full flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold rounded-md transition-colors mb-2 ${
-              findSponsorsPanelOpen
+              isCreate
                 ? "bg-primary/90 text-primary-content ring-2 ring-primary ring-offset-2 ring-offset-base-100"
                 : "bg-primary text-primary-content hover:bg-primary/90"
             }`}
@@ -432,7 +424,7 @@ export default function DashboardShell({
             <span>Find Sponsors</span>
           </button>
 
-          {findSponsorsPanelOpen && (
+          {isCreate && (
             <div className="md:hidden mb-2 -mt-1">
               <p className="text-sm font-medium text-base-content/70 px-1 mb-2">
                 Search filters
@@ -444,10 +436,7 @@ export default function DashboardShell({
           <NavGroup label="Create">
             <Link
               href="/dashboard/create"
-              onClick={(e) => {
-                e.preventDefault();
-                toggleFindEmailsMenu();
-              }}
+              onClick={closeMobile}
               className={`group flex items-center gap-2 px-2 h-8 rounded text-sm font-medium transition-colors w-full ${
                 pathname === "/dashboard/create"
                   ? "bg-base-200/60 text-base-content font-semibold"
@@ -658,7 +647,7 @@ export default function DashboardShell({
         </div>
       </aside>
 
-      {findSponsorsPanelOpen && (
+      {isCreate && (
         <div className="hidden md:flex flex-col w-56 shrink-0 border-r border-base-200 bg-base-100 h-screen overflow-y-auto overflow-x-hidden z-[999]">
           <div className="sticky top-0 z-10 shrink-0 border-b border-base-200 bg-base-100 px-3 py-3 sm:px-4">
             <h2 className="font-semibold text-base leading-tight tracking-tight">
@@ -697,10 +686,7 @@ export default function DashboardShell({
           </button>
           <Link
             href="/dashboard/create"
-            onClick={() => {
-              setFindSponsorsPanelOpen(true);
-              closeMobile();
-            }}
+            onClick={closeMobile}
             className={`flex flex-col items-center justify-center gap-1 p-1.5 rounded-lg transition-colors min-w-0 flex-1 ${
               isCreate
                 ? "text-primary bg-primary/10"

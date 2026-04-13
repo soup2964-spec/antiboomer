@@ -24,12 +24,9 @@ type FindEmailsSearchContextValue = {
   requestSearch: (params: FindSponsorsSearchParams) => void;
   searching: boolean;
   setSearching: (value: boolean) => void;
-  /** Secondary sidebar (desktop) / expanded filters (mobile) for Find Sponsors. */
-  findSponsorsPanelOpen: boolean;
-  setFindSponsorsPanelOpen: Dispatch<SetStateAction<boolean>>;
   /**
    * Clears the current result session (table), stops loading state, resets search params,
-   * and opens the Find Sponsors filters panel so the user can run a new query.
+   * and bumps mobile nav so the Find Sponsors filters (in the drawer) are reachable.
    */
   resetFindSponsorsSession: () => void;
   /** Bumped when `resetFindSponsorsSession` runs — consumers clear local result state. */
@@ -58,7 +55,6 @@ export function FindEmailsSearchProvider({ children }: { children: ReactNode }) 
   const [searching, setSearching] = useState(false);
   const [lastSearchParams, setLastSearchParams] =
     useState<FindSponsorsSearchParams | null>(null);
-  const [findSponsorsPanelOpen, setFindSponsorsPanelOpen] = useState(false);
   const [resultsResetTick, setResultsResetTick] = useState(0);
   const [findSponsorsMobileNavBump, setFindSponsorsMobileNavBump] = useState(0);
   const [lastFetchedSearchNonce, setLastFetchedSearchNonce] = useState(0);
@@ -77,7 +73,6 @@ export function FindEmailsSearchProvider({ children }: { children: ReactNode }) 
     setFindSponsorsCachedLeads([]);
     setResultsResetTick((t) => t + 1);
     setFindSponsorsMobileNavBump((t) => t + 1);
-    setFindSponsorsPanelOpen(true);
   }, []);
 
   const value = useMemo(
@@ -87,8 +82,6 @@ export function FindEmailsSearchProvider({ children }: { children: ReactNode }) 
       requestSearch,
       searching,
       setSearching,
-      findSponsorsPanelOpen,
-      setFindSponsorsPanelOpen,
       resetFindSponsorsSession,
       resultsResetTick,
       findSponsorsMobileNavBump,
@@ -102,7 +95,6 @@ export function FindEmailsSearchProvider({ children }: { children: ReactNode }) 
       lastSearchParams,
       requestSearch,
       searching,
-      findSponsorsPanelOpen,
       resetFindSponsorsSession,
       resultsResetTick,
       findSponsorsMobileNavBump,

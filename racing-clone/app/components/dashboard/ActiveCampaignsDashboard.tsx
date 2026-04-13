@@ -10,11 +10,13 @@ import {
   Mail,
   Megaphone,
   PenLine,
+  Send,
 } from "lucide-react";
 import { useCampaignOutreach } from "@/app/contexts/CampaignOutreachContext";
 import { useConnectedEmails } from "@/app/contexts/ConnectedEmailsContext";
 import { useSavedEmailLists } from "@/app/contexts/SavedEmailListsContext";
 import { countVerifiedSafeLeads } from "@/app/lib/emailList/campaignVerifiedLeads";
+import { getCampaignSendProgress } from "@/app/lib/emailList/campaignSendStats";
 import {
   isOutreachCampaignDraft,
   isOutreachCampaignLive,
@@ -70,6 +72,7 @@ export default function ActiveCampaignsDashboard() {
           ? liveCampaigns.map((c) => {
               const incLists = lists.filter((l) => c.payload.includedListIds.includes(l.id));
               const totalVerified = incLists.reduce((n, l) => n + countVerifiedSafeLeads(l.leads), 0);
+              const sendProgress = getCampaignSendProgress(c.payload, incLists);
               const sender = accounts.find((a) => a.id === c.payload.senderAccountId) ?? null;
               const busy = disablingId === c.id;
               return (
@@ -133,6 +136,36 @@ export default function ActiveCampaignsDashboard() {
                       />
                     </summary>
                     <div className="p-4 pt-0 grid gap-4 sm:grid-cols-2 border-t border-transparent">
+                      <div className="sm:col-span-2 rounded-lg border border-base-200 bg-base-100/90 p-3">
+                        <div className="flex items-center gap-2 text-xs font-medium text-base-content/60 uppercase tracking-wide">
+                          <Send className="size-3.5" aria-hidden />
+                          Outreach progress
+                        </div>
+                        <p className="text-xs text-base-content/50 mt-1 mb-3">
+                          Verified contacts in your lists for this campaign. Sent counts toward
+                          automated outreach.
+                        </p>
+                        <div className="flex flex-wrap gap-4 sm:gap-8">
+                          <div>
+                            <p className="text-2xl font-semibold tabular-nums text-base-content">
+                              {sendProgress.sent}
+                            </p>
+                            <p className="text-sm text-base-content/65">Sent</p>
+                          </div>
+                          <div>
+                            <p className="text-2xl font-semibold tabular-nums text-base-content">
+                              {sendProgress.pending}
+                            </p>
+                            <p className="text-sm text-base-content/65">Not sent yet</p>
+                          </div>
+                          <div className="min-w-[140px]">
+                            <p className="text-sm text-base-content/55">
+                              <span className="font-medium text-base-content/75">{sendProgress.audience}</span>{" "}
+                              unique verified contact{sendProgress.audience === 1 ? "" : "s"} in audience
+                            </p>
+                          </div>
+                        </div>
+                      </div>
                       <div className="rounded-lg border border-base-200 bg-base-100/90 p-3">
                         <div className="flex items-center gap-2 text-xs font-medium text-base-content/60 uppercase tracking-wide">
                           <List className="size-3.5" aria-hidden />

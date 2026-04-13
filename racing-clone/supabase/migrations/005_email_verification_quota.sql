@@ -14,7 +14,7 @@ create index if not exists email_verification_usage_month_idx
   on public.email_verification_usage (usage_month);
 
 comment on table public.email_verification_usage is
-  'Per-user monthly DeBounce verification usage counters';
+  'Per-user monthly email verification usage counters';
 
 alter table public.email_verification_usage enable row level security;
 revoke all on public.email_verification_usage from anon, authenticated;

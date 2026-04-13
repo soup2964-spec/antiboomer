@@ -742,7 +742,7 @@ function ListCard({
           <div className="flex shrink-0 flex-col justify-center gap-1 border-l border-base-200 bg-base-200/30 px-3 py-2 sm:flex-row sm:items-center sm:gap-2">
             {!signedIn ? (
               <span className="max-w-[140px] text-[11px] leading-snug text-base-content/50 sm:max-w-none sm:text-xs">
-                Sign in to verify with DeBounce.
+                Sign in to use the email verifier.
               </span>
             ) : (
               <>
@@ -754,7 +754,7 @@ function ListCard({
                     type="button"
                     className="btn btn-primary btn-sm gap-1.5"
                     disabled={verifyBusy || selected.size === 0 || leadIdsWithEmail.length === 0}
-                    title="Select contacts in the table (or click a row), then run DeBounce verification."
+                    title="Select contacts in the table (or click a row), then run email verification."
                     onClick={() => void handleVerify()}
                   >
                     {verifyBusy ? (
@@ -791,7 +791,7 @@ function ListCard({
       {open && (
         <div className="border-t border-base-200 px-4 py-3 bg-base-200/20">
           <p className="text-xs text-base-content/55 mb-2">
-            Click a row or use checkboxes to select contacts. Verify runs DeBounce on your selection (max 40 per run).
+            Click a row or use checkboxes to select contacts. Verify runs the email verifier on your selection (max 40 per run).
             Status appears in the table when complete. Send to campaign appears in the header once at least one contact
             is marked Valid (safe to send).
           </p>

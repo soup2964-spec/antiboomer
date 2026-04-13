@@ -158,6 +158,11 @@ type CampaignOutreachContextValue = {
   resetTemplateToDefaults: () => void;
   /** Persist immediately: set outreachLive on the active campaign and PUT /api/me/campaign-outreach. */
   setActiveCampaignOutreachLive: (live: boolean) => Promise<{ ok: boolean; error?: string }>;
+  /** Set live flag on a specific campaign by id (e.g. disable from Active campaigns list). */
+  setOutreachLiveForCampaign: (
+    campaignId: string,
+    live: boolean,
+  ) => Promise<{ ok: boolean; error?: string }>;
 };
 
 const CampaignOutreachContext = createContext<CampaignOutreachContextValue | null>(null);
@@ -460,16 +465,15 @@ export function CampaignOutreachProvider({ children }: { children: ReactNode }) 
     }));
   }, [updateActivePayload]);
 
-  const setActiveCampaignOutreachLive = useCallback(
-    async (live: boolean): Promise<{ ok: boolean; error?: string }> => {
-      const activeId = store.activeCampaignId;
-      if (!activeId) {
-        return { ok: false, error: "No campaign selected." };
+  const setOutreachLiveForCampaign = useCallback(
+    async (campaignId: string, live: boolean): Promise<{ ok: boolean; error?: string }> => {
+      if (!store.campaigns.some((c) => c.id === campaignId)) {
+        return { ok: false, error: "Campaign not found." };
       }
       const nextStore: CampaignStore = {
         ...store,
         campaigns: store.campaigns.map((c) =>
-          c.id === activeId
+          c.id === campaignId
             ? {
                 ...c,
                 payload: { ...c.payload, outreachLive: live },
@@ -524,6 +528,17 @@ export function CampaignOutreachProvider({ children }: { children: ReactNode }) 
     [store, userId],
   );
 
+  const setActiveCampaignOutreachLive = useCallback(
+    async (live: boolean): Promise<{ ok: boolean; error?: string }> => {
+      const activeId = store.activeCampaignId;
+      if (!activeId) {
+        return { ok: false, error: "No campaign selected." };
+      }
+      return setOutreachLiveForCampaign(activeId, live);
+    },
+    [store.activeCampaignId, setOutreachLiveForCampaign],
+  );
+
   const activePayload = activeCampaign?.payload ?? defaultCampaignState();
 
   const value = useMemo(
@@ -557,6 +572,7 @@ export function CampaignOutreachProvider({ children }: { children: ReactNode }) 
       setTemplateAttachment,
       resetTemplateToDefaults,
       setActiveCampaignOutreachLive,
+      setOutreachLiveForCampaign,
     }),
     [
       store.campaigns,
@@ -579,6 +595,7 @@ export function CampaignOutreachProvider({ children }: { children: ReactNode }) 
       setTemplateAttachment,
       resetTemplateToDefaults,
       setActiveCampaignOutreachLive,
+      setOutreachLiveForCampaign,
     ],
   );
 

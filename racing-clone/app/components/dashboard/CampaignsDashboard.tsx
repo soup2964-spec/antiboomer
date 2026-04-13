@@ -362,7 +362,7 @@ export default function CampaignsDashboard() {
               Lists in this campaign
             </h2>
             <p className="text-xs text-base-content/55 mt-0.5">
-              Toggle saved lists here. Totals count only DeBounce-verified contacts (Safe to send).
+              Toggle saved lists here. Totals count only email-verified contacts (Safe to send).
               {includedListIds.length > 0 ? (
                 <>
                   {" "}

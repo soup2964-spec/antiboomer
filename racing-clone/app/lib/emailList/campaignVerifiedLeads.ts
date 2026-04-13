@@ -1,7 +1,7 @@
 import type { LeadRow } from "@/app/types/emailList";
 
 /**
- * Contacts that passed DeBounce as safe to send (`emailVerification.status === "safe"`).
+ * Contacts that passed email verification as safe to send (`emailVerification.status === "safe"`).
  * Campaign outreach should only target these.
  */
 export function isVerifiedSafeLead(lead: LeadRow): boolean {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { Geist } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -43,6 +44,11 @@ export default async function RootLayout({
   return (
     <html lang="en" data-theme="corporate" suppressHydrationWarning>
       <body className={geist.className} suppressHydrationWarning>
+        <Script
+          src="https://cdn.promotekit.com/pk.js"
+          strategy="afterInteractive"
+          data-promotekit="d101ac4d-2a31-406b-a2c7-8e684751ad53"
+        />
         <ClerkProvider
           signInUrl="/signin"
           signUpUrl="/create-account"

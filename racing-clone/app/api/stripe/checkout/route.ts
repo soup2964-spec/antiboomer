@@ -10,7 +10,16 @@ import { getStripeServer } from "@/app/lib/stripe/server";
 type CheckoutBody = {
   tier?: string;
   billingCycle?: string;
+  /** From `window.promotekit_referral` when PromoteKit is loaded (affiliate attribution). */
+  promotekitReferral?: string;
 };
+
+function sanitizePromoteKitReferral(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  return trimmed.slice(0, 500);
+}
 
 function parseTier(raw: string | undefined): StripePlanTier | null {
   return raw === "amateur" || raw === "pro" ? raw : null;
@@ -71,6 +80,8 @@ export async function POST(req: Request) {
     );
   }
 
+  const promotekitReferral = sanitizePromoteKitReferral(body.promotekitReferral);
+
   const appUrl = resolveAppUrl(req);
 
   try {
@@ -85,6 +96,7 @@ export async function POST(req: Request) {
         plan_tier: tier,
         billing_cycle: billingCycle,
         stripe_price_id: priceId,
+        ...(promotekitReferral ? { promotekit_referral: promotekitReferral } : {}),
       },
       subscription_data: {
         metadata: {
@@ -92,6 +104,7 @@ export async function POST(req: Request) {
           plan_tier: tier,
           billing_cycle: billingCycle,
           stripe_price_id: priceId,
+          ...(promotekitReferral ? { promotekit_referral: promotekitReferral } : {}),
         },
       },
       allow_promotion_codes: true,

@@ -269,10 +269,19 @@ export default function OnboardingQuiz() {
       setCheckoutError(null);
       setCheckingOut(true);
       try {
+        const pkRef =
+          typeof window !== "undefined"
+            ? (window as Window & { promotekit_referral?: string }).promotekit_referral
+            : undefined;
+        const promotekitReferral = typeof pkRef === "string" && pkRef.trim() ? pkRef.trim() : undefined;
         const res = await fetch("/api/stripe/checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ tier, billingCycle }),
+          body: JSON.stringify({
+            tier,
+            billingCycle,
+            ...(promotekitReferral ? { promotekitReferral } : {}),
+          }),
         });
         const data = (await res.json()) as { url?: string; error?: string };
         if (!res.ok || !data.url) {

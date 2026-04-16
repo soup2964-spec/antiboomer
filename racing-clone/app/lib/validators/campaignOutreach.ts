@@ -29,18 +29,23 @@ function normalizeAttachment(raw: unknown): CampaignEmailAttachment | null {
 
 /**
  * When the client PUTs campaign data, stale React state often omits `sentRecipientEmails`
- * (only the server updates it after sends). Union-merge with the existing DB payload so
- * autosync cannot wipe send progress and make cron re-mail the first contact.
+ * and `suppressedRecipientEmails` (only the server updates them after sends). Union-merge
+ * with the existing DB payload so autosync cannot wipe progress or make cron re-mail the same contact.
  */
 export function mergeCampaignPayloadPreserveSentRecipients(
   existingPayload: unknown,
   incoming: CampaignOutreachState,
 ): CampaignOutreachState {
   const existing = normalizeCampaignPayload(existingPayload);
-  const merged = new Set([...existing.sentRecipientEmails, ...incoming.sentRecipientEmails]);
+  const mergedSent = new Set([...existing.sentRecipientEmails, ...incoming.sentRecipientEmails]);
+  const mergedSuppressed = new Set([
+    ...existing.suppressedRecipientEmails,
+    ...incoming.suppressedRecipientEmails,
+  ]);
   return {
     ...incoming,
-    sentRecipientEmails: [...merged],
+    sentRecipientEmails: [...mergedSent],
+    suppressedRecipientEmails: [...mergedSuppressed],
   };
 }
 
@@ -53,6 +58,7 @@ export function normalizeCampaignPayload(raw: unknown): CampaignOutreachState {
   const body = o.templateBody;
   const sender = o.senderAccountId;
   const sentRecipientEmails = o.sentRecipientEmails;
+  const suppressedRecipientEmails = o.suppressedRecipientEmails;
   const presetRaw = o.selectedPresetId;
   const selectedPresetId =
     typeof presetRaw === "string" && isEmailTemplatePresetId(presetRaw) ? presetRaw : null;
@@ -66,6 +72,14 @@ export function normalizeCampaignPayload(raw: unknown): CampaignOutreachState {
     sentRecipientEmails: Array.isArray(sentRecipientEmails)
       ? [...new Set(
           sentRecipientEmails
+            .filter((x): x is string => typeof x === "string")
+            .map((x) => x.trim().toLowerCase())
+            .filter(Boolean),
+        )]
+      : [],
+    suppressedRecipientEmails: Array.isArray(suppressedRecipientEmails)
+      ? [...new Set(
+          suppressedRecipientEmails
             .filter((x): x is string => typeof x === "string")
             .map((x) => x.trim().toLowerCase())
             .filter(Boolean),

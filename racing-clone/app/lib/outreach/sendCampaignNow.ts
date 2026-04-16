@@ -175,9 +175,17 @@ export async function sendCampaignNow(params: {
   const sentRecipientEmails = new Set(
     payload.sentRecipientEmails.map((e) => e.trim().toLowerCase()).filter(Boolean),
   );
+  const suppressedRecipientEmails = new Set(
+    (payload.suppressedRecipientEmails ?? []).map((e) => e.trim().toLowerCase()).filter(Boolean),
+  );
+  const initialSuppressedSize = suppressedRecipientEmails.size;
   const unsentCandidates = candidates.filter((lead) => {
     const email = lead.email.trim().toLowerCase();
-    return Boolean(email) && !sentRecipientEmails.has(email);
+    return (
+      Boolean(email) &&
+      !sentRecipientEmails.has(email) &&
+      !suppressedRecipientEmails.has(email)
+    );
   });
   if (unsentCandidates.length === 0) {
     return {
@@ -217,6 +225,12 @@ export async function sendCampaignNow(params: {
   const failures: Array<{ email: string; reason: string }> = [];
   const attachments = normalizeAttachmentForAssemble(payload.templateAttachment);
 
+  const buildProgressPayload = (): CampaignOutreachState => ({
+    ...payload,
+    sentRecipientEmails: [...sentRecipientEmails],
+    suppressedRecipientEmails: [...suppressedRecipientEmails],
+  });
+
   for (const lead of unsentCandidates) {
     if (sent >= maxForThisRun) break;
     const recipientEmail = lead.email.trim().toLowerCase();
@@ -228,6 +242,7 @@ export async function sendCampaignNow(params: {
     const suppressed = await isRecipientSuppressed(supabase, connection.id, recipientEmail);
     if (suppressed) {
       skippedSuppressed += 1;
+      suppressedRecipientEmails.add(recipientEmail);
       continue;
     }
 
@@ -269,6 +284,19 @@ export async function sendCampaignNow(params: {
       });
       sent += 1;
       sentRecipientEmails.add(recipientEmail);
+      // Persist immediately so a parallel cron or retry cannot send to the same recipient again
+      // if the process dies before the batch update at the end of this function.
+      const { error: incrementalErr } = await supabase
+        .from("user_outreach_campaigns")
+        .update({
+          payload: buildProgressPayload(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", campaignId)
+        .eq("clerk_user_id", clerkUserId);
+      if (incrementalErr) {
+        console.error("[sendCampaignNow] incremental persist failed", incrementalErr.message);
+      }
     } catch (e) {
       failures.push({
         email: recipientEmail,
@@ -284,11 +312,10 @@ export async function sendCampaignNow(params: {
   }
 
   const quotaRefund = reserved - sent;
-  if (sent > 0) {
-    const nextPayload: CampaignOutreachState = {
-      ...payload,
-      sentRecipientEmails: [...sentRecipientEmails],
-    };
+  const progressChanged =
+    sent > 0 || suppressedRecipientEmails.size > initialSuppressedSize;
+  if (progressChanged) {
+    const nextPayload = buildProgressPayload();
     const { error: persistProgressErr } = await supabase
       .from("user_outreach_campaigns")
       .update({
@@ -298,7 +325,7 @@ export async function sendCampaignNow(params: {
       .eq("id", campaignId)
       .eq("clerk_user_id", clerkUserId);
     if (persistProgressErr) {
-      console.error("[sendCampaignNow] persist sentRecipientEmails failed", persistProgressErr.message);
+      console.error("[sendCampaignNow] persist campaign progress failed", persistProgressErr.message);
     }
   }
   if (quotaRefund > 0) {

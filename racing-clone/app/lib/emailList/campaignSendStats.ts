@@ -21,14 +21,19 @@ export function getCampaignSendProgress(
   const sentSet = new Set(
     payload.sentRecipientEmails.map((e) => e.trim().toLowerCase()).filter(Boolean),
   );
+  const suppressedSet = new Set(
+    (payload.suppressedRecipientEmails ?? []).map((e) => e.trim().toLowerCase()).filter(Boolean),
+  );
   let sent = 0;
+  let skippedSuppressed = 0;
   for (const em of audienceEmails) {
     if (sentSet.has(em)) sent++;
+    else if (suppressedSet.has(em)) skippedSuppressed++;
   }
   const audience = audienceEmails.size;
   return {
     audience,
     sent,
-    pending: Math.max(0, audience - sent),
+    pending: Math.max(0, audience - sent - skippedSuppressed),
   };
 }

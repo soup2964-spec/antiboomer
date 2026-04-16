@@ -23,6 +23,11 @@ export type CampaignOutreachState = {
   senderAccountId: string | null;
   /** Lowercased recipient emails already sent for this campaign. */
   sentRecipientEmails: string[];
+  /**
+   * Lowercased emails skipped for this campaign (e.g. unsubscribe/suppression) so the queue
+   * advances without retrying the same address every cron run.
+   */
+  suppressedRecipientEmails: string[];
   templateSubject: string;
   templateBody: string;
   /** Which built-in preset was last applied; cleared when the user edits the template manually. */
@@ -54,6 +59,7 @@ export function defaultCampaignState(): CampaignOutreachState {
     includedListIds: [],
     senderAccountId: null,
     sentRecipientEmails: [],
+    suppressedRecipientEmails: [],
     templateSubject: DEFAULT_CAMPAIGN_SUBJECT,
     templateBody: DEFAULT_CAMPAIGN_BODY,
     selectedPresetId: null,

@@ -72,7 +72,8 @@ async function runDispatch(request: Request, body: unknown) {
 
   let query = supabase
     .from("user_outreach_campaigns")
-    .select("id, clerk_user_id, is_active")
+    /** `payload` required: `outreachLive` and send progress live in JSON. */
+    .select("id, clerk_user_id, is_active, payload")
     .eq("is_active", true)
     .order("updated_at", { ascending: true })
     .limit(maxCampaigns);

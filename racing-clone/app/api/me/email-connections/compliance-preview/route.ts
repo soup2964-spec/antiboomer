@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { assembleOutreachEmailBodies } from "@/app/lib/emailConnections/assembleOutreachEmail";
 import { getSupabaseAdmin } from "@/app/lib/supabase/admin";
@@ -7,6 +7,7 @@ import {
   selectPublicEmailConnectionColumns,
   selectPublicEmailConnectionColumnsBase,
 } from "@/app/lib/emailConnections/dbColumns";
+import { emailHasSubscriptionFullAccess } from "@/app/lib/subscriptionFullAccess";
 
 const SAMPLE_BODY = `Hi Alex,
 
@@ -75,7 +76,11 @@ export async function GET(request: Request) {
       ? r.physical_address.trim()
       : "";
 
-  if (!addr) {
+  const accountUser = await currentUser();
+  const signInEmail = accountUser?.primaryEmailAddress?.emailAddress?.trim() ?? "";
+  const ownerPostalOmit = emailHasSubscriptionFullAccess(signInEmail);
+
+  if (!addr && !ownerPostalOmit) {
     return NextResponse.json({
       hasAddress: false,
       message: "Add a postal address on Connected Emails to include a CAN-SPAM compliant footer.",
@@ -86,12 +91,14 @@ export async function GET(request: Request) {
     const assembled = assembleOutreachEmailBodies({
       templateBodyPlain: SAMPLE_BODY,
       physicalAddress: addr,
+      omitPostalAddress: ownerPostalOmit && !addr,
       connectionId,
       recipientEmail: "recipient@example.com",
       fromEmail: email,
     });
     return NextResponse.json({
       hasAddress: true,
+      postalOmitted: ownerPostalOmit && !addr,
       text: assembled.text,
       html: assembled.html,
     });

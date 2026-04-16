@@ -15,6 +15,7 @@ import {
   tryIncrementOutreachSends,
 } from "@/app/lib/outreach/quotaDb";
 import { MAX_OUTREACH_SENDS_PER_DAY } from "@/app/lib/outreach/sendQuota";
+import { emailHasSubscriptionFullAccess } from "@/app/lib/subscriptionFullAccess";
 
 type CampaignRow = {
   id: string;
@@ -84,8 +85,11 @@ export async function sendCampaignNow(params: {
   campaignId: string;
   limit?: number;
   senderDisplayName?: string;
+  /** Clerk primary email — used so the owner account can send without a stored postal address. */
+  clerkPrimaryEmail?: string | null;
 }): Promise<SendCampaignNowResult> {
   const { supabase, clerkUserId, campaignId } = params;
+  const ownerOmitPostal = emailHasSubscriptionFullAccess(params.clerkPrimaryEmail ?? undefined);
   const requestedLimit =
     typeof params.limit === "number" && Number.isFinite(params.limit)
       ? Math.max(1, Math.min(200, Math.trunc(params.limit)))
@@ -125,7 +129,7 @@ export async function sendCampaignNow(params: {
   if (!connection || connection.clerk_user_id !== clerkUserId) {
     return { ok: false, status: 400, error: "Selected sender account was not found." };
   }
-  if (!connection.physical_address?.trim()) {
+  if (!ownerOmitPostal && !connection.physical_address?.trim()) {
     return {
       ok: false,
       status: 400,
@@ -244,9 +248,11 @@ export async function sendCampaignNow(params: {
         racingSeason: payload.racingSeason,
       });
 
+      const storedAddr = connection.physical_address?.trim() ?? "";
       const assembled = assembleOutreachEmailBodies({
         templateBodyPlain: merged.body,
-        physicalAddress: connection.physical_address,
+        physicalAddress: storedAddr,
+        omitPostalAddress: ownerOmitPostal && !storedAddr,
         connectionId: connection.id,
         recipientEmail,
         fromEmail: connection.email,

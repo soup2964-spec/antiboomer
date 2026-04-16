@@ -682,6 +682,11 @@ export default function CampaignTemplatePanel() {
                     Plain-text view (HTML version includes a styled <strong>Unsubscribe</strong>{" "}
                     button). Sample body + legal footer:
                   </p>
+                  {complianceJson.postalOmitted === true ? (
+                    <p className="text-xs text-base-content/60 mb-2">
+                      Postal line is omitted for your account; unsubscribe and disclosure still apply.
+                    </p>
+                  ) : null}
                   <pre className="text-xs text-base-content/90 whitespace-pre-wrap font-sans rounded border border-base-300 bg-base-100 px-2 py-2 max-h-[min(40vh,260px)] overflow-y-auto">
                     {complianceJson.text as string}
                   </pre>

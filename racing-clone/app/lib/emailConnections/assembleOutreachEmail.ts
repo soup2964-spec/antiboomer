@@ -12,6 +12,11 @@ export type AssembleOutreachEmailParams = {
   /** Plain-text body only (user template); HTML is derived. */
   templateBodyPlain: string;
   physicalAddress: string;
+  /**
+   * When true, omit postal lines in the footer (unsubscribe + disclosure remain).
+   * Callers must only set this for the platform owner account per product policy.
+   */
+  omitPostalAddress?: boolean;
   connectionId: string;
   recipientEmail: string;
   /** Shown in footer as the sending identity (e.g. same as From). */
@@ -79,31 +84,39 @@ export function assembleOutreachEmailBodies(params: AssembleOutreachEmailParams)
   const {
     templateBodyPlain,
     physicalAddress,
+    omitPostalAddress,
     connectionId,
     recipientEmail,
     fromEmail,
     templateAttachments,
   } = params;
   const addr = physicalAddress.trim();
-  if (!addr) {
+  const omitPostal = omitPostalAddress === true;
+  if (!omitPostal && !addr) {
     throw new Error("physicalAddress is required before sending commercial email.");
   }
 
   const unsubscribeUrl = buildOutreachUnsubscribeUrl(connectionId, recipientEmail);
 
-  const textFooter = [
+  const textFooterLines = [
     "",
     "---",
     `You are receiving this email from ${fromEmail} regarding a sponsorship or partnership inquiry.`,
     `To stop receiving these messages from this sender, unsubscribe: ${unsubscribeUrl}`,
-    "",
-    "Postal address:",
-    addr,
-  ].join("\n");
+  ];
+  if (!omitPostal) {
+    textFooterLines.push("", "Postal address:", addr);
+  }
+  const textFooter = textFooterLines.join("\n");
 
   const text = `${templateBodyPlain.trimEnd()}${textFooter}`;
 
   const mainHtml = plainToSimpleHtml(templateBodyPlain);
+  const postalBlock = omitPostal
+    ? ""
+    : `
+      <p style="margin:0 0 6px;font-weight:600;">Postal address</p>
+      <p style="margin:0;white-space:pre-line;">${escapeHtml(addr)}</p>`;
   const footerHtml = `
 <hr style="border:none;border-top:1px solid #d4d4d8;margin:28px 0;" />
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="font-family:system-ui,sans-serif;font-size:12px;line-height:1.5;color:#52525b;">
@@ -112,9 +125,7 @@ export function assembleOutreachEmailBodies(params: AssembleOutreachEmailParams)
       <p style="margin:0 0 12px;">You are receiving this email from <strong>${escapeHtml(fromEmail)}</strong> regarding a sponsorship or partnership inquiry.</p>
       <p style="margin:0 0 16px;">
         <a href="${escapeHtml(unsubscribeUrl)}" style="display:inline-block;padding:10px 16px;background:#18181b;color:#fafafa;text-decoration:none;border-radius:6px;font-weight:600;">Unsubscribe</a>
-      </p>
-      <p style="margin:0 0 6px;font-weight:600;">Postal address</p>
-      <p style="margin:0;white-space:pre-line;">${escapeHtml(addr)}</p>
+      </p>${postalBlock}
     </td>
   </tr>
 </table>`;

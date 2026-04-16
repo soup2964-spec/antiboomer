@@ -99,7 +99,7 @@ async function runDispatch(request: Request, body: unknown) {
     actorEmailLocal ||
     "there";
 
-  const senderNameCache = new Map<string, string>();
+  const senderCache = new Map<string, { displayName: string; primaryEmail?: string }>();
   const results: Array<{
     campaignId: string;
     clerkUserId: string;
@@ -113,10 +113,15 @@ async function runDispatch(request: Request, body: unknown) {
 
   for (const campaign of campaigns) {
     let senderDisplayName = mode === "user" ? actorName : "there";
-    if (mode === "internal") {
-      const cached = senderNameCache.get(campaign.clerk_user_id);
+    let clerkPrimaryEmailForSend: string | undefined;
+    if (mode === "user") {
+      clerkPrimaryEmailForSend =
+        actorUser?.primaryEmailAddress?.emailAddress?.trim() || undefined;
+    } else if (mode === "internal") {
+      const cached = senderCache.get(campaign.clerk_user_id);
       if (cached) {
-        senderDisplayName = cached;
+        senderDisplayName = cached.displayName;
+        clerkPrimaryEmailForSend = cached.primaryEmail;
       } else {
         try {
           const client = await clerkClient();
@@ -127,7 +132,11 @@ async function runDispatch(request: Request, body: unknown) {
             [owner.firstName?.trim(), owner.lastName?.trim()].filter(Boolean).join(" ").trim() ||
             ownerEmail.split("@")[0]?.trim() ||
             "there";
-          senderNameCache.set(campaign.clerk_user_id, senderDisplayName);
+          senderCache.set(campaign.clerk_user_id, {
+            displayName: senderDisplayName,
+            primaryEmail: ownerEmail || undefined,
+          });
+          clerkPrimaryEmailForSend = ownerEmail || undefined;
         } catch {
           senderDisplayName = "there";
         }
@@ -139,6 +148,7 @@ async function runDispatch(request: Request, body: unknown) {
       campaignId: campaign.id,
       limit: perCampaignLimit,
       senderDisplayName,
+      clerkPrimaryEmail: clerkPrimaryEmailForSend ?? null,
     });
     if (res.ok) {
       results.push({

@@ -54,6 +54,7 @@ export async function POST(request: Request, ctx: RouteParams) {
     campaignId,
     limit: requestedLimit,
     senderDisplayName,
+    clerkPrimaryEmail: user?.primaryEmailAddress?.emailAddress ?? null,
   });
   if (!result.ok) {
     return NextResponse.json(

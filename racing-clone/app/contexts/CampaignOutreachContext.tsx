@@ -163,6 +163,8 @@ type CampaignOutreachContextValue = {
     campaignId: string,
     live: boolean,
   ) => Promise<{ ok: boolean; error?: string }>;
+  /** Reload campaigns from the API (e.g. after a send updates `sentRecipientEmails` on the server). */
+  refreshCampaignsFromServer: () => Promise<void>;
 };
 
 const CampaignOutreachContext = createContext<CampaignOutreachContextValue | null>(null);
@@ -465,6 +467,52 @@ export function CampaignOutreachProvider({ children }: { children: ReactNode }) 
     }));
   }, [updateActivePayload]);
 
+  const refreshCampaignsFromServer = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const r = await fetch("/api/me/campaign-outreach");
+      const data: unknown = await r.json().catch(() => ({}));
+      if (
+        !r.ok ||
+        !data ||
+        typeof data !== "object" ||
+        !("campaigns" in data) ||
+        !Array.isArray((data as { campaigns?: unknown }).campaigns)
+      ) {
+        return;
+      }
+      const campaignsRaw = (data as { campaigns: unknown[] }).campaigns;
+      const activeCampaignIdRaw = (data as { activeCampaignId?: unknown }).activeCampaignId;
+      const campaigns = campaignsRaw
+        .map((c) => {
+          if (!c || typeof c !== "object" || Array.isArray(c)) return null;
+          const row = c as Record<string, unknown>;
+          if (typeof row.id !== "string") return null;
+          return normalizeOutreachCampaignRow({
+            id: row.id,
+            name: row.name as string,
+            is_active: row.isActive !== false,
+            payload: row.payload,
+            updated_at: typeof row.updatedAt === "string" ? row.updatedAt : null,
+          });
+        })
+        .filter((x): x is OutreachCampaignRow => Boolean(x));
+      if (campaigns.length === 0) return;
+      const next: CampaignStore = {
+        campaigns,
+        activeCampaignId:
+          typeof activeCampaignIdRaw === "string" &&
+          campaigns.some((c) => c.id === activeCampaignIdRaw)
+            ? activeCampaignIdRaw
+            : campaigns[0].id,
+      };
+      setStore(next);
+      lastPersistedJson.current = JSON.stringify(next);
+    } catch {
+      /* noop */
+    }
+  }, [userId]);
+
   const setOutreachLiveForCampaign = useCallback(
     async (campaignId: string, live: boolean): Promise<{ ok: boolean; error?: string }> => {
       if (!store.campaigns.some((c) => c.id === campaignId)) {
@@ -573,6 +621,7 @@ export function CampaignOutreachProvider({ children }: { children: ReactNode }) 
       resetTemplateToDefaults,
       setActiveCampaignOutreachLive,
       setOutreachLiveForCampaign,
+      refreshCampaignsFromServer,
     }),
     [
       store.campaigns,
@@ -596,6 +645,7 @@ export function CampaignOutreachProvider({ children }: { children: ReactNode }) 
       resetTemplateToDefaults,
       setActiveCampaignOutreachLive,
       setOutreachLiveForCampaign,
+      refreshCampaignsFromServer,
     ],
   );
 

@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import {
   isCampaignPayload,
+  mergeCampaignPayloadPreserveSentRecipients,
   normalizeCampaignName,
   normalizeCampaignPayload,
   normalizeOutreachCampaignRow,
@@ -40,6 +41,29 @@ export async function PUT(request: Request, ctx: RouteParams) {
   }
 
   const b = body as Record<string, unknown>;
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    return NextResponse.json(
+      { error: "Server misconfigured: missing Supabase service role" },
+      { status: 503 },
+    );
+  }
+
+  const { data: existing, error: exErr } = await supabase
+    .from("user_outreach_campaigns")
+    .select("id, clerk_user_id, payload")
+    .eq("id", campaignId)
+    .maybeSingle();
+
+  if (exErr) {
+    console.error("[campaigns PUT lookup]", exErr.message);
+    return NextResponse.json({ error: "Database error" }, { status: 500 });
+  }
+  if (!existing || existing.clerk_user_id !== userId) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   const patch: Record<string, unknown> = {
     updated_at: new Date().toISOString(),
   };
@@ -54,33 +78,14 @@ export async function PUT(request: Request, ctx: RouteParams) {
     if (!isCampaignPayload(b.payload)) {
       return NextResponse.json({ error: "payload must be a JSON object" }, { status: 400 });
     }
-    patch.payload = normalizeCampaignPayload(b.payload);
+    patch.payload = mergeCampaignPayloadPreserveSentRecipients(
+      existing.payload,
+      normalizeCampaignPayload(b.payload),
+    );
   }
 
   if (Object.keys(patch).length <= 1) {
     return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
-  }
-
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
-    return NextResponse.json(
-      { error: "Server misconfigured: missing Supabase service role" },
-      { status: 503 },
-    );
-  }
-
-  const { data: existing, error: exErr } = await supabase
-    .from("user_outreach_campaigns")
-    .select("id, clerk_user_id")
-    .eq("id", campaignId)
-    .maybeSingle();
-
-  if (exErr) {
-    console.error("[campaigns PUT lookup]", exErr.message);
-    return NextResponse.json({ error: "Database error" }, { status: 500 });
-  }
-  if (!existing || existing.clerk_user_id !== userId) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
   const { data: row, error } = await supabase

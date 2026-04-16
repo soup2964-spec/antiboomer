@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import {
   isCampaignPayload,
+  mergeCampaignPayloadPreserveSentRecipients,
   normalizeCampaignName,
   normalizeCampaignPayload,
   normalizeOutreachCampaignRow,
@@ -137,10 +138,27 @@ export async function PUT(request: Request) {
   const nextIds = new Set(campaigns.map((c) => c.id));
   const idsToDelete = [...existingIds].filter((id) => !nextIds.has(id));
 
-  if (campaigns.length > 0) {
+  let payloadById = new Map<string, unknown>();
+  if (nextIds.size > 0) {
+    const { data: existingPayloadRows } = await supabase
+      .from("user_outreach_campaigns")
+      .select("id, payload")
+      .eq("clerk_user_id", userId)
+      .in("id", [...nextIds]);
+    payloadById = new Map(
+      (existingPayloadRows ?? []).map((r) => [r.id, r.payload]),
+    );
+  }
+
+  const campaignsToSave = campaigns.map((c) => ({
+    ...c,
+    payload: mergeCampaignPayloadPreserveSentRecipients(payloadById.get(c.id), c.payload),
+  }));
+
+  if (campaignsToSave.length > 0) {
     const { error: upsertErr } = await supabase
       .from("user_outreach_campaigns")
-      .upsert(campaigns, { onConflict: "id" });
+      .upsert(campaignsToSave, { onConflict: "id" });
     if (upsertErr) {
       if (
         upsertErr.message?.includes("relation") &&

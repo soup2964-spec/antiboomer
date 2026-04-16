@@ -27,6 +27,23 @@ function normalizeAttachment(raw: unknown): CampaignEmailAttachment | null {
   return { filename, mimeType, dataBase64 };
 }
 
+/**
+ * When the client PUTs campaign data, stale React state often omits `sentRecipientEmails`
+ * (only the server updates it after sends). Union-merge with the existing DB payload so
+ * autosync cannot wipe send progress and make cron re-mail the first contact.
+ */
+export function mergeCampaignPayloadPreserveSentRecipients(
+  existingPayload: unknown,
+  incoming: CampaignOutreachState,
+): CampaignOutreachState {
+  const existing = normalizeCampaignPayload(existingPayload);
+  const merged = new Set([...existing.sentRecipientEmails, ...incoming.sentRecipientEmails]);
+  return {
+    ...incoming,
+    sentRecipientEmails: [...merged],
+  };
+}
+
 export function normalizeCampaignPayload(raw: unknown): CampaignOutreachState {
   const base = defaultCampaignState();
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;

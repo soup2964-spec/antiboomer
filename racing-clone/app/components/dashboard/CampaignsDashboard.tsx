@@ -49,6 +49,7 @@ export default function CampaignsDashboard() {
     setSenderAccountId,
     outreachLive,
     setActiveCampaignOutreachLive,
+    refreshCampaignsFromServer,
     ready: campaignReady,
   } = useCampaignOutreach();
 
@@ -127,6 +128,8 @@ export default function CampaignsDashboard() {
             ? (data as { error: string }).error
             : "Campaign is live, but first send could not start.";
         setLaunchError(errorMsg);
+      } else {
+        await refreshCampaignsFromServer();
       }
     } catch {
       setLaunchError("Campaign is live, but first send could not start due to a network error.");
@@ -183,8 +186,8 @@ export default function CampaignsDashboard() {
                 </p>
                 <p className="text-xs text-base-content/60 mt-1">
                   {outreachLive
-                    ? "Automated dispatch is active every 30 minutes. You can also trigger the next send now."
-                    : "This marks the campaign as live, sends the first email immediately, then automated dispatch continues every 30 minutes."}
+                    ? "Automated dispatch runs on the schedule you configure (e.g. external cron hitting /api/internal/outreach-dispatch). You can also trigger the next send now."
+                    : "This marks the campaign as live and sends the first email immediately. Further sends use your configured scheduler (see OUTREACH_DISPATCH_SECRET in deployment docs)."}
                 </p>
               </div>
               {launching ? (

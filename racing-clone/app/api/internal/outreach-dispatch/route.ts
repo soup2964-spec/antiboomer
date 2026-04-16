@@ -107,6 +107,13 @@ async function runDispatch(request: Request, body: unknown) {
     sent?: number;
     failed?: number;
     skippedSuppressed?: number;
+    skippedNoEmail?: number;
+    /** Verified-safe recipients in selected lists (after dedupe). */
+    candidates?: number;
+    /** Max sends this run attempted (cron GET = 1 per campaign when quota allows). */
+    attemptedCap?: number;
+    /** First SMTP / quota errors (capped) when sent is 0. */
+    failures?: Array<{ email: string; reason: string }>;
     error?: string;
     status?: number;
   }> = [];
@@ -158,6 +165,10 @@ async function runDispatch(request: Request, body: unknown) {
         sent: res.sent,
         failed: res.failed,
         skippedSuppressed: res.skippedSuppressed,
+        skippedNoEmail: res.skippedNoEmail,
+        candidates: res.candidates,
+        attemptedCap: res.attemptedCap,
+        failures: res.failures.slice(0, 8),
       });
     } else {
       results.push({

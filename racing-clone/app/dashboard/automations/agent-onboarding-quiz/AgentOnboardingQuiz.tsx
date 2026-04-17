@@ -163,8 +163,8 @@ export default function AgentOnboardingQuiz() {
             <h2 className="text-xl font-semibold text-base-content">Agent onboarding quiz</h2>
             <p className="text-sm text-base-content/70 leading-relaxed">
               Answer each question one at a time. We&apos;ll fill in the{" "}
-              <strong className="text-base-content font-semibold">Message &amp; Request</strong> voice AI prompt. It captures info and sets the expectation that the business will call back. At the end
-              you&apos;ll get the full text ready to copy, including the email strategy note.
+              <strong className="text-base-content font-semibold">Message &amp; Request</strong> voice AI prompt. This quiz
+              captures info and sets the expectation that the business will call back.
             </p>
           </div>
         )}

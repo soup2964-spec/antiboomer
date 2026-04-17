@@ -13,8 +13,8 @@ export default function DocsDashboardPage() {
         <div className="card-body items-center text-center py-12 sm:py-16">
           <h1 className="text-2xl font-semibold tracking-tight">Docs</h1>
           <p className="text-lg text-base-content/70 mt-2">Coming soon!</p>
-          <Link href="/dashboard/resources" className="btn btn-ghost btn-sm mt-4">
-            Back to Resources
+          <Link href="/dashboard/automations" className="btn btn-ghost btn-sm mt-4">
+            Back to Automations
           </Link>
         </div>
       </div>

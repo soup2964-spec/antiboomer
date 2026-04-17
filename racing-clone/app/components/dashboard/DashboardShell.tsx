@@ -25,7 +25,7 @@ import {
   UserCog,
   Wallet,
   House,
-  Library,
+  Workflow,
   Activity,
 } from "lucide-react";
 import { SOCIAL_X_URL, supportMailtoHref } from "@/app/config/site";
@@ -504,14 +504,14 @@ export default function DashboardShell({
             </NavLink>
           </NavGroup>
 
-          <NavGroup label="Resources">
+          <NavGroup label="Automations">
             <NavLink
-              href="/dashboard/resources"
-              icon={Library}
-              active={pathname === "/dashboard/resources"}
+              href="/dashboard/automations"
+              icon={Workflow}
+              active={pathname === "/dashboard/automations"}
               onNavigate={closeMobile}
             >
-              Resources
+              Automations
             </NavLink>
           </NavGroup>
 

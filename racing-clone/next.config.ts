@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/favicon.ico", destination: "/logo.png", permanent: true },
+      { source: "/dashboard/resources", destination: "/dashboard/automations", permanent: true },
     ];
   },
   async headers() {

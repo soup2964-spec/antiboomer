@@ -87,6 +87,9 @@ export async function POST(req: Request) {
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
+      // When a promotion code makes the first charge $0 (e.g. 100% off), skip card collection.
+      // If payment is required, behavior matches the default (collect payment method).
+      payment_method_collection: "if_required",
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: `${appUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${appUrl}/onboarding?checkout=cancelled`,

@@ -25,8 +25,11 @@ export default function AgentSetupGuidePage() {
           </p>
         </div>
         <p className="text-sm text-base-content/70">
-          Detailed steps will live here. Use the agent onboarding quiz to capture your program details, then return to finish
-          agent configuration.
+          Detailed steps will live here. Use the{" "}
+          <Link href="/dashboard/automations/agent-onboarding-quiz" className="link link-primary">
+            agent onboarding quiz
+          </Link>{" "}
+          to generate your full voice AI system prompt, then return here to finish agent configuration.
         </p>
       </div>
     </div>

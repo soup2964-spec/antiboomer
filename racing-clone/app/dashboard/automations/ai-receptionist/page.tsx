@@ -24,9 +24,18 @@ export default function AiReceptionistPage() {
             Set up an AI receptionist for local businesses in exchange for sponsorship.
           </p>
         </div>
-        <p className="text-sm text-base-content/70">
-          This flow is coming soon. You&apos;ll be able to configure your receptionist and sponsorship terms here.
-        </p>
+
+        <div className="flex flex-col sm:flex-row gap-3 pt-2">
+          <Link
+            href="/dashboard/automations/agent-setup-guide"
+            className="btn btn-primary rounded-xl px-6 py-3 font-semibold sm:flex-1"
+          >
+            Agent Setup Guide
+          </Link>
+          <Link href="/onboarding" className="btn btn-outline rounded-xl px-6 py-3 font-semibold border-base-300 sm:flex-1">
+            Onboarding quiz
+          </Link>
+        </div>
       </div>
     </div>
   );

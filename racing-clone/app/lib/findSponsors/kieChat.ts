@@ -162,7 +162,9 @@ export async function callKieChatCompletions(input: {
     return {
       ok: false,
       status: aborted ? 504 : 500,
-      message: aborted ? "KIE request timed out" : "KIE request failed",
+      message: aborted
+        ? "Please try again. Your search requires two queries."
+        : "KIE request failed",
     };
   } finally {
     clearTimeout(timer);

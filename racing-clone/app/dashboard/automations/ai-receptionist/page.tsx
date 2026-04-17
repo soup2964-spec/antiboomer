@@ -33,7 +33,7 @@ export default function AiReceptionistPage() {
             Agent Setup Guide
           </Link>
           <Link href="/onboarding" className="btn btn-outline rounded-xl px-6 py-3 font-semibold border-base-300 sm:flex-1">
-            Onboarding quiz
+            Agent onboarding quiz
           </Link>
         </div>
       </div>

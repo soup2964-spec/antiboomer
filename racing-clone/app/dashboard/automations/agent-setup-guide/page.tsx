@@ -25,7 +25,7 @@ export default function AgentSetupGuidePage() {
           </p>
         </div>
         <p className="text-sm text-base-content/70">
-          Detailed steps will live here. Use the onboarding quiz to capture your program details, then return to finish
+          Detailed steps will live here. Use the agent onboarding quiz to capture your program details, then return to finish
           agent configuration.
         </p>
       </div>

@@ -508,7 +508,7 @@ export default function DashboardShell({
             <NavLink
               href="/dashboard/automations"
               icon={Workflow}
-              active={pathname === "/dashboard/automations"}
+              active={pathname === "/dashboard/automations" || pathname.startsWith("/dashboard/automations/")}
               onNavigate={closeMobile}
             >
               Automations

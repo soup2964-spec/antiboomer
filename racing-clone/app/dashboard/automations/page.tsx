@@ -20,23 +20,24 @@ export default function DashboardAutomationsPage() {
           </p>
         </div>
 
-        <section className="flex flex-col gap-3" aria-labelledby="ai-receptionist-heading">
-          <h2 id="ai-receptionist-heading" className="text-lg font-semibold tracking-tight text-base-content">
-            AI receptionist
+        <section className="flex flex-col gap-3" aria-labelledby="automations-section-heading">
+          <h2 id="automations-section-heading" className="text-lg font-semibold tracking-tight text-base-content">
+            Automations
           </h2>
-          <div className="rounded-xl border border-base-300 bg-base-100 px-4 py-4 shadow-sm">
-            <div className="flex items-start gap-3">
-              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Headphones className="size-5" aria-hidden />
+          <Link
+            href="/dashboard/automations/ai-receptionist"
+            className="flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-4 py-3 shadow-sm transition-colors hover:border-primary/30 hover:bg-primary/5 text-left w-full"
+          >
+            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Headphones className="size-5" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="font-medium text-base-content block">AI receptionist</span>
+              <span className="text-xs text-base-content/55 mt-0.5 block leading-snug">
+                Set up an AI receptionist for local businesses in exchange for sponsorship
               </span>
-              <div className="min-w-0">
-                <p className="text-sm text-base-content/80 leading-relaxed">
-                  Configure how AI answers inbound messages, routes sponsor interest, and keeps your inbox organized—without
-                  losing the personal touch racers expect.
-                </p>
-              </div>
-            </div>
-          </div>
+            </span>
+          </Link>
         </section>
 
         <section className="flex flex-col gap-2" aria-labelledby="guides-heading">

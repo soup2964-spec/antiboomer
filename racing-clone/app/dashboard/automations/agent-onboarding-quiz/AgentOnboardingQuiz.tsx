@@ -172,7 +172,6 @@ export default function AgentOnboardingQuiz() {
         {stepId === "agentName" && (
           <Field
             label="What should the assistant be called?"
-            hint="This becomes {{AGENT_NAME}} in the prompt."
             value={answers.agentName}
             onChange={(v) => setField("agentName", v)}
             placeholder="e.g. Alex"
@@ -182,7 +181,6 @@ export default function AgentOnboardingQuiz() {
         {stepId === "businessName" && (
           <Field
             label="What is the business name?"
-            hint="Used as {{BUSINESS_NAME}} in the greeting and identity."
             value={answers.businessName}
             onChange={(v) => setField("businessName", v)}
             placeholder="e.g. Main Street Auto"
@@ -192,7 +190,6 @@ export default function AgentOnboardingQuiz() {
         {stepId === "businessHours" && (
           <Field
             label="What are the business hours?"
-            hint="Shown in the Knowledge Base ({{BUSINESS_HOURS}})."
             value={answers.businessHours}
             onChange={(v) => setField("businessHours", v)}
             placeholder="e.g. Mon–Fri 8am–5pm, Sat 9am–1pm, closed Sun"
@@ -202,7 +199,6 @@ export default function AgentOnboardingQuiz() {
         {stepId === "businessLocation" && (
           <Field
             label="What is the business location?"
-            hint="{{BUSINESS_LOCATION}} in the Knowledge Base."
             value={answers.businessLocation}
             onChange={(v) => setField("businessLocation", v)}
             placeholder="e.g. 123 Oak St, Austin, TX 78701"
@@ -212,7 +208,6 @@ export default function AgentOnboardingQuiz() {
         {stepId === "listOfServices" && (
           <Field
             label="What are the primary services?"
-            hint="{{LIST_OF_SERVICES}} in the Knowledge Base."
             value={answers.listOfServices}
             onChange={(v) => setField("listOfServices", v)}
             placeholder="e.g. Oil changes, brake service, state inspections, tire rotation"
@@ -282,7 +277,6 @@ export default function AgentOnboardingQuiz() {
 
 function Field(props: {
   label: string;
-  hint?: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
@@ -291,7 +285,6 @@ function Field(props: {
   return (
     <div className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold text-base-content">{props.label}</h2>
-      {props.hint ? <p className="text-sm text-base-content/55">{props.hint}</p> : null}
       {props.multiline ? (
         <textarea
           className="textarea textarea-bordered w-full min-h-[120px] text-base"

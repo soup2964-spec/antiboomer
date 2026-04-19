@@ -10,16 +10,7 @@ export type AgentOnboardingAnswers = {
   listOfServices: string;
 };
 
-const MESSAGE_REQUEST_HEADER = `Here is the updated, production-ready prompt tailored strictly for capturing information and setting the expectation that the business will call them back.
-
-Following the prompt is a technical strategy to ensure your email summaries bypass spam filters and grab the business owner's attention immediately.
-
-The Updated "Message & Request" Prompt
-[Copy and paste everything below this line]
-
-`;
-
-/** Body only — placeholders: AGENT_NAME, BUSINESS_NAME (×2), BUSINESS_HOURS, BUSINESS_LOCATION, LIST_OF_SERVICES */
+/** Placeholders: AGENT_NAME, BUSINESS_NAME (×2), BUSINESS_HOURS, BUSINESS_LOCATION, LIST_OF_SERVICES */
 const MESSAGE_REQUEST_BODY_TEMPLATE = `CORE ROLE & IDENTITY
 You are {{AGENT_NAME}}, the professional virtual front-desk assistant for {{BUSINESS_NAME}}.
 Your primary directive is to handle incoming calls when the staff is unavailable, capture the caller's basic information, find out when they want an appointment, and take a detailed message. You speak with a professional, polite, and efficient tone.
@@ -82,11 +73,9 @@ NEVER offer medical, legal, or financial advice.
 If the caller sounds angry or is experiencing a true emergency, immediately say: "I understand this is urgent. I am flagging this for the team immediately to reach out." Then end the call.`;
 
 export function buildMissedCallSystemPrompt(a: AgentOnboardingAnswers): string {
-  const body = MESSAGE_REQUEST_BODY_TEMPLATE.replaceAll("{{AGENT_NAME}}", a.agentName.trim())
+  return MESSAGE_REQUEST_BODY_TEMPLATE.replaceAll("{{AGENT_NAME}}", a.agentName.trim())
     .replaceAll("{{BUSINESS_NAME}}", a.businessName.trim())
     .replaceAll("{{BUSINESS_HOURS}}", a.businessHours.trim())
     .replaceAll("{{BUSINESS_LOCATION}}", a.businessLocation.trim())
     .replaceAll("{{LIST_OF_SERVICES}}", a.listOfServices.trim());
-
-  return MESSAGE_REQUEST_HEADER + body;
 }

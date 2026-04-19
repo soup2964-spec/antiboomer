@@ -17,6 +17,7 @@ import {
   Loader2,
   LogOut,
   Mail,
+  MessageSquare,
   Menu,
   Plus,
   Search,
@@ -508,10 +509,22 @@ export default function DashboardShell({
             <NavLink
               href="/dashboard/automations"
               icon={Workflow}
-              active={pathname === "/dashboard/automations" || pathname.startsWith("/dashboard/automations/")}
+              active={
+                pathname === "/dashboard/automations" ||
+                (pathname.startsWith("/dashboard/automations/") &&
+                  pathname !== "/dashboard/automations/client-reactivator")
+              }
               onNavigate={closeMobile}
             >
               Automations
+            </NavLink>
+            <NavLink
+              href="/dashboard/automations/client-reactivator"
+              icon={MessageSquare}
+              active={pathname === "/dashboard/automations/client-reactivator"}
+              onNavigate={closeMobile}
+            >
+              Client reactivator
             </NavLink>
           </NavGroup>
 

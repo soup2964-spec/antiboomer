@@ -4,7 +4,7 @@ import AgentOnboardingQuiz from "./AgentOnboardingQuiz";
 export const metadata: Metadata = {
   title: "Agent onboarding quiz | Sponsorfi",
   description:
-    "Answer questions to generate the Message & Request voice AI prompt and email strategy block for your business.",
+    "Answer questions to generate the Message & Request voice AI system prompt for your business.",
 };
 
 export default function AgentOnboardingQuizPage() {

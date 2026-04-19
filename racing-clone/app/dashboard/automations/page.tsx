@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, CircleHelp, FileText, Headphones, MessageSquare } from "lucide-react";
+import { BookOpen, CircleHelp, FileText, Headphones, MessageSquare, Star } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Automations | Sponsorfi",
@@ -49,6 +49,20 @@ export default function DashboardAutomationsPage() {
               <span className="font-medium text-base-content block">Client reactivator</span>
               <span className="text-xs text-base-content/55 mt-0.5 block leading-snug">
                 CSV leads, one message template, open SMS per contact on your phone — no backend storage
+              </span>
+            </span>
+          </Link>
+          <Link
+            href="/dashboard/automations/google-review-replier"
+            className="flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-4 py-3 shadow-sm transition-colors hover:border-primary/30 hover:bg-primary/5 text-left w-full"
+          >
+            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Star className="size-5" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="font-medium text-base-content block">Google review replier</span>
+              <span className="text-xs text-base-content/55 mt-0.5 block leading-snug">
+                Apps Script: Gmail → Gemini → Business Profile replies + Sheets log (runs in Google, not on Sponsorfi)
               </span>
             </span>
           </Link>

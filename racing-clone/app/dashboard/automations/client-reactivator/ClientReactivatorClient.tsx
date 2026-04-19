@@ -69,6 +69,18 @@ export default function ClientReactivatorClient() {
           <code className="text-sm bg-base-200 px-1.5 py-0.5 rounded text-base-content">[Name]</code>, then open SMS on
           your device per lead. Everything stays in this browser — no server storage.
         </p>
+        <div
+          className="mt-4 rounded-xl border border-warning/50 bg-warning/10 px-4 py-3 text-sm text-base-content max-w-2xl"
+          role="note"
+        >
+          <p className="font-semibold text-base-content">Disclaimer</p>
+          <p className="mt-1 text-base-content/80">
+            <strong className="text-base-content">Launch SMS</strong> opens your phone&apos;s native messaging app. For
+            this to work reliably, the business owner should run this tool on <strong className="text-base-content">their own phone</strong>{" "}
+            (signed into Sponsorfi). Laptops and many desktops do not handle <code className="text-xs bg-base-200/80 px-1 rounded">sms:</code>{" "}
+            links well, so messages may not open or send as expected.
+          </p>
+        </div>
       </div>
 
       <div className="rounded-2xl border border-base-300 bg-base-100 p-5 sm:p-6 shadow-sm space-y-6">
@@ -164,9 +176,9 @@ export default function ClientReactivatorClient() {
               </table>
             </div>
             <p className="text-xs text-base-content/55">
-              Tip: On desktop, <span className="font-medium text-base-content/70">Launch SMS</span> may open Messages
-              (Mac) or your default handler. On phone, it opens the native SMS app with the number and message filled
-              in.
+              On a phone, <span className="font-medium text-base-content/70">Launch SMS</span> opens the native SMS app
+              with the number and message filled in. Desktop support is inconsistent — use the owner&apos;s phone (see
+              disclaimer above).
             </p>
           </section>
         ) : (

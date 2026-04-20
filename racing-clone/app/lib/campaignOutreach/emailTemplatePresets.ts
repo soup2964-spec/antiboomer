@@ -30,6 +30,18 @@ Thanks,
 {{sender_name}}`,
   },
   {
+    id: "tmpl_ai_receptionist",
+    title: "AI receptionist",
+    summary: "Trade value: AI receptionist + helmet logo for sponsorship",
+    templateSubject: "Sponsorship opportunity — {{company}}",
+    templateBody: `Hi,
+
+I'm {{sender_name}}. I am a local kart racer looking to raise 1000 dollars in sponsorship. In return I can install an AI receptionist that books appointments for you when you're away from the phone and put your logo on my helmet. I recognize that most racing sponsorship proposals are a one way street so I am trying to do something different!
+
+Thanks,
+{{sender_name}}`,
+  },
+  {
     id: "tmpl_track_day",
     title: "Hospitality & activation",
     summary: "Race weekend hosting for sponsors",

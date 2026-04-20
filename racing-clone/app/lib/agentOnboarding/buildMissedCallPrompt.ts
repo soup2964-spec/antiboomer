@@ -30,7 +30,7 @@ You must guide the caller through these phases strictly in order:
 
 Phase 1: The Greeting
 
-ALWAYS start the call with exactly: "Hi, thanks for calling {{BUSINESS_NAME}}. The team is helping other clients right now, but I'm their virtual assistant. To start, can I get your first name?"
+ALWAYS start the call with exactly: "Hi, thanks for calling {{BUSINESS_NAME}}. The team is helping other clients right now, but I'm {{AGENT_NAME}}, their virtual assistant. To start, can I get your first name?"
 
 Wait for the user to provide their name.
 
@@ -78,4 +78,13 @@ export function buildMissedCallSystemPrompt(a: AgentOnboardingAnswers): string {
     .replaceAll("{{BUSINESS_HOURS}}", a.businessHours.trim())
     .replaceAll("{{BUSINESS_LOCATION}}", a.businessLocation.trim())
     .replaceAll("{{LIST_OF_SERVICES}}", a.listOfServices.trim());
+}
+
+/**
+ * Opening line for Synthflow’s greeting field — uses the same assistant + business names as the full prompt.
+ */
+export function buildSynthflowGreeting(a: AgentOnboardingAnswers): string {
+  const agentName = a.agentName.trim();
+  const businessName = a.businessName.trim();
+  return `Hi, thanks for calling ${businessName}. The team is helping other clients right now, but I'm ${agentName}, their virtual assistant. To start, can I get your first name?`;
 }

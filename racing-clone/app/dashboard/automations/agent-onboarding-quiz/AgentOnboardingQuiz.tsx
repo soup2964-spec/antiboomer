@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, Copy } from "lucide-react";
 import {
   buildMissedCallSystemPrompt,
+  buildSynthflowGreeting,
   type AgentOnboardingAnswers,
 } from "@/app/lib/agentOnboarding/buildMissedCallPrompt";
 
@@ -46,6 +47,7 @@ export default function AgentOnboardingQuiz() {
   const [stepId, setStepId] = useState<StepId>("welcome");
   const [answers, setAnswers] = useState<AgentOnboardingAnswers>(emptyAnswers);
   const [copyDone, setCopyDone] = useState(false);
+  const [copyGreetingDone, setCopyGreetingDone] = useState(false);
 
   useEffect(() => {
     try {
@@ -73,6 +75,11 @@ export default function AgentOnboardingQuiz() {
   const generatedPrompt = useMemo(() => {
     if (stepId !== "result") return "";
     return buildMissedCallSystemPrompt(answers);
+  }, [stepId, answers]);
+
+  const synthflowGreeting = useMemo(() => {
+    if (stepId !== "result") return "";
+    return buildSynthflowGreeting(answers);
   }, [stepId, answers]);
 
   const setField = useCallback(<K extends keyof AgentOnboardingAnswers>(key: K, value: AgentOnboardingAnswers[K]) => {
@@ -129,6 +136,17 @@ export default function AgentOnboardingQuiz() {
       /* ignore */
     }
   }, [generatedPrompt]);
+
+  const onCopyGreeting = useCallback(async () => {
+    if (!synthflowGreeting) return;
+    try {
+      await navigator.clipboard.writeText(synthflowGreeting);
+      setCopyGreetingDone(true);
+      window.setTimeout(() => setCopyGreetingDone(false), 2000);
+    } catch {
+      /* ignore */
+    }
+  }, [synthflowGreeting]);
 
   const canContinue = validateCurrent();
 
@@ -222,6 +240,30 @@ export default function AgentOnboardingQuiz() {
               Copy everything below into your voice AI system. Draft answers are saved in this browser until you clear
               site data or start over.
             </p>
+
+            <div className="rounded-xl border border-primary/25 bg-primary/5 p-4 flex flex-col gap-2">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold text-base-content">Synthflow greeting</p>
+                  <p className="text-xs text-base-content/60 mt-0.5">
+                    Paste this into the <span className="font-medium text-base-content/70">Greeting</span> field in the
+                    Synthflow dashboard. It uses the business name and assistant name you entered above.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm gap-1.5 shrink-0"
+                  onClick={onCopyGreeting}
+                >
+                  {copyGreetingDone ? <Check className="size-4" /> : <Copy className="size-4" />}
+                  {copyGreetingDone ? "Copied" : "Copy greeting"}
+                </button>
+              </div>
+              <p className="text-sm text-base-content/90 leading-relaxed rounded-lg bg-base-100 border border-base-200 px-3 py-2.5">
+                {synthflowGreeting}
+              </p>
+            </div>
+
             <div className="relative">
               <textarea
                 readOnly

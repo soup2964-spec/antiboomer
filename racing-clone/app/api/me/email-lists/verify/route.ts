@@ -1,10 +1,11 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import type { LeadRow, SavedEmailList } from "@/app/types/emailList";
 import { getSupabaseAdmin } from "@/app/lib/supabase/admin";
 import { isLeadRow } from "@/app/lib/validators/emailList";
 import { mapPool } from "@/app/lib/async/mapPool";
 import { verifyEmailWithMyEmailVerifier } from "@/app/lib/myemailverifier/verifySingle";
+import { hasUnlimitedEmailVerifications } from "@/app/lib/emailList/unlimitedVerification";
 
 const MAX_LEADS_PER_VERIFY_REQUEST = 40;
 const MAX_VERIFICATIONS_PER_MONTH = 200;
@@ -114,36 +115,56 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data: quotaRows, error: quotaError } = await supabase.rpc(
-    "reserve_email_verification_quota",
-    {
-      p_clerk_user_id: userId,
-      p_requested: toVerify.length,
-      p_monthly_limit: MAX_VERIFICATIONS_PER_MONTH,
-    },
-  );
+  const clerkUser = await currentUser();
+  const primaryEmail = clerkUser?.primaryEmailAddress?.emailAddress;
+  const skipVerificationQuota = hasUnlimitedEmailVerifications(primaryEmail);
 
-  if (quotaError) {
-    console.error("[email-lists verify QUOTA]", quotaError.message);
-    return NextResponse.json({ error: "Database error" }, { status: 500 });
-  }
+  let quota: { allowed: boolean; remaining: number; used: number };
 
-  const quota = Array.isArray(quotaRows)
-    ? (quotaRows[0] as { allowed?: boolean; remaining?: number; used?: number } | undefined)
-    : undefined;
-
-  if (!quota?.allowed) {
-    const remaining = Math.max(0, Number(quota?.remaining ?? 0));
-    const used = Number(quota?.used ?? MAX_VERIFICATIONS_PER_MONTH);
-    return NextResponse.json(
+  if (skipVerificationQuota) {
+    quota = {
+      allowed: true,
+      used: 0,
+      remaining: MAX_VERIFICATIONS_PER_MONTH,
+    };
+  } else {
+    const { data: quotaRows, error: quotaError } = await supabase.rpc(
+      "reserve_email_verification_quota",
       {
-        error: `Monthly verification limit reached. You can verify up to ${MAX_VERIFICATIONS_PER_MONTH} emails per calendar month.`,
-        remaining,
-        used,
-        monthlyLimit: MAX_VERIFICATIONS_PER_MONTH,
+        p_clerk_user_id: userId,
+        p_requested: toVerify.length,
+        p_monthly_limit: MAX_VERIFICATIONS_PER_MONTH,
       },
-      { status: 429 },
     );
+
+    if (quotaError) {
+      console.error("[email-lists verify QUOTA]", quotaError.message);
+      return NextResponse.json({ error: "Database error" }, { status: 500 });
+    }
+
+    const row = Array.isArray(quotaRows)
+      ? (quotaRows[0] as { allowed?: boolean; remaining?: number; used?: number } | undefined)
+      : undefined;
+
+    if (!row?.allowed) {
+      const remaining = Math.max(0, Number(row?.remaining ?? 0));
+      const used = Number(row?.used ?? MAX_VERIFICATIONS_PER_MONTH);
+      return NextResponse.json(
+        {
+          error: `Monthly verification limit reached. You can verify up to ${MAX_VERIFICATIONS_PER_MONTH} emails per calendar month.`,
+          remaining,
+          used,
+          monthlyLimit: MAX_VERIFICATIONS_PER_MONTH,
+        },
+        { status: 429 },
+      );
+    }
+
+    quota = {
+      allowed: true,
+      remaining: Math.max(0, Number(row.remaining ?? 0)),
+      used: Number(row.used ?? 0),
+    };
   }
 
   const snapshots = await mapPool(toVerify, 3, async (lead) => {
@@ -191,6 +212,7 @@ export async function POST(request: Request) {
       remaining: Math.max(0, Number(quota.remaining ?? 0)),
       used: Number(quota.used ?? 0),
       monthlyLimit: MAX_VERIFICATIONS_PER_MONTH,
+      unlimited: skipVerificationQuota,
     },
   });
 }

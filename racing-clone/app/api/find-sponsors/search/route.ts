@@ -137,8 +137,9 @@ export async function POST(request: Request) {
   const useJsonSchema =
     process.env.KIE_USE_JSON_SCHEMA !== "0" &&
     process.env.KIE_USE_JSON_SCHEMA !== "false";
+  /** Default 5m when unset — matches `maxDuration`; web-search sponsor runs often exceed 2m. Override with KIE_TIMEOUT_MS. */
   const timeoutMs = Math.min(
-    Math.max(Number(process.env.KIE_TIMEOUT_MS) || 120_000, 10_000),
+    Math.max(Number(process.env.KIE_TIMEOUT_MS) || 300_000, 10_000),
     300_000,
   );
 

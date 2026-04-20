@@ -187,7 +187,7 @@ export default function CampaignsDashboard() {
                 <p className="text-xs text-base-content/60 mt-1">
                   {outreachLive
                     ? "Automated dispatch runs on the schedule you configure (e.g. external cron hitting /api/internal/outreach-dispatch). You can also trigger the next send now."
-                    : "This marks the campaign as live and sends the first email immediately. Further sends use your configured scheduler (see OUTREACH_DISPATCH_SECRET in deployment docs)."}
+                    : "This marks the campaign as live and sends the first email immediately."}
                 </p>
               </div>
               {launching ? (

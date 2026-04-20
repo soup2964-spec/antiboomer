@@ -184,11 +184,11 @@ export default function CampaignsDashboard() {
                     "Final step: make this campaign live"
                   )}
                 </p>
-                <p className="text-xs text-base-content/60 mt-1">
-                  {outreachLive
-                    ? "Automated dispatch runs on the schedule you configure (e.g. external cron hitting /api/internal/outreach-dispatch). You can also trigger the next send now."
-                    : "This marks the campaign as live and sends the first email immediately."}
-                </p>
+                {!outreachLive ? (
+                  <p className="text-xs text-base-content/60 mt-1">
+                    This marks the campaign as live and sends the first email immediately.
+                  </p>
+                ) : null}
               </div>
               {launching ? (
                 <button type="button" className="btn btn-primary gap-2 shrink-0" disabled>

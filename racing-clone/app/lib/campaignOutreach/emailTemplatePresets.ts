@@ -68,6 +68,28 @@ Best,
 {{sender_name}}`,
   },
   {
+    id: "tmpl_hvac",
+    title: "HVAC template",
+    summary: "HVAC missed-call stats + AI receptionist ROI for sponsorship",
+    templateSubject: "stop losing HVAC leads to voicemail",
+    templateBody: `Hi,
+
+In the HVAC industry, data shows that 80% of callers will not leave a voicemail; they simply call the next contractor on the list. If you miss just one system replacement call, that's $10,000+ in revenue gone to a competitor.
+
+I'm a local kart racer raising $1,000 in sponsorship for the {{season}} season. In return, I'm building and installing AI Receptionists for my partners.
+
+The Math:
+
+Instant Response: The AI answers your missed calls 24/7, answers pricing questions, and sends you a notification directly to your email.
+
+The ROI: With an average lead value of $1,200, this system pays for the entire sponsorship the very first time it saves a lead you would have missed.
+
+I recognize that most sponsorship proposals are a one way street for the business so I am trying to do something different!
+
+Best,
+{{sender_name}}`,
+  },
+  {
     id: "tmpl_track_day",
     title: "Hospitality & activation",
     summary: "Race weekend hosting for sponsors",

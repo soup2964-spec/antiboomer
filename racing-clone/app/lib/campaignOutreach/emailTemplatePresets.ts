@@ -112,6 +112,30 @@ Best,
 {{sender_name}}`,
   },
   {
+    id: "tmpl_dentist",
+    title: "Dentist template",
+    summary: "Dental practice intake + AI receptionist ROI for sponsorship",
+    templateSubject: "automate your patient intake",
+    templateBody: `Hi,
+
+Data shows that 67% of patients will not leave a voicemail if they can't reach a live person when contacting a dental practice. If your team is busy with a check-out or on another line, you're likely losing high-value cases.
+
+I'm a local kart racer raising $1,000 in sponsorship for the {{season}} season. In exchange, I am installing custom AI Dental Receptionists for my sponsors.
+
+The Logic:
+
+Zero-Hold Time: The AI answers 24/7, screens for new vs. existing patients, and books consultations directly notifying you via email.
+
+After-Hours Growth: It captures the "evening callers" who are searching for a dentist after work when your office is closed.
+
+The ROI: Since the lifetime value of a single new patient exceeds $1,500, the system pays for itself the very first time it saves a booking your staff would have missed.
+
+I recognize that most sponsorship proposals are a one way street for the business so I am trying to do something different!
+
+Best,
+{{sender_name}}`,
+  },
+  {
     id: "tmpl_track_day",
     title: "Hospitality & activation",
     summary: "Race weekend hosting for sponsors",

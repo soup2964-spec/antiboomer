@@ -258,7 +258,10 @@ export async function sendCampaignNow(params: {
       const merged = mergeOutreachCampaignForLead({
         templateSubject: payload.templateSubject,
         templateBody: payload.templateBody,
-        lead: { company: lead.company?.trim() || "Their company" },
+        lead: {
+          company: lead.company?.trim() || "Their company",
+          name: lead.name,
+        },
         senderDisplayName,
         racingSeason: payload.racingSeason,
       });

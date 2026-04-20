@@ -42,6 +42,32 @@ Thanks,
 {{sender_name}}`,
   },
   {
+    id: "tmpl_law_outreach",
+    title: "Law firm — AI receptionist",
+    summary: "Family-law angle: missed-call cost + AI receptionist for sponsorship",
+    templateSubject: "{{company}} — missed call recovery for family law leads",
+    templateBody: `Hi {{First_Name}},
+
+I was looking at your practice and noticed you likely handle a high volume of sensitive inquiries. In family law, data shows that a missed call almost always results in the lead calling the next firm immediately.
+
+Given a standard retainer of $2,500+, missing just one call per month is costing the firm at least $30,000 a year in lost revenue.
+
+I am a local kart racer raising $1,000 in season sponsorship. In exchange for the sponsorship, I will install and configure a custom AI Receptionist for your firm.
+
+The value proposition:
+
+24/7 Response: It answers calls when your staff is in court or after hours.
+
+Intake & Booking: It screens for case type and sends a notification directly to your email.
+
+ROI: If the AI captures just one lead you would have otherwise missed, you have achieved a 150% return on the sponsorship.
+
+I recognize that most sponsorship proposals are a one way street for the business so I am trying to do something different!
+
+Best,
+{{sender_name}}`,
+  },
+  {
     id: "tmpl_track_day",
     title: "Hospitality & activation",
     summary: "Race weekend hosting for sponsors",

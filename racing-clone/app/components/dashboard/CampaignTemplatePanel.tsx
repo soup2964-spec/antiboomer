@@ -10,6 +10,7 @@ import { EMAIL_TEMPLATE_PRESETS } from "@/app/lib/campaignOutreach/emailTemplate
 import { OUTREACH_MERGE_FIELDS } from "@/app/lib/campaignOutreach/mergeFieldPalette";
 import {
   mergeOutreachTemplate,
+  firstNameFromLeadName,
   type MergeOutreachContext,
 } from "@/app/lib/campaignOutreach/mergeTemplate";
 import {
@@ -63,9 +64,11 @@ function buildSampleMergeContext(params: {
   userDisplayName: string;
   racingSeason: string;
   sampleCompany: string;
+  sampleContactName?: string;
 }): MergeOutreachContext {
   return {
     recipientCompany: params.sampleCompany,
+    recipientFirstName: firstNameFromLeadName(params.sampleContactName),
     senderName: params.userDisplayName.trim() || "Your name",
     season: params.racingSeason.trim() || new Date().getFullYear().toString(),
   };
@@ -116,11 +119,13 @@ export default function CampaignTemplatePanel() {
       if (lead?.email?.trim()) {
         return {
           company: lead.company?.trim() || "Their company",
+          name: lead.name?.trim(),
         };
       }
     }
     return {
       company: "Acme Performance Parts",
+      name: "Alex",
     };
   }, [includedListIds, lists]);
 
@@ -130,8 +135,9 @@ export default function CampaignTemplatePanel() {
         userDisplayName,
         racingSeason,
         sampleCompany: sampleLead.company,
+        sampleContactName: sampleLead.name,
       }),
-    [userDisplayName, racingSeason, sampleLead.company],
+    [userDisplayName, racingSeason, sampleLead.company, sampleLead.name],
   );
 
   const mergedSubjectPreview = useMemo(
@@ -330,7 +336,9 @@ export default function CampaignTemplatePanel() {
               <span className="font-medium text-base-content/70">
                 {"{{company}}"}
               </span>{" "}
-              becomes each recipient’s business from your list;{" "}
+              becomes each recipient’s business;{" "}
+              <span className="font-medium text-base-content/70">{"{{First_Name}}"}</span> uses the first
+              word of the contact name;{" "}
               <span className="font-medium text-base-content/70">{"{{sender_name}}"}</span> uses your
               signed-in name when you send.
             </p>

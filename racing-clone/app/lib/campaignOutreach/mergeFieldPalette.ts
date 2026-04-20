@@ -19,6 +19,11 @@ export const OUTREACH_MERGE_FIELDS: readonly MergeFieldDef[] = [
     primary: true,
   },
   {
+    token: "{{First_Name}}",
+    shortLabel: "Their first name",
+    description: "First word of contact name from each list row",
+  },
+  {
     token: "{{sender_name}}",
     shortLabel: "Your name",
     description: "From your account profile",

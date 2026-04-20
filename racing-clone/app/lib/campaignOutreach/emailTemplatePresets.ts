@@ -90,6 +90,28 @@ Best,
 {{sender_name}}`,
   },
   {
+    id: "tmpl_roofing",
+    title: "Roofing template",
+    summary: "Roofing leak/leads angle + AI receptionist ROI for sponsorship",
+    templateSubject: "don't miss $20k roofing leads while on-site",
+    templateBody: `Hi,
+
+In the roofing industry, if a homeowner with a leak hits a voicemail they call the next contractor. Given that your average roof replacement is $15,000+, missing just one of those calls is a massive hit to the bottom line.
+
+I'm a local kart racer looking for a $1,000 season sponsor. In return, I'm installing custom AI Receptionists that ensure you never miss a lead again.
+
+The Logic:
+
+Instant Capture: The AI answers 24/7, schedules appointments, and notifies you via email.
+
+Safety First: You can stay focused on the job site knowing every inquiry is being handled professionally.
+
+The ROI: If the AI saves just one job you would have missed, you've earned a 500% return on this sponsorship.
+
+Best,
+{{sender_name}}`,
+  },
+  {
     id: "tmpl_track_day",
     title: "Hospitality & activation",
     summary: "Race weekend hosting for sponsors",

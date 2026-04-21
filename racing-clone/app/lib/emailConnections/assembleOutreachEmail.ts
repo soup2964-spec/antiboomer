@@ -35,10 +35,11 @@ function escapeHtml(s: string): string {
 
 function plainToSimpleHtml(plain: string): string {
   const trimmed = plain.trim();
-  if (!trimmed) return "<p></p>";
+  if (!trimmed) return '<p style="margin:0 0 1em 0;"></p>';
+  const pStyle = ' style="margin:0 0 1em 0;"';
   return trimmed
     .split(/\n{2,}/)
-    .map((block) => `<p>${escapeHtml(block).replace(/\n/g, "<br />")}</p>`)
+    .map((block) => `<p${pStyle}>${escapeHtml(block).replace(/\n/g, "<br />")}</p>`)
     .join("\n");
 }
 
@@ -114,29 +115,23 @@ export function assembleOutreachEmailBodies(params: AssembleOutreachEmailParams)
   const mainHtml = plainToSimpleHtml(templateBodyPlain);
   const postalBlock = omitPostal
     ? ""
-    : `
-      <p style="margin:0 0 6px;font-weight:600;">Postal address</p>
-      <p style="margin:0;white-space:pre-line;">${escapeHtml(addr)}</p>`;
+    : `<p style="margin:1em 0 0 0;">${escapeHtml(addr).replace(/\n/g, "<br />")}</p>`;
   const footerHtml = `
-<hr style="border:none;border-top:1px solid #d4d4d8;margin:28px 0;" />
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="font-family:system-ui,sans-serif;font-size:12px;line-height:1.5;color:#52525b;">
-  <tr>
-    <td>
-      <p style="margin:0 0 12px;">You are receiving this email from <strong>${escapeHtml(fromEmail)}</strong> regarding a sponsorship or partnership inquiry.</p>
-      <p style="margin:0 0 16px;">
-        <a href="${escapeHtml(unsubscribeUrl)}" style="display:inline-block;padding:10px 16px;background:#18181b;color:#fafafa;text-decoration:none;border-radius:6px;font-weight:600;">Unsubscribe</a>
-      </p>${postalBlock}
-    </td>
-  </tr>
-</table>`;
+<p style="margin:2em 0 0 0;padding-top:1em;border-top:1px solid #e5e5e5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#5f6368;">
+You’re receiving this because ${escapeHtml(fromEmail)} contacted you about a sponsorship or partnership opportunity.<br />
+<a href="${escapeHtml(unsubscribeUrl)}" style="color:#155eec;">Unsubscribe from messages from this sender</a>${omitPostal ? "" : "<br /><br />Mailing address:"}${postalBlock}
+</p>`;
 
   const html = `<!DOCTYPE html>
-<html><body style="margin:0;padding:16px;background:#fafafa;">
-<div style="max-width:640px;margin:0 auto;background:#fff;padding:24px;border-radius:8px;">
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:16px 20px;background:#ffffff;">
+<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#202124;max-width:72ch;">
 ${mainHtml}
 ${footerHtml}
 </div>
-</body></html>`;
+</body>
+</html>`;
 
   return {
     text,

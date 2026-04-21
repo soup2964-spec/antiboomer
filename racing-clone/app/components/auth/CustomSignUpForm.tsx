@@ -7,7 +7,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { getRedirectDestination } from "@/app/lib/auth/redirectDestination";
-import GoogleGMark from "@/app/components/auth/GoogleGMark";
 
 const AFTER_SIGN_UP = "/onboarding";
 
@@ -39,8 +38,6 @@ export default function CustomSignUpForm() {
     searchParams.get("redirect_url") != null
       ? `/signin?redirect_url=${encodeURIComponent(searchParams.get("redirect_url")!)}`
       : "/signin";
-
-  const ssoCallbackWithRedirect = `/sso-callback?redirect_url=${encodeURIComponent(afterAuthPath)}`;
 
   useEffect(() => {
     if (authLoaded && isSignedIn) {
@@ -117,24 +114,6 @@ export default function CustomSignUpForm() {
         return;
       }
       setFormError("Sign-up is not complete yet. Try again or use another method.");
-    }
-  };
-
-  const onGoogle = async () => {
-    if (!signUp) return;
-    setFormError(null);
-    setBusy(true);
-    try {
-      const { error } = await signUp.sso({
-        strategy: "oauth_google",
-        redirectUrl: afterAuthPath,
-        redirectCallbackUrl: ssoCallbackWithRedirect,
-      });
-      if (error) {
-        setFormError(error.message ?? "Google sign-up could not start.");
-      }
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -270,26 +249,6 @@ export default function CustomSignUpForm() {
   return (
     <div className="flex flex-col gap-6">
       <div id="clerk-captcha" className="empty:hidden" />
-
-      {showSocialAndDivider ? (
-        <>
-          <button
-            type="button"
-            disabled={busy || sessionHydrating}
-            onClick={onGoogle}
-            className="flex w-full items-center justify-center gap-3 rounded-lg border border-base-300 bg-base-100 px-4 py-3 text-sm font-medium text-base-content shadow-none transition-colors hover:bg-base-200/80 disabled:opacity-60"
-          >
-            <GoogleGMark className="size-5 shrink-0" />
-            Continue with Google
-          </button>
-
-          <div className="flex items-center gap-3 text-sm text-base-content/45">
-            <span className="h-px flex-1 bg-base-300/70" />
-            <span>or</span>
-            <span className="h-px flex-1 bg-base-300/70" />
-          </div>
-        </>
-      ) : null}
 
       {phase === "legal" ? (
         <form onSubmit={onSubmitLegal} className="flex flex-col gap-4">

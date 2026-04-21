@@ -7,7 +7,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { getRedirectDestination } from "@/app/lib/auth/redirectDestination";
-import GoogleGMark from "@/app/components/auth/GoogleGMark";
 
 const DASHBOARD_HOME = "/dashboard/create";
 
@@ -60,24 +59,6 @@ export default function CustomSignInForm() {
     });
     if (error) {
       setFormError(error.message ?? "Could not finish sign-in.");
-    }
-  };
-
-  const onGoogle = async () => {
-    if (!signIn) return;
-    setFormError(null);
-    setBusy(true);
-    try {
-      const { error } = await signIn.sso({
-        strategy: "oauth_google",
-        redirectUrl: afterAuthPath,
-        redirectCallbackUrl: "/sso-callback",
-      });
-      if (error) {
-        setFormError(error.message ?? "Google sign-in could not start.");
-      }
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -244,26 +225,6 @@ export default function CustomSignInForm() {
     <div className="flex flex-col gap-6">
       {/* Bot / abuse protection (Clerk may require this when enabled on the instance). */}
       <div id="clerk-captcha" className="empty:hidden" />
-
-      {!needsTrust ? (
-        <>
-          <button
-            type="button"
-            disabled={busy || sessionHydrating}
-            onClick={onGoogle}
-            className="flex w-full items-center justify-center gap-3 rounded-lg border border-base-300 bg-base-100 px-4 py-3 text-sm font-medium text-base-content shadow-none transition-colors hover:bg-base-200/80 disabled:opacity-60"
-          >
-            <GoogleGMark className="size-5 shrink-0" />
-            Continue with Google
-          </button>
-
-          <div className="flex items-center gap-3 text-sm text-base-content/45">
-            <span className="h-px flex-1 bg-base-300/70" />
-            <span>or</span>
-            <span className="h-px flex-1 bg-base-300/70" />
-          </div>
-        </>
-      ) : null}
 
       {needsTrust ? (
         <form onSubmit={onSubmitTrustCode} className="flex flex-col gap-4">

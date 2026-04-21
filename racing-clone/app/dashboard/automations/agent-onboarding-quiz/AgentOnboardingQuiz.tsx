@@ -12,11 +12,12 @@ import {
 const STORAGE_KEY = "Sponsorfi_agent_onboarding_quiz_v2";
 
 const emptyAnswers = (): AgentOnboardingAnswers => ({
-  agentName: "",
-  businessName: "",
-  businessHours: "",
-  businessLocation: "",
-  listOfServices: "",
+  agentName: "Taylor",
+  businessName: "Retell Auto",
+  businessHours: "Monday–Friday 8am–6pm, Saturday 9am–2pm, closed Sunday",
+  businessLocation: "Update with your shop address",
+  listOfServices:
+    "Oil changes, brake service, diagnostics, state inspections, tire rotation, general repair",
 });
 
 type StepId = "welcome" | "agentName" | "businessName" | "businessHours" | "businessLocation" | "listOfServices" | "result";
@@ -180,9 +181,10 @@ export default function AgentOnboardingQuiz() {
           <div className="flex flex-col gap-4">
             <h2 className="text-xl font-semibold text-base-content">Agent onboarding quiz</h2>
             <p className="text-sm text-base-content/70 leading-relaxed">
-              Answer each question one at a time. We&apos;ll fill in the{" "}
-              <strong className="text-base-content font-semibold">Message &amp; Request</strong> voice AI prompt. This quiz
-              captures info and sets the expectation that the business will call back.
+              Answer each question one at a time. We&apos;ll build your{" "}
+              <strong className="text-base-content font-semibold">service scheduling</strong> voice AI system prompt
+              (greet, capture intent, collect details, check availability, book, and close). Defaults match the Retell
+              Auto–style Taylor flow; edit any field for your shop.
             </p>
           </div>
         )}
@@ -192,7 +194,7 @@ export default function AgentOnboardingQuiz() {
             label="What should the assistant be called?"
             value={answers.agentName}
             onChange={(v) => setField("agentName", v)}
-            placeholder="e.g. Alex"
+            placeholder="e.g. Taylor"
           />
         )}
 
@@ -201,7 +203,7 @@ export default function AgentOnboardingQuiz() {
             label="What is the business name?"
             value={answers.businessName}
             onChange={(v) => setField("businessName", v)}
-            placeholder="e.g. Main Street Auto"
+            placeholder="e.g. Retell Auto"
           />
         )}
 
@@ -245,9 +247,10 @@ export default function AgentOnboardingQuiz() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="text-sm font-semibold text-base-content">Synthflow greeting</p>
-                  <p className="text-xs text-base-content/60 mt-0.5">
+                    <p className="text-xs text-base-content/60 mt-0.5">
                     Paste this into the <span className="font-medium text-base-content/70">Greeting</span> field in the
-                    Synthflow dashboard. It uses the business name and assistant name you entered above.
+                    Synthflow dashboard. It matches Step 1 of the system prompt and updates automatically when you change
+                    the business name or assistant name in the quiz above.
                   </p>
                 </div>
                 <button

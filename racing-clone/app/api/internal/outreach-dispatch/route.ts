@@ -5,6 +5,9 @@ import { sendCampaignNow } from "@/app/lib/outreach/sendCampaignNow";
 import { normalizeCampaignPayload } from "@/app/lib/validators/campaignOutreach";
 import { timingSafeEqualUtf8 } from "@/app/lib/security/timingSafeEqualUtf8";
 
+/** Cron may process many campaigns; allow staggered sends to finish within one invocation. */
+export const maxDuration = 300;
+
 type CampaignForDispatch = {
   id: string;
   clerk_user_id: string;

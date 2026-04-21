@@ -15,6 +15,7 @@ import {
   tryIncrementOutreachSends,
 } from "@/app/lib/outreach/quotaDb";
 import { MAX_OUTREACH_SENDS_PER_DAY } from "@/app/lib/outreach/sendQuota";
+import { delayBeforeOutreachSend } from "@/app/lib/outreach/outreachSendJitter";
 import { emailHasSubscriptionFullAccess } from "@/app/lib/subscriptionFullAccess";
 
 type CampaignRow = {
@@ -276,6 +277,8 @@ export async function sendCampaignNow(params: {
         fromEmail: connection.email,
         templateAttachments: attachments,
       });
+
+      await delayBeforeOutreachSend();
 
       await transport.sendMail({
         from: connection.email,

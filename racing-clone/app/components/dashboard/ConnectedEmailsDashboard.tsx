@@ -2,7 +2,7 @@
 
 import { useUser } from "@clerk/nextjs";
 import { useCallback, useId, useRef, useState } from "react";
-import { CheckCircle2, Loader2, Mail, MapPin, Plus, Trash2, X } from "lucide-react";
+import { CheckCircle2, Loader2, Mail, MapPin, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import {
   useConnectedEmails,
   type ConnectedAccount,
@@ -41,6 +41,7 @@ export default function ConnectedEmailsDashboard() {
     connectImapAccount,
     discoverEmailConfig,
     updatePhysicalAddress,
+    updateWarmup,
     removeAccount,
     loading,
     error,
@@ -70,6 +71,8 @@ export default function ConnectedEmailsDashboard() {
   const [addressDraft, setAddressDraft] = useState("");
   const [addressBusy, setAddressBusy] = useState(false);
   const [addressError, setAddressError] = useState("");
+  const [warmupBusyId, setWarmupBusyId] = useState<string | null>(null);
+  const [warmupErr, setWarmupErr] = useState<string | null>(null);
 
   const openModal = useCallback(() => {
     dialogRef.current?.showModal();
@@ -254,7 +257,13 @@ export default function ConnectedEmailsDashboard() {
               Sponsorfi sign-in email — that login is only for your account; sending should use a dedicated
               inbox. We verify both protocols before saving. Credentials are stored encrypted and scoped to{" "}
               <strong className="font-medium text-base-content/80">your signed-in account</strong>
-              — only you can load or remove them.
+              — only you can load or remove them. New mailboxes start with{" "}
+              <strong className="font-medium text-base-content/75">sender warmup</strong> on (gradual daily send
+              ramp). See{" "}
+              <a href="/dashboard/deliverability" className="link link-primary font-medium">
+                Deliverability
+              </a>{" "}
+              for how this differs from peer-network warmup tools.
             </p>
             {userLoaded && user?.primaryEmailAddress?.emailAddress ? (
               <p className="text-xs text-base-content/45 mt-2">
@@ -277,9 +286,9 @@ export default function ConnectedEmailsDashboard() {
           </button>
         </div>
 
-        {error ? (
+        {error || warmupErr ? (
           <div className="alert alert-warning text-sm">
-            <span>{error}</span>
+            <span>{error ?? warmupErr}</span>
           </div>
         ) : null}
 
@@ -331,7 +340,36 @@ export default function ConnectedEmailsDashboard() {
                     ) : (
                       <span className="text-warning/90">· Add postal address</span>
                     )}
+                    {a.warmupEnabled === true ? (
+                      <span className="inline-flex items-center gap-0.5 text-primary/90">
+                        · <ShieldCheck className="size-3" aria-hidden />
+                        Warmup on
+                      </span>
+                    ) : (
+                      <span className="text-base-content/40">· Warmup off</span>
+                    )}
                   </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <label className="label cursor-pointer justify-start gap-2 py-0 min-h-0">
+                      <input
+                        type="checkbox"
+                        className="toggle toggle-sm toggle-primary"
+                        checked={a.warmupEnabled === true}
+                        disabled={loading || warmupBusyId === a.id}
+                        onChange={(e) => {
+                          void (async () => {
+                            setWarmupBusyId(a.id);
+                            setWarmupErr(null);
+                            const r = await updateWarmup(a.id, e.target.checked);
+                            setWarmupBusyId(null);
+                            if (!r.ok) setWarmupErr(r.error);
+                          })();
+                        }}
+                        aria-label={`Sender warmup for ${a.email}`}
+                      />
+                      <span className="label-text text-xs text-base-content/70">Sender warmup (ramp)</span>
+                    </label>
+                  </div>
                 </div>
                 <button
                   type="button"

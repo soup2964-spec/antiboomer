@@ -65,7 +65,17 @@ Set **at least one** of those env vars in production and **redeploy**.
 | **200** but `sent: 0` / **`campaignsProcessed: 0`** | No **active** campaign with **Go live** (`outreachLive`), daily cap, no unsent verified-safe leads, or all recipients already sent/suppressed. If you expect work: confirm the campaign is toggled live in the app, lists have verified-safe leads, and production is deployed with dispatch loading campaign `payload` (required to read `outreachLive`). |
 | Timeout | cron-job.org may cut long requests; keep dispatch under their limit; check Vercel function logs. |
 
+## Peer warmup pool (`/api/internal/warmup-peer-process`)
+
+Same authentication as outreach dispatch: header `x-outreach-dispatch-secret` matching `OUTREACH_DISPATCH_SECRET`, or `Authorization: Bearer` matching `CRON_SECRET`.
+
+Schedule this URL on **cron-job.org** (e.g. every **30–60 minutes** UTC) so the partner mailbox can process opens, stars, replies, and spam-folder rescues. Requires:
+
+- Supabase migration `010_warmup_peer_network.sql`
+- Env: `WARMUP_PEER_EMAIL`, `WARMUP_PEER_EMAIL_PASSWORD`, and optional IMAP/SMTP overrides (see `.env.example`)
+
 ## References
 
 - Route: `app/api/internal/outreach-dispatch/route.ts`  
+- Peer warmup: `app/api/internal/warmup-peer-process/route.ts`  
 - Env template: `.env.example` (`OUTREACH_DISPATCH_SECRET`, `CRON_SECRET`)

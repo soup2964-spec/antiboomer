@@ -13,6 +13,8 @@ export type EmailConnectionRowPublic = {
   smtp_port: number;
   smtp_secure: boolean;
   physical_address?: string | null;
+  warmup_enabled?: boolean | null;
+  warmup_started_at?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -25,6 +27,12 @@ export function rowToConnectedAccount(row: EmailConnectionRowPublic): ConnectedA
     provider: row.provider,
     verified: true,
     ...(typeof addr === "string" && addr.trim() ? { physicalAddress: addr.trim() } : {}),
+    ...(row.warmup_enabled === true ? { warmupEnabled: true as const } : { warmupEnabled: false as const }),
+    ...(row.warmup_enabled === true &&
+    typeof row.warmup_started_at === "string" &&
+    row.warmup_started_at.trim()
+      ? { warmupStartedAt: row.warmup_started_at }
+      : {}),
     imapHost: row.imap_host,
     imapPort: row.imap_port,
     imapSecure: row.imap_secure,

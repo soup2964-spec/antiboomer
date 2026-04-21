@@ -80,7 +80,8 @@ export async function verifyEmailWithMyEmailVerifier(
   url.searchParams.set("email", trimmed);
 
   try {
-    const res = await fetch(url.toString(), {
+    const { fetchWithBrightData } = await import("@/app/lib/brightdata/proxyFetch");
+    const res = await fetchWithBrightData(url.toString(), {
       method: "GET",
       signal,
       headers: { Accept: "application/json" },

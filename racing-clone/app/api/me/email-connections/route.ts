@@ -6,8 +6,10 @@ import { resolveImapSmtpEndpoints } from "@/app/lib/emailConnections/presets";
 import { rowToConnectedAccount, type EmailConnectionRowPublic } from "@/app/lib/emailConnections/row";
 import {
   isMissingPhysicalAddressColumnError,
+  isMissingWarmupColumnError,
   selectPublicEmailConnectionColumns,
   selectPublicEmailConnectionColumnsBase,
+  selectPublicEmailConnectionColumnsPhysicalOnly,
 } from "@/app/lib/emailConnections/dbColumns";
 import { connectedAccountToWire } from "@/app/lib/emailConnections/publicWire";
 import { verifyImapAndSmtp } from "@/app/lib/emailConnections/verifyCredentials";
@@ -33,6 +35,14 @@ export async function GET() {
     .select(selectPublicEmailConnectionColumns())
     .eq("clerk_user_id", userId)
     .order("updated_at", { ascending: false });
+
+  if (error && isMissingWarmupColumnError(error)) {
+    ({ data, error } = await supabase
+      .from("email_connections")
+      .select(selectPublicEmailConnectionColumnsPhysicalOnly())
+      .eq("clerk_user_id", userId)
+      .order("updated_at", { ascending: false }));
+  }
 
   if (error && isMissingPhysicalAddressColumnError(error)) {
     ({ data, error } = await supabase
@@ -177,25 +187,14 @@ export async function POST(request: Request) {
 
   const { data: existingRow, error: existingErr } = await supabase
     .from("email_connections")
-    .select("physical_address")
+    .select("id, physical_address")
     .eq("clerk_user_id", userId)
     .eq("email", emailRaw)
     .maybeSingle();
 
-  const insertRow: {
-    clerk_user_id: string;
-    email: string;
-    provider: string;
-    imap_host: string;
-    imap_port: number;
-    imap_secure: boolean;
-    smtp_host: string;
-    smtp_port: number;
-    smtp_secure: boolean;
-    password_ciphertext: string;
-    updated_at: string;
-    physical_address?: string | null;
-  } = {
+  const isNewConnection = !existingRow?.id;
+
+  const insertRow: Record<string, unknown> = {
     clerk_user_id: userId,
     email: emailRaw,
     provider: providerHint === "google" ? "google" : providerHint === "microsoft" ? "microsoft" : "imap",
@@ -219,11 +218,26 @@ export async function POST(request: Request) {
     insertRow.physical_address = pa ?? null;
   }
 
+  if (isNewConnection) {
+    insertRow.warmup_enabled = true;
+    insertRow.warmup_started_at = new Date().toISOString();
+  }
+
   let { data, error } = await supabase
     .from("email_connections")
     .upsert(insertRow, { onConflict: "clerk_user_id,email" })
     .select(selectPublicEmailConnectionColumns())
     .single();
+
+  if (error && isMissingWarmupColumnError(error)) {
+    delete insertRow.warmup_enabled;
+    delete insertRow.warmup_started_at;
+    ({ data, error } = await supabase
+      .from("email_connections")
+      .upsert(insertRow, { onConflict: "clerk_user_id,email" })
+      .select(selectPublicEmailConnectionColumnsPhysicalOnly())
+      .single());
+  }
 
   if (error && isMissingPhysicalAddressColumnError(error)) {
     ({ data, error } = await supabase

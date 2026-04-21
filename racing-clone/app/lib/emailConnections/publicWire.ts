@@ -8,6 +8,8 @@ export function connectedAccountToWire(account: ConnectedAccount) {
     provider: account.provider,
     verified: true as const,
     physicalAddress: account.physicalAddress ?? null,
+    warmupEnabled: account.warmupEnabled ?? false,
+    warmupStartedAt: account.warmupStartedAt ?? null,
     imapHost: account.imapHost,
     imapPort: account.imapPort,
     imapSecure: account.imapSecure,

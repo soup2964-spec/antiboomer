@@ -19,6 +19,9 @@ export type ConnectedAccount = {
   verified?: boolean;
   /** Postal address for CAN-SPAM footer on outbound mail */
   physicalAddress?: string;
+  /** Gradual daily send ramp for this mailbox (reduces cold-volume spam risk). */
+  warmupEnabled?: boolean;
+  warmupStartedAt?: string | null;
   imapHost?: string;
   imapPort?: number;
   imapSecure?: boolean;
@@ -65,6 +68,10 @@ type ConnectedEmailsContextValue = {
     id: string,
     physicalAddress: string | null,
   ) => Promise<{ ok: true; connection: ConnectedAccount } | { ok: false; error: string }>;
+  updateWarmup: (
+    id: string,
+    warmupEnabled: boolean,
+  ) => Promise<{ ok: true; connection: ConnectedAccount } | { ok: false; error: string }>;
   removeAccount: (id: string) => Promise<void>;
 };
 
@@ -95,6 +102,8 @@ function parseAccountsJson(data: unknown): ConnectedAccount[] {
       ...(typeof o.smtpHost === "string" ? { smtpHost: o.smtpHost } : {}),
       ...(typeof o.smtpPort === "number" ? { smtpPort: o.smtpPort } : {}),
       ...(typeof o.smtpSecure === "boolean" ? { smtpSecure: o.smtpSecure } : {}),
+      ...(o.warmupEnabled === true ? { warmupEnabled: true as const } : { warmupEnabled: false as const }),
+      ...(typeof o.warmupStartedAt === "string" ? { warmupStartedAt: o.warmupStartedAt } : {}),
     });
   }
   return out;
@@ -347,6 +356,47 @@ export function ConnectedEmailsProvider({ children }: { children: ReactNode }) {
     [isSignedIn, userId, refresh],
   );
 
+  const updateWarmup = useCallback(
+    async (
+      id: string,
+      warmupEnabled: boolean,
+    ): Promise<{ ok: true; connection: ConnectedAccount } | { ok: false; error: string }> => {
+      if (!isSignedIn || !userId) {
+        return { ok: false, error: "Sign in first." };
+      }
+      try {
+        const res = await fetch(`/api/me/email-connections/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ warmupEnabled }),
+        });
+        const data: unknown = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg =
+            typeof data === "object" && data && "error" in data && typeof (data as { error: unknown }).error === "string"
+              ? (data as { error: string }).error
+              : "Could not update warmup";
+          return { ok: false, error: msg };
+        }
+        const conn =
+          typeof data === "object" && data && "connection" in data
+            ? parseAccountsJson({ connections: [(data as { connection: unknown }).connection] })[0]
+            : undefined;
+        if (!conn) {
+          await refresh();
+          return { ok: false, error: "Could not read updated connection" };
+        }
+        setAccounts((prev) => prev.map((a) => (a.id === conn.id ? conn : a)));
+        await refresh();
+        return { ok: true, connection: conn };
+      } catch {
+        return { ok: false, error: "Network error" };
+      }
+    },
+    [isSignedIn, userId, refresh],
+  );
+
   const removeAccount = useCallback(
     async (id: string) => {
       if (!isSignedIn || !userId) return;
@@ -386,9 +436,21 @@ export function ConnectedEmailsProvider({ children }: { children: ReactNode }) {
       connectImapAccount,
       discoverEmailConfig,
       updatePhysicalAddress,
+      updateWarmup,
       removeAccount,
     }),
-    [accounts, ready, loading, error, refresh, connectImapAccount, discoverEmailConfig, updatePhysicalAddress, removeAccount],
+    [
+      accounts,
+      ready,
+      loading,
+      error,
+      refresh,
+      connectImapAccount,
+      discoverEmailConfig,
+      updatePhysicalAddress,
+      updateWarmup,
+      removeAccount,
+    ],
   );
 
   return (

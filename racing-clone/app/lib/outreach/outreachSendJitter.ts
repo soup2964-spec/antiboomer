@@ -64,13 +64,25 @@ function sampleHumanDelayMs(lo: number, hi: number): number {
   return Math.round(clamp(ms, lo, hi));
 }
 
+export type OutreachSendJitterProfile = "default" | "warmup";
+
 /**
  * Waits a human-like random interval before each outreach SMTP send (cron, batches).
  * Set OUTREACH_SEND_JITTER_MS_MAX=0 to disable.
+ * `warmup` uses slower gaps by default (override with OUTREACH_WARMUP_JITTER_MS_*).
  */
-export async function delayBeforeOutreachSend(): Promise<void> {
-  const min = parseEnvMs("OUTREACH_SEND_JITTER_MS_MIN", 1_800);
-  const max = parseEnvMs("OUTREACH_SEND_JITTER_MS_MAX", 14_000);
+export async function delayBeforeOutreachSend(
+  opts?: { profile?: OutreachSendJitterProfile },
+): Promise<void> {
+  const profile = opts?.profile ?? "default";
+  const min =
+    profile === "warmup"
+      ? parseEnvMs("OUTREACH_WARMUP_JITTER_MS_MIN", 4_500)
+      : parseEnvMs("OUTREACH_SEND_JITTER_MS_MIN", 1_800);
+  const max =
+    profile === "warmup"
+      ? parseEnvMs("OUTREACH_WARMUP_JITTER_MS_MAX", 28_000)
+      : parseEnvMs("OUTREACH_SEND_JITTER_MS_MAX", 14_000);
   if (max <= 0) return;
   const lo = Math.min(min, max);
   const hi = Math.max(min, max);

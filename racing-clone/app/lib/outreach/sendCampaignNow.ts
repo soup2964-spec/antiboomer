@@ -12,10 +12,17 @@ import { mergeOutreachCampaignForLead } from "@/app/lib/campaignOutreach/mergeTe
 import { filterVerifiedSafeLeads } from "@/app/lib/emailList/campaignVerifiedLeads";
 import {
   getOutreachQuotaForUser,
+  refundOutreachSends,
   tryIncrementOutreachSends,
 } from "@/app/lib/outreach/quotaDb";
+import {
+  getConnectionSendsToday,
+  refundConnectionSends,
+  tryIncrementConnectionSends,
+} from "@/app/lib/outreach/quotaConnectionDb";
 import { MAX_OUTREACH_SENDS_PER_DAY } from "@/app/lib/outreach/sendQuota";
 import { delayBeforeOutreachSend } from "@/app/lib/outreach/outreachSendJitter";
+import { effectiveWarmupDailyCap, type WarmupMailboxState } from "@/app/lib/outreach/warmupSchedule";
 import { emailHasSubscriptionFullAccess } from "@/app/lib/subscriptionFullAccess";
 
 type CampaignRow = {
@@ -38,6 +45,8 @@ type EmailConnectionSecretRow = {
   smtp_secure: boolean;
   password_ciphertext: string;
   physical_address: string | null;
+  warmup_enabled?: boolean | null;
+  warmup_started_at?: string | null;
 };
 
 type SendCampaignSuccess = {
@@ -120,7 +129,7 @@ export async function sendCampaignNow(params: {
   const { data: connection, error: connErr } = await supabase
     .from("email_connections")
     .select(
-      "id, clerk_user_id, email, smtp_host, smtp_port, smtp_secure, password_ciphertext, physical_address",
+      "id, clerk_user_id, email, smtp_host, smtp_port, smtp_secure, password_ciphertext, physical_address, warmup_enabled, warmup_started_at",
     )
     .eq("id", payload.senderAccountId)
     .maybeSingle<EmailConnectionSecretRow>();
@@ -137,6 +146,14 @@ export async function sendCampaignNow(params: {
       error: "Sender is missing a postal address. Add one in Connected Emails before sending.",
     };
   }
+
+  const warmupState: WarmupMailboxState = {
+    warmupEnabled: connection.warmup_enabled === true,
+    warmupStartedAt:
+      typeof connection.warmup_started_at === "string" && connection.warmup_started_at.trim()
+        ? connection.warmup_started_at
+        : null,
+  };
 
   const uniqueListIds = [...new Set(payload.includedListIds)];
   const { data: listRows, error: listErr } = await supabase
@@ -212,15 +229,41 @@ export async function sendCampaignNow(params: {
     };
   }
 
-  const maxForThisRun = Math.min(requestedLimit, quota.remainingToday, unsentCandidates.length);
+  let warmupRemainingFromSender = quota.remainingToday;
+  if (warmupState.warmupEnabled && warmupState.warmupStartedAt) {
+    const connSent = await getConnectionSendsToday(supabase, clerkUserId, connection.id).catch(() => null);
+    if (connSent === null) {
+      return { ok: false, status: 500, error: "Could not read sender warmup usage." };
+    }
+    const cap = effectiveWarmupDailyCap(warmupState);
+    warmupRemainingFromSender = Math.max(0, cap - connSent);
+  }
+
+  if (warmupState.warmupEnabled && warmupState.warmupStartedAt && warmupRemainingFromSender <= 0) {
+    const cap = effectiveWarmupDailyCap(warmupState);
+    return {
+      ok: false,
+      status: 429,
+      error: `Sender warmup limit reached for today (${cap} max while ramping). Try again tomorrow (UTC) or turn off warmup in Connected Emails.`,
+      quota,
+    };
+  }
+
+  const maxForThisRun = Math.min(
+    requestedLimit,
+    quota.remainingToday,
+    warmupRemainingFromSender,
+    unsentCandidates.length,
+  );
   const transport = createSmtpTransportFromSecrets(connection.email, connection.password_ciphertext, {
     host: connection.smtp_host,
     port: connection.smtp_port,
     secure: connection.smtp_secure,
-  });
+  }, { brightDataSessionKey: connection.id });
 
   let sent = 0;
   let reserved = 0;
+  let reservedConnection = 0;
   let skippedSuppressed = 0;
   let skippedNoEmail = 0;
   const failures: Array<{ email: string; reason: string }> = [];
@@ -255,6 +298,22 @@ export async function sendCampaignNow(params: {
     if (!reserve.ok) break;
     reserved += 1;
 
+    if (warmupState.warmupEnabled && warmupState.warmupStartedAt) {
+      const connReserve = await tryIncrementConnectionSends(
+        supabase,
+        clerkUserId,
+        connection.id,
+        1,
+        warmupState,
+      ).catch(() => null);
+      if (!connReserve || !connReserve.ok) {
+        await refundOutreachSends(supabase, clerkUserId, 1);
+        reserved -= 1;
+        break;
+      }
+      reservedConnection += 1;
+    }
+
     try {
       const merged = mergeOutreachCampaignForLead({
         templateSubject: payload.templateSubject,
@@ -278,7 +337,10 @@ export async function sendCampaignNow(params: {
         templateAttachments: attachments,
       });
 
-      await delayBeforeOutreachSend();
+      await delayBeforeOutreachSend({
+        profile:
+          warmupState.warmupEnabled && warmupState.warmupStartedAt ? "warmup" : "default",
+      });
 
       await transport.sendMail({
         from: connection.email,
@@ -318,6 +380,7 @@ export async function sendCampaignNow(params: {
   }
 
   const quotaRefund = reserved - sent;
+  const connectionRefund = reservedConnection - sent;
   const progressChanged =
     sent > 0 || suppressedRecipientEmails.size > initialSuppressedSize;
   if (progressChanged) {
@@ -335,20 +398,10 @@ export async function sendCampaignNow(params: {
     }
   }
   if (quotaRefund > 0) {
-    const qNow = await getOutreachQuotaForUser(supabase, clerkUserId).catch(() => null);
-    if (qNow && qNow.sentToday >= quotaRefund) {
-      const { error: refundErr } = await supabase.from("user_outreach_daily_sends").upsert(
-        {
-          clerk_user_id: clerkUserId,
-          send_date: qNow.sendDateUtc,
-          sent_count: qNow.sentToday - quotaRefund,
-        },
-        { onConflict: "clerk_user_id,send_date" },
-      );
-      if (refundErr) {
-        console.error("[sendCampaignNow] quota refund failed", refundErr.message);
-      }
-    }
+    await refundOutreachSends(supabase, clerkUserId, quotaRefund);
+  }
+  if (connectionRefund > 0) {
+    await refundConnectionSends(supabase, clerkUserId, connection.id, connectionRefund);
   }
 
   const refreshedQuota = await getOutreachQuotaForUser(supabase, clerkUserId).catch(() => quota);

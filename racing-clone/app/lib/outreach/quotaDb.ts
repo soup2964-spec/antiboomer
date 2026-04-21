@@ -76,3 +76,36 @@ export async function tryIncrementOutreachSends(
   if (writeErr) throw new Error(writeErr.message);
   return { ok: true, newTotal: next };
 }
+
+export async function refundOutreachSends(
+  supabase: SupabaseClient,
+  clerkUserId: string,
+  delta: number,
+): Promise<void> {
+  if (delta <= 0) return;
+  const date = utcTodayDateString();
+  const { data: row, error: readErr } = await supabase
+    .from("user_outreach_daily_sends")
+    .select("sent_count")
+    .eq("clerk_user_id", clerkUserId)
+    .eq("send_date", date)
+    .maybeSingle();
+
+  if (readErr) {
+    console.error("[refundOutreachSends]", readErr.message);
+    return;
+  }
+  const current = typeof row?.sent_count === "number" ? row.sent_count : 0;
+  const next = Math.max(0, current - delta);
+  const { error: writeErr } = await supabase.from("user_outreach_daily_sends").upsert(
+    {
+      clerk_user_id: clerkUserId,
+      send_date: date,
+      sent_count: next,
+    },
+    { onConflict: "clerk_user_id,send_date" },
+  );
+  if (writeErr) {
+    console.error("[refundOutreachSends] write", writeErr.message);
+  }
+}

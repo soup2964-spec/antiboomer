@@ -22,6 +22,7 @@ import {
   Search,
   Send,
   Settings,
+  ShieldCheck,
   UserCog,
   Wallet,
   House,
@@ -484,6 +485,14 @@ export default function DashboardShell({
               onNavigate={closeMobile}
             >
               Connected Emails
+            </NavLink>
+            <NavLink
+              href="/dashboard/deliverability"
+              icon={ShieldCheck}
+              active={pathname === "/dashboard/deliverability"}
+              onNavigate={closeMobile}
+            >
+              Deliverability
             </NavLink>
           </NavGroup>
 

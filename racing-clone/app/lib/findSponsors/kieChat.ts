@@ -108,7 +108,8 @@ export async function callKieChatCompletions(input: {
   const timer = setTimeout(() => controller.abort(), input.timeoutMs);
 
   try {
-    const res = await fetch(input.url, {
+    const { fetchWithBrightData } = await import("@/app/lib/brightdata/proxyFetch");
+    const res = await fetchWithBrightData(input.url, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${input.apiKey}`,

@@ -2,7 +2,13 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/app/lib/supabase/admin";
 import { rowToConnectedAccount, type EmailConnectionRowPublic } from "@/app/lib/emailConnections/row";
-import { selectPublicEmailConnectionColumns } from "@/app/lib/emailConnections/dbColumns";
+import {
+  isMissingPhysicalAddressColumnError,
+  isMissingWarmupColumnError,
+  selectPublicEmailConnectionColumns,
+  selectPublicEmailConnectionColumnsBase,
+  selectPublicEmailConnectionColumnsPhysicalOnly,
+} from "@/app/lib/emailConnections/dbColumns";
 import { connectedAccountToWire } from "@/app/lib/emailConnections/publicWire";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -30,21 +36,45 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 });
   }
 
-  const raw = (body as Record<string, unknown>).physicalAddress;
-  let physicalAddress: string | null;
-  if (raw === null || raw === undefined) {
-    physicalAddress = null;
-  } else if (typeof raw === "string") {
-    const t = raw.trim();
-    physicalAddress = t.length === 0 ? null : t;
-    if (physicalAddress && physicalAddress.length > MAX_PHYSICAL_ADDRESS_LEN) {
-      return NextResponse.json(
-        { error: `Postal address must be at most ${MAX_PHYSICAL_ADDRESS_LEN} characters` },
-        { status: 400 },
-      );
+  const b = body as Record<string, unknown>;
+  const updatePayload: Record<string, unknown> = {
+    updated_at: new Date().toISOString(),
+  };
+
+  if ("physicalAddress" in b) {
+    const raw = b.physicalAddress;
+    let physicalAddress: string | null;
+    if (raw === null || raw === undefined) {
+      physicalAddress = null;
+    } else if (typeof raw === "string") {
+      const t = raw.trim();
+      physicalAddress = t.length === 0 ? null : t;
+      if (physicalAddress && physicalAddress.length > MAX_PHYSICAL_ADDRESS_LEN) {
+        return NextResponse.json(
+          { error: `Postal address must be at most ${MAX_PHYSICAL_ADDRESS_LEN} characters` },
+          { status: 400 },
+        );
+      }
+    } else {
+      return NextResponse.json({ error: "physicalAddress must be a string or null" }, { status: 400 });
     }
-  } else {
-    return NextResponse.json({ error: "physicalAddress must be a string or null" }, { status: 400 });
+    updatePayload.physical_address = physicalAddress;
+  }
+
+  if ("warmupEnabled" in b) {
+    const w = b.warmupEnabled;
+    if (typeof w !== "boolean") {
+      return NextResponse.json({ error: "warmupEnabled must be a boolean" }, { status: 400 });
+    }
+    updatePayload.warmup_enabled = w;
+    updatePayload.warmup_started_at = w ? new Date().toISOString() : null;
+  }
+
+  if (Object.keys(updatePayload).length <= 1) {
+    return NextResponse.json(
+      { error: "Provide physicalAddress and/or warmupEnabled" },
+      { status: 400 },
+    );
   }
 
   const supabase = getSupabaseAdmin();
@@ -55,13 +85,48 @@ export async function PATCH(request: Request, context: RouteContext) {
     );
   }
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("email_connections")
-    .update({ physical_address: physicalAddress, updated_at: new Date().toISOString() })
+    .update(updatePayload)
     .eq("id", id)
     .eq("clerk_user_id", userId)
     .select(selectPublicEmailConnectionColumns())
     .maybeSingle();
+
+  if (error && isMissingWarmupColumnError(error)) {
+    const rest = { ...updatePayload };
+    delete rest.warmup_enabled;
+    delete rest.warmup_started_at;
+    const restKeys = Object.keys(rest).filter((k) => k !== "updated_at");
+    if (restKeys.length === 0) {
+      return NextResponse.json(
+        {
+          error:
+            "Sender warmup requires database migration. Run supabase/migrations/009_sender_warmup.sql in Supabase.",
+        },
+        { status: 503 },
+      );
+    }
+    ({ data, error } = await supabase
+      .from("email_connections")
+      .update(rest)
+      .eq("id", id)
+      .eq("clerk_user_id", userId)
+      .select(selectPublicEmailConnectionColumnsPhysicalOnly())
+      .maybeSingle());
+  }
+
+  if (error && isMissingPhysicalAddressColumnError(error)) {
+    const rest = { ...updatePayload };
+    delete rest.physical_address;
+    ({ data, error } = await supabase
+      .from("email_connections")
+      .update(rest)
+      .eq("id", id)
+      .eq("clerk_user_id", userId)
+      .select(selectPublicEmailConnectionColumnsBase())
+      .maybeSingle());
+  }
 
   if (error) {
     if (error.message?.includes("column") && error.message?.includes("physical_address")) {

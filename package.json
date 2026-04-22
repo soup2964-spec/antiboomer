@@ -1,0 +1,10 @@
+{
+  "name": "racing-outreach-tool",
+  "private": true,
+  "description": "Monorepo root. Next.js app and package.json are in racing-clone/.",
+  "scripts": {
+    "build": "cd racing-clone && npm run build",
+    "dev": "cd racing-clone && npm run dev",
+    "start": "cd racing-clone && npm run start"
+  }
+}

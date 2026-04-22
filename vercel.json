@@ -1,0 +1,4 @@
+{
+  "installCommand": "cd racing-clone && npm install",
+  "buildCommand": "cd racing-clone && npm run build"
+}

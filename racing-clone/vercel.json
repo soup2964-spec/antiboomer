@@ -7,10 +7,6 @@
     {
       "path": "/api/cron/purge-unpaid-users",
       "schedule": "30 3 * * *"
-    },
-    {
-      "path": "/api/internal/warmup-peer-process",
-      "schedule": "45 4 * * *"
     }
   ]
 }

@@ -7,7 +7,7 @@ import { getSupabaseAdmin } from "@/app/lib/supabase/admin";
 import { ensureUnpaidTrialStarted } from "@/app/lib/userTrial";
 
 export async function GET() {
-  const { userId } = await auth();
+  const { userId, sessionClaims } = await auth();
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -21,7 +21,10 @@ export async function GET() {
   }
 
   const [user] = await Promise.all([currentUser(), ensureUnpaidTrialStarted(userId)]);
-  const primaryEmail = clerkPrimaryEmail(user);
+  const claimEmail =
+    (typeof sessionClaims?.email === "string" ? sessionClaims.email : "") ||
+    (typeof sessionClaims?.email_address === "string" ? sessionClaims.email_address : "");
+  const primaryEmail = clerkPrimaryEmail(user) || claimEmail;
 
   const { data, error } = await supabase
     .from("user_subscription")

@@ -12,7 +12,7 @@ import { isSubscriptionPlanTier } from "@/app/lib/subscriptionPlan";
 import { effectiveSubscriptionTier } from "@/app/lib/subscriptionFullAccess";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { userId } = await auth();
+  const { userId, sessionClaims } = await auth();
   if (!userId) {
     redirect("/signin");
   }
@@ -37,7 +37,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   const { data } = subscriptionRes;
-  const primaryEmail = clerkPrimaryEmail(user);
+  const claimEmail =
+    (typeof sessionClaims?.email === "string" ? sessionClaims.email : "") ||
+    (typeof sessionClaims?.email_address === "string" ? sessionClaims.email_address : "");
+  const primaryEmail = clerkPrimaryEmail(user) || claimEmail;
 
   const dbTier = isSubscriptionPlanTier(data?.plan_tier) ? data.plan_tier : "free";
   const tier = effectiveSubscriptionTier(dbTier, primaryEmail);

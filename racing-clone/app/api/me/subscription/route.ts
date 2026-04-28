@@ -39,7 +39,7 @@ export async function GET() {
 
   const plan = data?.plan_tier;
   const dbTier = isSubscriptionPlanTier(plan) ? plan : "free";
-  const tier = effectiveSubscriptionTier(dbTier, primaryEmail);
+  const tier = effectiveSubscriptionTier(dbTier, primaryEmail, userId);
   const hasStripeSubscription =
     typeof data?.stripe_subscription_id === "string" && data.stripe_subscription_id.length > 0;
 

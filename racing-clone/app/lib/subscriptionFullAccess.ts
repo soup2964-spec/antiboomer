@@ -5,6 +5,7 @@ function normalizeEmail(email: string): string {
 }
 
 const OWNER_BYPASS_EMAIL = "soup2964@gmail.com";
+const OWNER_BYPASS_CLERK_USER_ID = "user_3CGmU2VskbqAge3mK8eXprR4eg2";
 
 /**
  * Hard bypass for owner testing account only.
@@ -17,9 +18,18 @@ export function emailHasSubscriptionFullAccess(email: string | null | undefined)
   return normalized === OWNER_BYPASS_EMAIL;
 }
 
+/** Hard bypass by Clerk user id for environments where email resolution is inconsistent. */
+export function userIdHasSubscriptionFullAccess(userId: string | null | undefined): boolean {
+  if (!userId) return false;
+  return userId.trim() === OWNER_BYPASS_CLERK_USER_ID;
+}
+
 export function effectiveSubscriptionTier(
   dbTier: SubscriptionPlanTier,
   email: string | null | undefined,
+  userId?: string | null | undefined,
 ): SubscriptionPlanTier {
-  return emailHasSubscriptionFullAccess(email) ? "pro" : dbTier;
+  return emailHasSubscriptionFullAccess(email) || userIdHasSubscriptionFullAccess(userId)
+    ? "pro"
+    : dbTier;
 }

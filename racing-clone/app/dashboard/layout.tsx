@@ -43,7 +43,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const primaryEmail = clerkPrimaryEmail(user) || claimEmail;
 
   const dbTier = isSubscriptionPlanTier(data?.plan_tier) ? data.plan_tier : "free";
-  const tier = effectiveSubscriptionTier(dbTier, primaryEmail);
+  const tier = effectiveSubscriptionTier(dbTier, primaryEmail, userId);
   if (tier === "free") {
     redirect("/onboarding?checkout=required");
   }

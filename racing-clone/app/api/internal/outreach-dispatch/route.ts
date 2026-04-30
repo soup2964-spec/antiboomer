@@ -24,8 +24,21 @@ function isInternalDispatchAuthorized(request: Request): boolean {
     request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim() ||
     "";
   if (!incoming) return false;
-  if (expectedDispatch && timingSafeEqualUtf8(incoming, expectedDispatch)) return true;
-  if (expectedCron && timingSafeEqualUtf8(incoming, expectedCron)) return true;
+  if (expectedDispatch && timingSafeEqualUtf8(incoming, expectedDispatch)) {
+    // #region agent log
+    fetch("http://127.0.0.1:7699/ingest/f912ed9f-67a4-46ed-bdb3-ccf989ccec9b",{method:"POST",headers:{"Content-Type":"application/json","X-Debug-Session-Id":"474b4b"},body:JSON.stringify({sessionId:"474b4b",runId:"sec-audit-1",hypothesisId:"H1",location:"app/api/internal/outreach-dispatch/route.ts:isInternalDispatchAuthorized",message:"Internal dispatch auth accepted via OUTREACH_DISPATCH_SECRET",data:{hasDispatchSecret:Boolean(expectedDispatch),hasCronSecret:Boolean(expectedCron),hasIncomingHeader:Boolean(incoming)},timestamp:Date.now()})}).catch(()=>{});
+    // #endregion
+    return true;
+  }
+  if (expectedCron && timingSafeEqualUtf8(incoming, expectedCron)) {
+    // #region agent log
+    fetch("http://127.0.0.1:7699/ingest/f912ed9f-67a4-46ed-bdb3-ccf989ccec9b",{method:"POST",headers:{"Content-Type":"application/json","X-Debug-Session-Id":"474b4b"},body:JSON.stringify({sessionId:"474b4b",runId:"sec-audit-1",hypothesisId:"H1",location:"app/api/internal/outreach-dispatch/route.ts:isInternalDispatchAuthorized",message:"Internal dispatch auth accepted via CRON_SECRET",data:{hasDispatchSecret:Boolean(expectedDispatch),hasCronSecret:Boolean(expectedCron),hasIncomingHeader:Boolean(incoming)},timestamp:Date.now()})}).catch(()=>{});
+    // #endregion
+    return true;
+  }
+  // #region agent log
+  fetch("http://127.0.0.1:7699/ingest/f912ed9f-67a4-46ed-bdb3-ccf989ccec9b",{method:"POST",headers:{"Content-Type":"application/json","X-Debug-Session-Id":"474b4b"},body:JSON.stringify({sessionId:"474b4b",runId:"sec-audit-1",hypothesisId:"H1",location:"app/api/internal/outreach-dispatch/route.ts:isInternalDispatchAuthorized",message:"Internal dispatch auth rejected",data:{hasDispatchSecret:Boolean(expectedDispatch),hasCronSecret:Boolean(expectedCron),hasIncomingHeader:Boolean(incoming)},timestamp:Date.now()})}).catch(()=>{});
+  // #endregion
   return false;
 }
 

@@ -29,6 +29,9 @@ export async function POST(req: Request) {
   }
 
   const signature = getHeaderSignature(req);
+  // #region agent log
+  fetch("http://127.0.0.1:7699/ingest/f912ed9f-67a4-46ed-bdb3-ccf989ccec9b",{method:"POST",headers:{"Content-Type":"application/json","X-Debug-Session-Id":"474b4b"},body:JSON.stringify({sessionId:"474b4b",runId:"sec-audit-1",hypothesisId:"H5",location:"app/api/webhooks/stripe/route.ts:POST",message:"Stripe webhook signature presence checked",data:{hasWebhookSecret:Boolean(webhookSecret),hasSignature:Boolean(signature)},timestamp:Date.now()})}).catch(()=>{});
+  // #endregion
   if (!signature) {
     return NextResponse.json({ error: "Missing Stripe signature." }, { status: 400 });
   }

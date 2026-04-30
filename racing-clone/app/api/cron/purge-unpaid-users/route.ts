@@ -15,7 +15,11 @@ function authorizeCron(req: Request): boolean {
   const secret = process.env.CRON_SECRET;
   if (!secret) return false;
   const auth = req.headers.get("authorization");
-  return auth === `Bearer ${secret}`;
+  const ok = auth === `Bearer ${secret}`;
+  // #region agent log
+  fetch("http://127.0.0.1:7699/ingest/f912ed9f-67a4-46ed-bdb3-ccf989ccec9b",{method:"POST",headers:{"Content-Type":"application/json","X-Debug-Session-Id":"474b4b"},body:JSON.stringify({sessionId:"474b4b",runId:"sec-audit-1",hypothesisId:"H2",location:"app/api/cron/purge-unpaid-users/route.ts:authorizeCron",message:ok?"Cron auth accepted":"Cron auth rejected",data:{hasCronSecret:Boolean(secret),hasAuthorizationHeader:Boolean(auth)},timestamp:Date.now()})}).catch(()=>{});
+  // #endregion
+  return ok;
 }
 
 async function fetchPrimaryEmail(clerkUserId: string): Promise<string | null> {

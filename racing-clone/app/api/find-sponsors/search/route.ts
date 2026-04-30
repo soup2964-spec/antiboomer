@@ -71,6 +71,9 @@ export async function POST(request: Request) {
 
   const bypass = findSponsorsDevAuthBypassEnabled();
   const { userId } = await auth();
+  // #region agent log
+  fetch("http://127.0.0.1:7699/ingest/f912ed9f-67a4-46ed-bdb3-ccf989ccec9b",{method:"POST",headers:{"Content-Type":"application/json","X-Debug-Session-Id":"474b4b"},body:JSON.stringify({sessionId:"474b4b",runId:"sec-audit-1",hypothesisId:"H4",location:"app/api/find-sponsors/search/route.ts:POST",message:"Find-sponsors auth gate evaluated",data:{isAuthenticated:Boolean(userId),devBypassEnabled:bypass,isVercel:process.env.VERCEL==="1",nodeEnv:process.env.NODE_ENV??null},timestamp:Date.now()})}).catch(()=>{});
+  // #endregion
   if (!userId && !bypass) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

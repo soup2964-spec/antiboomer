@@ -8,6 +8,9 @@ import { verifyUnsubscribeToken } from "@/app/lib/emailConnections/unsubscribeTo
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const token = url.searchParams.get("token")?.trim();
+  // #region agent log
+  fetch("http://127.0.0.1:7699/ingest/f912ed9f-67a4-46ed-bdb3-ccf989ccec9b",{method:"POST",headers:{"Content-Type":"application/json","X-Debug-Session-Id":"474b4b"},body:JSON.stringify({sessionId:"474b4b",runId:"sec-audit-1",hypothesisId:"H3",location:"app/api/unsubscribe/route.ts:GET",message:"Unsubscribe endpoint invoked",data:{hasToken:Boolean(token),tokenLength:token?.length??0},timestamp:Date.now()})}).catch(()=>{});
+  // #endregion
   if (!token) {
     return new NextResponse("Missing token.", { status: 400, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }

@@ -52,14 +52,38 @@ function getAssistantTextFromPayload(json: unknown): string | null {
   if (Array.isArray(content)) {
     const texts = content
       .filter(
-        (p): p is { type: string; text: string } =>
+        (p): p is { type?: string; text?: string } =>
           !!p &&
           typeof p === "object" &&
-          (p as { type?: string }).type === "text" &&
-          typeof (p as { text?: string }).text === "string",
+          (typeof (p as { text?: string }).text === "string" ||
+            ((p as { type?: string }).type === "text" &&
+              typeof (p as { text?: string }).text === "string")),
       )
-      .map((p) => p.text);
+      .map((p) => p.text ?? "")
+      .filter((t) => t.length > 0);
     if (texts.length > 0) return texts.join("\n");
+  }
+
+  const outputText = (inner as { output_text?: unknown }).output_text;
+  if (typeof outputText === "string" && outputText.trim().length > 0) {
+    return outputText;
+  }
+
+  const output = (inner as { output?: unknown }).output;
+  if (Array.isArray(output)) {
+    const parts = output.flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      const i = item as { content?: unknown; type?: unknown };
+      if (Array.isArray(i.content)) {
+        return i.content
+          .filter((c): c is { text?: unknown; type?: unknown } => !!c && typeof c === "object")
+          .map((c) => (typeof c.text === "string" ? c.text : ""))
+          .filter((t) => t.length > 0);
+      }
+      if (typeof i.content === "string") return [i.content];
+      return [];
+    });
+    if (parts.length > 0) return parts.join("\n");
   }
   return null;
 }

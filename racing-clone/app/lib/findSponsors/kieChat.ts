@@ -45,23 +45,39 @@ function getAssistantTextFromPayload(json: unknown): string | null {
   if (!Array.isArray(choices) || choices.length === 0) return null;
   const first = choices[0];
   if (!first || typeof first !== "object") return null;
+  const firstRecord = first as Record<string, unknown>;
   const message = (first as Record<string, unknown>).message;
-  if (!message || typeof message !== "object") return null;
-  const content = (message as Record<string, unknown>).content;
-  if (typeof content === "string") return content;
-  if (Array.isArray(content)) {
-    const texts = content
-      .filter(
-        (p): p is { type?: string; text?: string } =>
-          !!p &&
-          typeof p === "object" &&
-          (typeof (p as { text?: string }).text === "string" ||
-            ((p as { type?: string }).type === "text" &&
-              typeof (p as { text?: string }).text === "string")),
-      )
-      .map((p) => p.text ?? "")
-      .filter((t) => t.length > 0);
-    if (texts.length > 0) return texts.join("\n");
+  if (message && typeof message === "object") {
+    const content = (message as Record<string, unknown>).content;
+    if (typeof content === "string") return content;
+    if (Array.isArray(content)) {
+      const texts = content
+        .filter((p): p is Record<string, unknown> => !!p && typeof p === "object")
+        .map((p) => {
+          const directText = p.text;
+          if (typeof directText === "string") return directText;
+          if (directText && typeof directText === "object") {
+            const value = (directText as Record<string, unknown>).value;
+            if (typeof value === "string") return value;
+          }
+          const outputText = p.output_text;
+          if (typeof outputText === "string") return outputText;
+          return "";
+        })
+        .filter((t) => t.length > 0);
+      if (texts.length > 0) return texts.join("\n");
+    }
+  }
+
+  const choiceText = firstRecord.text;
+  if (typeof choiceText === "string" && choiceText.trim().length > 0) return choiceText;
+
+  const delta = firstRecord.delta;
+  if (delta && typeof delta === "object") {
+    const deltaContent = (delta as Record<string, unknown>).content;
+    if (typeof deltaContent === "string" && deltaContent.trim().length > 0) {
+      return deltaContent;
+    }
   }
 
   const outputText = (inner as { output_text?: unknown }).output_text;
@@ -77,7 +93,14 @@ function getAssistantTextFromPayload(json: unknown): string | null {
       if (Array.isArray(i.content)) {
         return i.content
           .filter((c): c is { text?: unknown; type?: unknown } => !!c && typeof c === "object")
-          .map((c) => (typeof c.text === "string" ? c.text : ""))
+          .map((c) => {
+            if (typeof c.text === "string") return c.text;
+            if (c.text && typeof c.text === "object") {
+              const value = (c.text as Record<string, unknown>).value;
+              if (typeof value === "string") return value;
+            }
+            return "";
+          })
           .filter((t) => t.length > 0);
       }
       if (typeof i.content === "string") return [i.content];
@@ -173,6 +196,15 @@ export async function callKieChatCompletions(input: {
 
     const content = getAssistantTextFromPayload(json);
     if (!content) {
+      console.error("[kieChat] assistant text missing", {
+        completionId: extractKieCompletionId(json) ?? null,
+        rootKeys: Object.keys((json as Record<string, unknown>) ?? {}),
+        hasDataObject:
+          !!json &&
+          typeof json === "object" &&
+          typeof (json as Record<string, unknown>).data === "object" &&
+          (json as Record<string, unknown>).data !== null,
+      });
       return { ok: false, status: 502, message: "No assistant message in KIE response" };
     }
 

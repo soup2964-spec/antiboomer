@@ -44,7 +44,24 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const dbTier = isSubscriptionPlanTier(data?.plan_tier) ? data.plan_tier : "free";
   const tier = effectiveSubscriptionTier(dbTier, primaryEmail, userId);
+  const authDebugEnabled = process.env.DEBUG_AUTH_REDIRECT === "1";
+  if (authDebugEnabled) {
+    console.info("[auth-redirect-debug] dashboard gate", {
+      userId,
+      claimEmail,
+      primaryEmail,
+      dbTier,
+      effectiveTier: tier,
+      hasSubscriptionRow: data != null,
+    });
+  }
   if (tier === "free") {
+    if (authDebugEnabled) {
+      console.info("[auth-redirect-debug] redirecting to onboarding", {
+        userId,
+        reason: "effective_tier_free",
+      });
+    }
     redirect("/onboarding?checkout=required");
   }
 

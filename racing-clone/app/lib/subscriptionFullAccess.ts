@@ -5,10 +5,8 @@ function normalizeIdentifier(value: string): string {
 }
 
 const OWNER_BYPASS_EMAIL = "soup2964@gmail.com";
-<<<<<<< HEAD
+/** Fallback Clerk user id when `SUBSCRIPTION_FULL_ACCESS_USER_ID` is unset (owner dev account). */
 const OWNER_BYPASS_CLERK_USER_ID = "user_3CGmU2VskbqAge3mK8eXprR4eg2";
-=======
-const OWNER_BYPASS_USER_ID = process.env.SUBSCRIPTION_FULL_ACCESS_USER_ID?.trim() ?? "";
 
 /**
  * Canonicalize email for owner bypass checks.
@@ -24,7 +22,10 @@ function canonicalizeEmailForBypass(email: string): string {
   }
   return normalized;
 }
->>>>>>> 3c836ab (fix(auth): keep owner account out of onboarding funnel)
+
+function ownerBypassUserIdFromEnv(): string {
+  return process.env.SUBSCRIPTION_FULL_ACCESS_USER_ID?.trim() ?? "";
+}
 
 /**
  * Hard bypass for owner testing account only.
@@ -38,36 +39,28 @@ export function emailHasSubscriptionFullAccess(email: string | null | undefined)
 }
 
 /**
- * Optional Clerk userId bypass for cases where email claims are unavailable.
+ * Optional Clerk userId bypass: env `SUBSCRIPTION_FULL_ACCESS_USER_ID`, else built-in owner id.
  */
 export function userIdHasSubscriptionFullAccess(
   clerkUserId: string | null | undefined,
 ): boolean {
-  if (!clerkUserId || !OWNER_BYPASS_USER_ID) return false;
-  return normalizeIdentifier(clerkUserId) === normalizeIdentifier(OWNER_BYPASS_USER_ID);
-}
-
-/** Hard bypass by Clerk user id for environments where email resolution is inconsistent. */
-export function userIdHasSubscriptionFullAccess(userId: string | null | undefined): boolean {
-  if (!userId) return false;
-  return userId.trim() === OWNER_BYPASS_CLERK_USER_ID;
+  if (!clerkUserId) return false;
+  const normalized = normalizeIdentifier(clerkUserId);
+  const fromEnv = ownerBypassUserIdFromEnv();
+  if (fromEnv && normalized === normalizeIdentifier(fromEnv)) return true;
+  return normalized === normalizeIdentifier(OWNER_BYPASS_CLERK_USER_ID);
 }
 
 export function effectiveSubscriptionTier(
   dbTier: SubscriptionPlanTier,
   email: string | null | undefined,
-<<<<<<< HEAD
-  userId?: string | null | undefined,
-): SubscriptionPlanTier {
-  return emailHasSubscriptionFullAccess(email) || userIdHasSubscriptionFullAccess(userId)
-    ? "pro"
-    : dbTier;
-=======
   clerkUserId?: string | null,
 ): SubscriptionPlanTier {
-  if (emailHasSubscriptionFullAccess(email) || userIdHasSubscriptionFullAccess(clerkUserId)) {
+  if (
+    emailHasSubscriptionFullAccess(email) ||
+    userIdHasSubscriptionFullAccess(clerkUserId ?? null)
+  ) {
     return "pro";
   }
   return dbTier;
->>>>>>> 3c836ab (fix(auth): keep owner account out of onboarding funnel)
 }

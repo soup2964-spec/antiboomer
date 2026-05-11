@@ -1,5 +1,5 @@
 {
-  "name": "racing-outreach-tool",
+  "name": "antiboomer",
   "private": true,
   "description": "Monorepo root. Next.js app and package.json are in racing-clone/.",
   "scripts": {
